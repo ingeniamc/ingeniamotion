@@ -512,7 +512,13 @@ class SOSFunction(SafetyFunction):
     def activated_by(self) -> list[SafetyFunction]:
         sf_list: list[SafetyFunction] = []
         process_image = self.handler.process_image
-        ss2_instance = self.handler.get_function_instance(SS2Function)
+        try:
+            ss2_instance = self.handler.get_function_instance(SS2Function, instance=self.n_instance)
+        except IndexError as error:
+            raise ValueError(
+                f"{self.name} has no matching SS2 instance {self.n_instance}. "
+                "Each SOS instance must have a corresponding SS2 instance."
+            ) from error
         if (
             process_image.is_safety_function_mapped(ss2_instance, strict=True)
             or ss2_instance.activated_by() != []
@@ -608,16 +614,16 @@ class SOutFunction(SafetyFunction):
         si_function: SafeInputsFunction = self.handler.safe_inputs_function()
         if si_function.map.get() == SafeInputsFunction.SafeInputMap.SOUT:
             sf_list.append(si_function)
-        ss1_function: SS1Function = self.handler.ss1_function()
-        if (
-            (
+        ss1_functions: list[SS1Function] = self.handler.get_function_instances(SS1Function)
+        for ss1_function in ss1_functions:
+            if (
                 process_image.is_safety_function_mapped(ss1_function)
                 or ss1_function.activated_by() != []
-            )
-            and ss1_function.activate_sout is not None
-            and ss1_function.activate_sout.get() == SS1Function.ActiveSOUT.ENABLED
-        ):
-            sf_list.append(ss1_function)
+            ) and (
+                ss1_function.activate_sout is not None
+                and ss1_function.activate_sout.get() == SS1Function.ActiveSOUT.ENABLED
+            ):
+                sf_list.append(ss1_function)
         return sf_list
 
 

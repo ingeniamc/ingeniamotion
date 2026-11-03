@@ -690,14 +690,28 @@ class FSoEMasterHandler:
         """Set the STO command to activate the STO."""
         self.sto_function().command.set(False)
 
-    def ss1_deactivate(self) -> None:
-        """Set the SS1 command to deactivate the SS1."""
-        self.set_fail_safe(False)
-        self.ss1_function().command.set(True)
+    def ss1_deactivate(self, instance: int = 1) -> None:
+        """Set the SS1 command to deactivate the SS1.
 
-    def ss1_activate(self) -> None:
-        """Set the SS1 command to activate the SS1."""
-        self.ss1_function().command.set(False)
+        Args:
+            instance: The index of the SS1 instance to deactivate. Defaults to the first one.
+
+        Raises:
+            IndexError: If the instance index is out of range of the available instances.
+        """
+        self.set_fail_safe(False)
+        self.get_function_instance(SS1Function, instance=instance).command.set(True)
+
+    def ss1_activate(self, instance: int = 1) -> None:
+        """Set the SS1 command to activate the SS1.
+
+        Args:
+            instance: The index of the SS1 instance to activate. Defaults to the first one.
+
+        Raises:
+            IndexError: If the instance index is out of range of the available instances.
+        """
+        self.get_function_instance(SS1Function, instance=instance).command.set(False)
 
     def sout_disable(self) -> None:
         """Deactivates SOUT.
