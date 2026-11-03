@@ -1,4 +1,7 @@
+import copy
+import dataclasses
 import random
+import xml.etree.ElementTree as ET
 from collections import OrderedDict
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -314,6 +317,100 @@ def mc_with_fsoe_with_sra_and_feedback_scenario(
             mc.fsoe.stop_master(stop_pdos=True)
     except Exception:
         pass
+
+
+def _multi_instance_uid_templates() -> set[str]:
+    """Get the UID templates (containing ``{i}``) of the safety functions with multiple instances.
+
+    Returns:
+        The UID templates of every safety function whose name contains ``{i}``.
+    """
+    templates: set[str] = set()
+    pending = list(SafetyFunction.__subclasses__())
+    while pending:
+        function_type = pending.pop()
+        pending.extend(function_type.__subclasses__())
+        if "{i}" not in getattr(function_type, "name", ""):
+            continue
+        for field in dataclasses.fields(function_type):
+            uid = field.metadata.get("uid")
+            if uid is not None and "{i}" in uid:
+                templates.add(uid)
+    return templates
+
+
+def _clone_safety_function_registers(root: ET.Element, instance_ids: dict[str, str]) -> None:
+    """Clone the instance 1 registers of the safety functions as instance 2 in their array objects.
+
+    Args:
+        root: Root element of the XDF file. It is modified in place.
+        instance_ids: Map from the instance 1 register ID to the instance 2 register ID.
+    """
+    for can_object in root.iter("CANopenObject"):
+        subitems = can_object.find("Subitems")
+        if subitems is None:
+            continue
+        existing_ids = {item.get("id") for item in subitems}
+        new_items = [
+            item
+            for item in subitems
+            if item.get("subindex") == "1"
+            and item.get("id") in instance_ids
+            and instance_ids[item.get("id")] not in existing_ids
+        ]
+        for instance_1 in new_items:
+            instance_2 = copy.deepcopy(instance_1)
+            instance_2.set("subindex", "2")
+            instance_2.set("id", instance_ids[instance_1.get("id")])
+            subitems.insert(list(subitems).index(instance_1) + 1, instance_2)
+        if new_items:
+            total = next(item for item in subitems if item.get("subindex") == "0")
+            n_instances = sum(1 for item in subitems if item.get("subindex") != "0")
+            total.set("default", f"{n_instances:02d}")
+
+
+def _clone_application_parameters(root: ET.Element, instance_ids: dict[str, str]) -> None:
+    """Add the instance 2 application parameters to every SafetyModule.
+
+    Args:
+        root: Root element of the XDF file. It is modified in place.
+        instance_ids: Map from the instance 1 parameter ID to the instance 2 parameter ID.
+    """
+    for safety_module in root.iter("SafetyModule"):
+        application_parameters = safety_module.find("ApplicationParameters")
+        assert application_parameters is not None
+        existing_ids = {item.get("id") for item in application_parameters}
+        for parameter in list(application_parameters):
+            target_id = instance_ids.get(parameter.get("id"))
+            if target_id is not None and target_id not in existing_ids:
+                ET.SubElement(application_parameters, "ApplicationParameter", id=target_id)
+
+
+@pytest.fixture
+def sample_safe_ph2_xdfv3_two_instances_dictionary(
+    request: pytest.FixtureRequest, tmp_path: Path
+) -> str:
+    """PH2 dictionary with a second instance of every multi-instance safety function.
+
+    The PH2 dictionary is resolved through ATT. The test is skipped when ATT is not available.
+    """
+    try:
+        ph2_dictionary = request.getfixturevalue("sample_safe_ph2_xdfv3_dictionary")
+    except Exception as error:
+        pytest.skip(f"PH2 dictionary is not available (ATT required): {error}")
+
+    instance_ids = {
+        template.format(i=1): template.format(i=2)
+        for template in _multi_instance_uid_templates()
+    }
+    tree = ET.parse(ph2_dictionary)
+    root = tree.getroot()
+    _clone_safety_function_registers(root, instance_ids)
+    _clone_application_parameters(root, instance_ids)
+
+    dictionary_path = tmp_path / "evs-s-net-e_ph2_two_instances.xdf"
+    tree.write(dictionary_path, encoding="UTF-8", xml_declaration=True)
+    return str(dictionary_path)
 
 
 @pytest.fixture(scope="session")

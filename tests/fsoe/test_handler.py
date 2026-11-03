@@ -17,6 +17,7 @@ from tests.fsoe.utils.fsoe_emulation import FSoENetwork, FSoESlave
 if FSOE_MASTER_INSTALLED:
     from ingeniamotion.fsoe_master.fsoe import FSoEApplicationParameter
     from ingeniamotion.fsoe_master.handler import FSoEMasterHandler
+    from ingeniamotion.fsoe_master.safety_functions import SS1Function
 
 if TYPE_CHECKING:
     from ingenialink.ethercat.servo import EthercatServo
@@ -158,6 +159,46 @@ def test_create_fsoe_handler_from_invalid_pdo_maps(
         assert len(handler.process_image.inputs) == 1
         assert len(handler.process_image.outputs) == 1
         assert handler.process_image.outputs[0].item.name == "FSOE_STO"
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe
+def test_ss1_activate_deactivate_with_two_ss1_instances(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+) -> None:
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
+    handler = FSoEMasterHandler(
+        servo=mock_servo,
+        net=MockNetwork(),
+        use_sra=False,
+        report_error_callback=lambda error: None,
+    )
+    try:
+        ss1_functions = handler.safety_functions_by_type()[SS1Function]
+        assert [func.n_instance for func in ss1_functions] == [1, 2]
+
+        handler.ss1_activate()
+        handler.ss1_deactivate()
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe
+def test_activation_checks_with_two_instances(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+) -> None:
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
+    handler = FSoEMasterHandler(
+        servo=mock_servo,
+        net=MockNetwork(),
+        use_sra=False,
+        report_error_callback=lambda error: None,
+    )
+    try:
+        for safety_function in handler.safety_functions:
+            safety_function.activated_by()
+            safety_function.is_active()
     finally:
         handler.delete()
 
