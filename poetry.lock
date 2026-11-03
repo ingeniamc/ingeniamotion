@@ -35,15 +35,15 @@ trio = ["trio (>=0.31.0) ; python_version < \"3.10\"", "trio (>=0.32.0) ; python
 
 [[package]]
 name = "anyio"
-version = "4.15.1"
+version = "4.16.0"
 description = "High-level concurrency and networking framework on top of asyncio or Trio"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version < \"4.0\" and sys_platform != \"emscripten\" and python_version >= \"3.10\""
+markers = "python_version >= \"3.10\" and sys_platform != \"emscripten\" and python_version < \"4.0\""
 files = [
-    {file = "anyio-4.15.1-py3-none-any.whl", hash = "sha256:6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101"},
-    {file = "anyio-4.15.1.tar.gz", hash = "sha256:9f28306018cbd6d329e64a36d58256edff76dd996fe423bc957326e578b82a94"},
+    {file = "anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"},
+    {file = "anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb"},
 ]
 
 [package.dependencies]
@@ -92,7 +92,7 @@ files = [
     {file = "backports.tarfile-1.2.0-py3-none-any.whl", hash = "sha256:77e284d754527b01fb1e6fa8a1afe577858ebe4e9dad8919e34c862cb399bc34"},
     {file = "backports_tarfile-1.2.0.tar.gz", hash = "sha256:d75e02c268746e1b8144c278978b6e98e85de6ad16f8e4b0844a154557eca991"},
 ]
-markers = {build = "python_version < \"3.12\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\"", dev = "python_version < \"3.12\""}
+markers = {build = "platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and python_version < \"3.12\"", dev = "python_version < \"3.12\""}
 
 [package.extras]
 docs = ["furo", "jaraco.packaging (>=9.3)", "rst.linker (>=1.9)", "sphinx (>=3.5)", "sphinx-lint"]
@@ -105,7 +105,7 @@ description = "Backport of compression.zstd"
 optional = false
 python-versions = "<3.14,>=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"3.14\""
+markers = "python_version < \"3.14\" and python_version >= \"3.10\""
 files = [
     {file = "backports_zstd-1.8.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:5173afe530ca59bba8938a19edcb875c70f78bf9fee01cb3614a97876d112962"},
     {file = "backports_zstd-1.8.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:e213317db53e787ef7bf13c5a2070bd98a888ca7603bbd1904ede443c197f3cc"},
@@ -410,7 +410,7 @@ description = "A simple, correct Python build frontend"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"4.0\""
+markers = "python_version < \"4.0\" and python_version >= \"3.10\""
 files = [
     {file = "build-1.6.1-py3-none-any.whl", hash = "sha256:ecd351a4be9d35a9eaaba244a7687143c9c7d4aea6ac964e7e7ddab20cbcf4e7"},
     {file = "build-1.6.1.tar.gz", hash = "sha256:51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53"},
@@ -458,7 +458,7 @@ description = "httplib2 caching for requests"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"4.0\""
+markers = "python_version < \"4.0\" and python_version >= \"3.10\""
 files = [
     {file = "cachecontrol-0.14.4-py3-none-any.whl", hash = "sha256:b7ac014ff72ee199b5f8af1de29d60239954f223e948196fa3d84adaffc71d2b"},
     {file = "cachecontrol-0.14.4.tar.gz", hash = "sha256:e6220afafa4c22a47dd0badb319f84475d79108100d04e26e8542ef7d3ab05a1"},
@@ -712,7 +712,7 @@ files = [
     {file = "cffi-2.1.1-cp315-cp315t-win_arm64.whl", hash = "sha256:d18e5ac0f2f03f4f518d3e23db0f0cad7faa1da8620e9c09461d443bbf6e6692"},
     {file = "cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be"},
 ]
-markers = {build = "platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and sys_platform == \"linux\" and platform_python_implementation != \"PyPy\" and python_version >= \"3.10\"", dev = "python_version < \"4.0\" and (sys_platform == \"linux\" or sys_platform == \"darwin\") and (platform_python_implementation != \"PyPy\" or sys_platform == \"darwin\") and python_version >= \"3.10\"", docs = "python_version >= \"3.10\" and implementation_name == \"pypy\""}
+markers = {build = "python_version >= \"3.10\" and sys_platform == \"linux\" and platform_python_implementation != \"PyPy\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\"", dev = "python_version >= \"3.10\" and (platform_python_implementation != \"PyPy\" or sys_platform == \"darwin\") and (sys_platform == \"linux\" or sys_platform == \"darwin\") and python_version < \"4.0\"", docs = "python_version >= \"3.10\" and implementation_name == \"pypy\""}
 
 [package.dependencies]
 pycparser = {version = "*", markers = "implementation_name != \"PyPy\""}
@@ -928,7 +928,7 @@ files = [
     {file = "colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"},
     {file = "colorama-0.4.6.tar.gz", hash = "sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44"},
 ]
-markers = {dev = "python_version < \"4.0\" and os_name == \"nt\"", docs = "sys_platform == \"win32\"", tests = "sys_platform == \"win32\""}
+markers = {dev = "os_name == \"nt\" and python_version < \"4.0\"", docs = "sys_platform == \"win32\"", tests = "sys_platform == \"win32\""}
 
 [[package]]
 name = "contourpy"
@@ -1023,7 +1023,7 @@ description = "Python library for calculating contours of 2D quadrilateral grids
 optional = false
 python-versions = ">=3.10"
 groups = ["tests"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "contourpy-1.3.2-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:ba38e3f9f330af820c4b27ceb4b9c7feee5fe0493ea53a8720f4792667465934"},
     {file = "contourpy-1.3.2-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:dc41ba0714aa2968d1f8674ec97504a8f7e334f48eeacebcaa6256213acb0989"},
@@ -1313,7 +1313,7 @@ description = "Code coverage measurement for Python"
 optional = false
 python-versions = ">=3.10"
 groups = ["tests"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "coverage-7.16.2-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:23219888477edd736b6fcaec1272d47d93b926e999641ffea7e53a1738e70b2b"},
     {file = "coverage-7.16.2-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:40c0f00899fe6181ae7f434ceb200e51f5ee4b8ed10e3b5f0b605f0cae15da87"},
@@ -1706,7 +1706,7 @@ files = [
     {file = "cryptography-50.0.2-pp311-pypy311_pp80-win_amd64.whl", hash = "sha256:7b75de3c8b3be1cdb1052747c929440c3eea46c1bc2cb8a6e3a48388e9b7b452"},
     {file = "cryptography-50.0.2.tar.gz", hash = "sha256:7b46165bb56eb4704e2eaaf86f3c940d19154535d9b0ca7d6d590b04060e00d5"},
 ]
-markers = {build = "platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and sys_platform == \"linux\" and python_version >= \"3.10\"", dev = "python_version < \"4.0\" and sys_platform == \"linux\" and python_version >= \"3.10\""}
+markers = {build = "python_version >= \"3.10\" and sys_platform == \"linux\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\"", dev = "python_version >= \"3.10\" and sys_platform == \"linux\" and python_version < \"4.0\""}
 
 [package.dependencies]
 cffi = {version = ">=2.0.0", markers = "platform_python_implementation != \"PyPy\""}
@@ -1875,7 +1875,7 @@ description = "Python Git Library"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"4.0\""
+markers = "python_version < \"4.0\" and python_version >= \"3.10\""
 files = [
     {file = "dulwich-1.2.20-cp310-cp310-macosx_10_12_x86_64.whl", hash = "sha256:9c5636ffb1cfbc33c71d80ceab04b7d5ba5c9f8c689bccf98ae97c2c55947539"},
     {file = "dulwich-1.2.20-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:daa9e40e9996ff3c0b3ceb808dbc8d4f147b8aa2a7fd660850f63f024cc92a38"},
@@ -1991,16 +1991,16 @@ devel = ["colorama", "json-spec", "jsonschema", "pylint", "pytest", "pytest-benc
 
 [[package]]
 name = "fastjsonschema"
-version = "2.22.2"
+version = "2.22.3"
 description = "Fastest Python implementation of JSON schema"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev", "docs"]
 files = [
-    {file = "fastjsonschema-2.22.2-py3-none-any.whl", hash = "sha256:0fb3915616adac85ccfdd737d26be1089845d2019819505b42d39888458f74d4"},
-    {file = "fastjsonschema-2.22.2.tar.gz", hash = "sha256:72064e12356a7d6ef02165be2946b9abadbdf238536e07eb587e3dbaa33099cf"},
+    {file = "fastjsonschema-2.22.3-py3-none-any.whl", hash = "sha256:f670b443830b75aca3f00b75949efa20f4b2a80302ec7a21505c28dd54cffd43"},
+    {file = "fastjsonschema-2.22.3.tar.gz", hash = "sha256:8330c91b027dcf941efcb7b1f0998515ff95d177ea15bbabdfe8671965620901"},
 ]
-markers = {dev = "python_version >= \"3.10\" and python_version < \"4.0\"", docs = "python_version >= \"3.10\""}
+markers = {dev = "python_version < \"4.0\" and python_version >= \"3.10\"", docs = "python_version >= \"3.10\""}
 
 [package.extras]
 devel = ["colorama", "json-spec", "jsonschema", "pylint", "pytest", "pytest-benchmark", "pytest-cache", "validictory"]
@@ -2025,7 +2025,7 @@ description = "A platform independent file lock."
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "filelock-4.1.0-py3-none-any.whl", hash = "sha256:2ce9818e3e2d8f284c1a964414447ef148d42a5fd5e2a477a7118e574b293ec1"},
     {file = "filelock-4.1.0.tar.gz", hash = "sha256:ad7f724afef953e731b1cc39bcd3a09166d72ed7fcdf29e6e88b1c3235c6715d"},
@@ -2033,15 +2033,15 @@ files = [
 
 [[package]]
 name = "filelock"
-version = "4.2.4"
+version = "4.2.7"
 description = "A platform independent file lock."
 optional = false
 python-versions = ">=3.11"
 groups = ["dev"]
 markers = "python_version >= \"3.12\" and python_version < \"4.0\""
 files = [
-    {file = "filelock-4.2.4-py3-none-any.whl", hash = "sha256:301241438c57936ef93f4243a94f2559022268bfcf9b375a9a72eb0f8db8358e"},
-    {file = "filelock-4.2.4.tar.gz", hash = "sha256:c6d8663535e1650ee430507b4ffbac7b464dd64b7647ea0112a9f406499d163d"},
+    {file = "filelock-4.2.7-py3-none-any.whl", hash = "sha256:d08972bbca2b8767ee552aff877b091dd111ffb1d22de7de885766ea7d719d5e"},
+    {file = "filelock-4.2.7.tar.gz", hash = "sha256:31f6f7e3a8b6f0bd89114d30c5d5218ea1cfb63e5c4aa695b7559314a209bc7f"},
 ]
 
 [[package]]
@@ -2068,7 +2068,7 @@ description = "A utility to find python versions on your system"
 optional = false
 python-versions = ">=3.9"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"4.0\""
+markers = "python_version < \"4.0\" and python_version >= \"3.10\""
 files = [
     {file = "findpython-0.8.0-py3-none-any.whl", hash = "sha256:4a61ee1618a8b55014f7d41f59345d322be93f6ce62395bdccccc651b3f7e28a"},
     {file = "findpython-0.8.0.tar.gz", hash = "sha256:53b32264874dfa5990bd09d717819386d8db3149d89fe20f88fe1078de286bae"},
@@ -2167,7 +2167,7 @@ description = "Tools to manipulate font files"
 optional = false
 python-versions = ">=3.10"
 groups = ["tests"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "fonttools-4.65.0-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:93a73af2075036d36d7fbf856779c56a1b3b86ffcdae6abede7596604c42c156"},
     {file = "fonttools-4.65.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:c130be2232e3caf8d2b476854ea78421ec1642917ff5ab695284bac31bbb072b"},
@@ -2401,7 +2401,7 @@ description = "A minimal low-level HTTP client."
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version < \"3.12\" and sys_platform != \"emscripten\" and python_version >= \"3.10\""
+markers = "python_version >= \"3.10\" and sys_platform != \"emscripten\" and python_version < \"3.12\""
 files = [
     {file = "httpcore2-2.14.0-py3-none-any.whl", hash = "sha256:4c4f64f4b544afeb778c42c0ffb5941b29e671157e90ed3f6dc787c4bca90cd1"},
     {file = "httpcore2-2.14.0.tar.gz", hash = "sha256:4f57a1a8249fe6af589d935cfd456f1d13bbdcb0f0fc72af9142368fc94811d7"},
@@ -2473,7 +2473,7 @@ description = "The next generation HTTP client."
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "httpx2-2.14.0-py3-none-any.whl", hash = "sha256:9d20c13a10bae1773a0be3b0f1e5beeb4bdd549bc3a2ba18efa32897c65403e4"},
     {file = "httpx2-2.14.0.tar.gz", hash = "sha256:47ad61a3c40282cd8d0dc96311531f00f5bfc71a066c6fe3b36d8f63fb9e4f6e"},
@@ -2646,7 +2646,7 @@ files = [
     {file = "importlib_metadata-9.0.1-py3-none-any.whl", hash = "sha256:bba5600596a7e21f3eef53281cf28d6a5195634d2f2b78ff9501a3272c6eaab0"},
     {file = "importlib_metadata-9.0.1.tar.gz", hash = "sha256:ab830580bc0ef3db61ce8fae716389e5462b67e033018bab6d8f80ef17172f99"},
 ]
-markers = {build = "python_version < \"3.12\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and python_version >= \"3.10\"", dev = "python_version >= \"3.10\" and python_version < \"3.12\""}
+markers = {build = "python_version >= \"3.10\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and python_version < \"3.12\"", dev = "python_version < \"3.12\" and python_version >= \"3.10\""}
 
 [package.dependencies]
 zipp = ">=3.20"
@@ -2707,26 +2707,26 @@ reference = "novanta"
 
 [[package]]
 name = "ingenialink"
-version = "7.6.3.post150+pr.947.b2"
+version = "7.6.3.post182+pr.947.b17"
 description = "IngeniaLink Communications Library"
 optional = false
 python-versions = ">=3.9"
 groups = ["main", "tests"]
 files = [
-    {file = "ingenialink-7.6.3.post150+pr.947.b2-py3-none-any.whl", hash = "sha256:51a6d4c52f8fa0dd19f909b1d810e1cab87c53e5d1d8dceb8eaa8a6e433c7fe8"},
-    {file = "ingenialink-7.6.3.post150+pr.947.b2.tar.gz", hash = "sha256:034e771f68c2ff8f7afd10e004acc389bc5778cf41f96d71e6cfda6980883cdc"},
+    {file = "ingenialink-7.6.3.post182+pr.947.b17-py3-none-any.whl", hash = "sha256:2e50ac1b1d1a555c51d4106cebb59f8d91deab2230a4f7f26c1f1f52c91635e8"},
+    {file = "ingenialink-7.6.3.post182+pr.947.b17.tar.gz", hash = "sha256:2d5b3fffd6ad7af6f53885b41b2cc06a4716ef5ccd3cfb521b58a893ce10cf0a"},
 ]
 
 [package.dependencies]
 bitarray = "3.11.0"
 canopen = "2.4.1"
-cypcap = {version = ">=0.6.2,<0.7.0", markers = "sys_platform == \"win32\""}
+cypcap = {version = ">=0.6.3,<0.7.0", markers = "sys_platform == \"win32\""}
 ifaddr = "0.2.0"
 ingenialogger = ">=0.2.1"
 multiping = "1.1.2"
 numpy = ">=1.26.0"
 ping3 = "5.1.5"
-pysoem = "1.1.14.dev1+g521080f"
+pysoem = "1.1.14.dev1+g036f4f1"
 python-can = "4.6.1"
 
 [package.source]
@@ -2791,7 +2791,7 @@ description = "A library for installing Python wheels."
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"4.0\""
+markers = "python_version < \"4.0\" and python_version >= \"3.10\""
 files = [
     {file = "installer-1.1.0-py3-none-any.whl", hash = "sha256:f55f5728ff61d3dd54dbc5a397cf3f7307cb64b180c20b72afbebf01c9e2c8a0"},
     {file = "installer-1.1.0.tar.gz", hash = "sha256:5adc0c01ce62d809989e246987cd68944fe5df8af562d0358f65b2ab15cb5de7"},
@@ -2852,7 +2852,7 @@ files = [
     {file = "jaraco_context-6.1.2-py3-none-any.whl", hash = "sha256:bf8150b79a2d5d91ae48629d8b427a8f7ba0e1097dd6202a9059f29a36379535"},
     {file = "jaraco_context-6.1.2.tar.gz", hash = "sha256:f1a6c9d391e661cc5b8d39861ff077a7dc24dc23833ccee564b234b81c82dfe3"},
 ]
-markers = {build = "python_version >= \"3.10\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\"", dev = "python_version >= \"3.10\" and python_version < \"4.0\""}
+markers = {build = "python_version >= \"3.10\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\"", dev = "python_version < \"4.0\" and python_version >= \"3.10\""}
 
 [package.dependencies]
 "backports.tarfile" = {version = "*", markers = "python_version < \"3.12\""}
@@ -2900,7 +2900,7 @@ files = [
     {file = "jaraco_functools-4.6.0-py3-none-any.whl", hash = "sha256:99e3dc0060c5cbe8fcd1cdb36258e2a65ca40f1566b2033b12abb1bb44dd3c30"},
     {file = "jaraco_functools-4.6.0.tar.gz", hash = "sha256:880c577ec9720b3a052d5bc611fb9f2269b3d87902ef42440df443b88e443280"},
 ]
-markers = {build = "python_version >= \"3.10\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\"", dev = "python_version >= \"3.10\" and python_version < \"4.0\""}
+markers = {build = "python_version >= \"3.10\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\"", dev = "python_version < \"4.0\" and python_version >= \"3.10\""}
 
 [package.dependencies]
 more_itertools = "*"
@@ -2924,7 +2924,7 @@ files = [
     {file = "jeepney-0.9.0-py3-none-any.whl", hash = "sha256:97e5714520c16fc0a45695e5365a2e11b81ea79bba796e26f9f1d178cb182683"},
     {file = "jeepney-0.9.0.tar.gz", hash = "sha256:cf0e9e845622b81e4a28df94c40345400256ec608d0e55bb8a3feaa9163f5732"},
 ]
-markers = {build = "platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and sys_platform == \"linux\"", dev = "python_version < \"4.0\" and sys_platform == \"linux\""}
+markers = {build = "sys_platform == \"linux\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\"", dev = "sys_platform == \"linux\" and python_version < \"4.0\""}
 
 [package.extras]
 test = ["async-timeout ; python_version < \"3.11\"", "pytest", "pytest-asyncio (>=0.17)", "pytest-trio", "testpath", "trio"]
@@ -3797,7 +3797,7 @@ files = [
     {file = "more_itertools-11.1.0-py3-none-any.whl", hash = "sha256:4b65538ae22f6fed0ce4874efd317463a7489796a0939fa66824dd542125a192"},
     {file = "more_itertools-11.1.0.tar.gz", hash = "sha256:48e8f4d9e7e5878571ecf6f2b4e57634f93cd474cc8cfbd2376f2d11b396e30d"},
 ]
-markers = {build = "python_version < \"3.12\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and python_version >= \"3.10\"", dev = "python_version >= \"3.10\" and python_version < \"3.12\""}
+markers = {build = "python_version >= \"3.10\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and python_version < \"3.12\"", dev = "python_version < \"3.12\" and python_version >= \"3.10\""}
 
 [[package]]
 name = "more-itertools"
@@ -3892,7 +3892,7 @@ description = "MessagePack serializer"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"4.0\""
+markers = "python_version < \"4.0\" and python_version >= \"3.10\""
 files = [
     {file = "msgpack-1.2.4-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:2a4e141a9c91d1502cf98f9ca9f87af222c7857e2bfa49c1d81343157c38a28e"},
     {file = "msgpack-1.2.4-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:0626ea840cce866237c4da08439e9faa9cf79e6e4c62358978ee055961e8cff2"},
@@ -4409,7 +4409,7 @@ description = "Installer for Python Build Standalone"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"4.0\""
+markers = "python_version < \"4.0\" and python_version >= \"3.10\""
 files = [
     {file = "pbs_installer-2026.10.25-py3-none-any.whl", hash = "sha256:19158e6fe4c941a230fdd017e48562ccea8a1d9320d9ffb30b38826d516b375b"},
     {file = "pbs_installer-2026.10.25.tar.gz", hash = "sha256:d7cfcc37f15f55926d51b93e5275cca548e2d91fe530109f56258bc3aa754ea9"},
@@ -4557,7 +4557,7 @@ description = "Python Imaging Library (fork)"
 optional = false
 python-versions = ">=3.10"
 groups = ["tests"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "pillow-12.3.0-cp310-cp310-macosx_10_10_x86_64.whl", hash = "sha256:6c0016e7b354317c4e9e525b937ac8596c38d2d232b419529b9cd7a1cd46e39a"},
     {file = "pillow-12.3.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:bcc33feacfaefce60c12fd500a277533bdc02b10a19f7f6d348763d8140bbba7"},
@@ -4829,7 +4829,7 @@ description = "A small Python package for determining appropriate platform-speci
 optional = false
 python-versions = ">=3.10"
 groups = ["dev", "docs"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "platformdirs-4.12.4-py3-none-any.whl", hash = "sha256:78bfb9db2a8471ed7eebe3c3c932da413911042994e699b384fbb4493fa872d7"},
     {file = "platformdirs-4.12.4.tar.gz", hash = "sha256:63743c02414e755de4e31b8f68125c1407495b86c5a006e203c01ff8b9924250"},
@@ -4837,14 +4837,14 @@ files = [
 
 [[package]]
 name = "platformdirs"
-version = "4.14.0"
+version = "4.14.3"
 description = "A small Python package for determining appropriate platform-specific dirs, e.g. a `user data dir`."
 optional = false
 python-versions = ">=3.11"
 groups = ["dev", "docs"]
 files = [
-    {file = "platformdirs-4.14.0-py3-none-any.whl", hash = "sha256:1dadfc59a8a5d7565b3d9270ae8fa71c065595352c4277b41c11ee6c222c4b91"},
-    {file = "platformdirs-4.14.0.tar.gz", hash = "sha256:83f009c1e8c5fc36869b5171755b291887bd2cade7965233cdfabd23d754720b"},
+    {file = "platformdirs-4.14.3-py3-none-any.whl", hash = "sha256:cba2d05fe5e18b26b1fa6f376b8e6234c012abe1f8696c486fface7d0054e931"},
+    {file = "platformdirs-4.14.3.tar.gz", hash = "sha256:021add1ab113483edbcd4694f5fbb2d688b893ea30d35e1155bb371cf4be0be8"},
 ]
 markers = {dev = "python_version >= \"3.12\" and python_version < \"4.0\"", docs = "python_version >= \"3.12\""}
 
@@ -4962,7 +4962,7 @@ description = "Python dependency management and packaging made easy."
 optional = false
 python-versions = "<4.0,>=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"4.0\""
+markers = "python_version < \"4.0\" and python_version >= \"3.10\""
 files = [
     {file = "poetry-2.5.1-py3-none-any.whl", hash = "sha256:3f7910abc667ce0c33a67e306baf017acdec1c8eeec4aa64d176e530d8338a61"},
     {file = "poetry-2.5.1.tar.gz", hash = "sha256:19fbd566efced512be58989a756aa1333cdc9b6aabb4fc84fd1ec9d29ee74874"},
@@ -5012,7 +5012,7 @@ description = "Poetry PEP 517 Build Backend"
 optional = false
 python-versions = "<4.0,>=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"4.0\""
+markers = "python_version < \"4.0\" and python_version >= \"3.10\""
 files = [
     {file = "poetry_core-2.5.0-py3-none-any.whl", hash = "sha256:98ee465b66f7e14bb9fbe68fb5e00d0cff184f036993ec94610ae4b5612f3add"},
     {file = "poetry_core-2.5.0.tar.gz", hash = "sha256:81d04c9253b19d0604718268d781867c8f7b2128e5b25bbf1e84141eec6b89c4"},
@@ -5075,7 +5075,7 @@ files = [
     {file = "pycparser-3.11-py3-none-any.whl", hash = "sha256:51d5a8ba2be0bbe440b99d2112604c95bbbc3c2748a64260186c541e1729cd80"},
     {file = "pycparser-3.11.tar.gz", hash = "sha256:d875f09c3507d00e1aba0eecc6dcadc1352f30fff09dc6bff2f1c2935e97c2bc"},
 ]
-markers = {build = "python_version < \"3.12\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and sys_platform == \"linux\" and platform_python_implementation != \"PyPy\" and implementation_name != \"PyPy\" and python_version >= \"3.10\"", dev = "python_version < \"3.12\" and (sys_platform == \"linux\" or sys_platform == \"darwin\") and (platform_python_implementation != \"PyPy\" or sys_platform == \"darwin\") and implementation_name != \"PyPy\" and python_version >= \"3.10\"", docs = "python_version < \"3.12\" and implementation_name == \"pypy\" and python_version >= \"3.10\""}
+markers = {build = "python_version >= \"3.10\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and sys_platform == \"linux\" and platform_python_implementation != \"PyPy\" and implementation_name != \"PyPy\" and python_version < \"3.12\"", dev = "python_version >= \"3.10\" and (sys_platform == \"linux\" or sys_platform == \"darwin\") and (platform_python_implementation != \"PyPy\" or sys_platform == \"darwin\") and implementation_name != \"PyPy\" and python_version < \"3.12\"", docs = "python_version >= \"3.10\" and implementation_name == \"pypy\" and python_version < \"3.12\""}
 
 [[package]]
 name = "pycparser"
@@ -5189,23 +5189,29 @@ files = [
 
 [[package]]
 name = "pysoem"
-version = "1.1.14.dev1+g521080f"
+version = "1.1.14.dev1+g036f4f1"
 description = "Cython wrapper for the SOEM Library"
 optional = false
 python-versions = "*"
 groups = ["main", "tests"]
 files = [
-    {file = "pysoem-1.1.14.dev1+g521080f-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:88c4e4e8b8a17715605e4d12b631a78627d270af12e54e5a253f5188e4c3c100"},
-    {file = "pysoem-1.1.14.dev1+g521080f-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:9632b904f4a54ffe71510ff6308cf897d6917b56a95ebba54d3a4e2042d3f213"},
-    {file = "pysoem-1.1.14.dev1+g521080f-cp310-cp310-win_amd64.whl", hash = "sha256:caf47516344ae0398cffbb55089b2381403f1981b6d54b41d2e5e6f58c304c53"},
-    {file = "pysoem-1.1.14.dev1+g521080f-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:a85da5e05a17bb142b83f5413775a34593366169e510616862f8810c59cb4d7e"},
-    {file = "pysoem-1.1.14.dev1+g521080f-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:085d4fa34be15af35ed47c7eabc76dd23120317429a2c534e43e5a3ab47218c2"},
-    {file = "pysoem-1.1.14.dev1+g521080f-cp311-cp311-win_amd64.whl", hash = "sha256:ff4acc8ea7aeacbaf2313a8f57483ac1802ba188912a34aa5f4b53f90978a7c5"},
-    {file = "pysoem-1.1.14.dev1+g521080f-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:99fe16ce4e700335806e4aef76de4be3b1a39a8f826971825c434c78189a8c80"},
-    {file = "pysoem-1.1.14.dev1+g521080f-cp312-cp312-win_amd64.whl", hash = "sha256:5b433b8f15982bc1b28f2c01c4f4be2a3f722983710ae5d580ab06b16cba81d7"},
-    {file = "pysoem-1.1.14.dev1+g521080f-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:15df8ebe899956a6eee241de367b16ee203df8530cf286831e53d2b89e783e28"},
-    {file = "pysoem-1.1.14.dev1+g521080f-cp39-cp39-musllinux_1_2_x86_64.whl", hash = "sha256:b2f33e7c9158d4b447dc8555b5776678e46a30d244c3b54b4c348465ef3b4d52"},
-    {file = "pysoem-1.1.14.dev1+g521080f-cp39-cp39-win_amd64.whl", hash = "sha256:038b6d785050fadf5d758a017d44ab9df9d4c08f09cdc80cb84cda0eb1780833"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-1-cp311-cp311-win_amd64.whl", hash = "sha256:f8d36041744c945f46a24049f01efaad1c1374de44bc0254125b4db56e1995a1"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-1-cp312-cp312-win_amd64.whl", hash = "sha256:6c9c21fc3322bfd149ed796552101d306190cb59a83505487b5337b383917202"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-1-cp313-cp313-win_amd64.whl", hash = "sha256:a03867d9a242f959e97f4cbb63266520944b0ed2628cbc41de6cf10f4155dd15"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-1-cp314-cp314-win_amd64.whl", hash = "sha256:0b18dbd80a2065c658e2134e20de970365b00723e9c8583ac05f333e9a94cc40"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:e6672fa5ccf6069e0ffc5b024748ae76f12a41ec22420edeb2ad3b4e3aca101e"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:3301b50aed03b3fedfdd761dc5c3e795c89f95b8b2dbc6b462a28b1115236d8e"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp310-cp310-win_amd64.whl", hash = "sha256:cacb1f41075e235d169af6c370c7383d36a035d4c6e7282806885fdbaba31439"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:eb7a3f54bfad7583c221394f0995642e9bcc6b3108daa24844e0e8b9181c98b6"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:5ca30e25ab65eea46db14ba85bc1ce0df5447f10276b59b7ec78b4d3416bb2e2"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:4f337c08c73031ff5940fdfa464c5888227070a22f55f81cd6446df76ee4f06d"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:46bf4fd06cc2c8665ecb3c22cc5abe0c97c33b2f21e96fb4bf6f9e52f37d7248"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:8b097358e220394698a04515862d061f976253fd4b30eff9e60f58450fca11d0"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:0f63ab2e752b30433f2ec2d02546e7795173edab16e000e8d9688fff8ebc6a40"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:0ff4800ab0e6aceec3fb8d5cc30c507a9889e38e25bebe1ae7817d26cce62e99"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:8e9533343492eab93ca139e7bafeeb0793ab29e7e27d2e9721c9ab245e37e3a3"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp39-cp39-musllinux_1_2_x86_64.whl", hash = "sha256:efac3f80b003778d79ecc6a5c46455a08680e805d508230031775d0a44db28dc"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp39-cp39-win_amd64.whl", hash = "sha256:5316df24936ec1bde9600cd0d5e1334c65ec23366b9976ea028c8e6d12ef84bb"},
 ]
 
 [package.source]
@@ -5401,6 +5407,7 @@ description = "Extensions to the standard Python datetime module"
 optional = false
 python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
 groups = ["docs", "tests"]
+markers = "python_version < \"3.12\""
 files = [
     {file = "python_dateutil-3.0.0-py2.py3-none-any.whl", hash = "sha256:3c79630202e4152c6add678446984236efe4f57e84d8e892aab0637bab82e9fd"},
     {file = "python_dateutil-3.0.0.tar.gz", hash = "sha256:7ebcb3c29a92f3ceafe79a7a48a5c45677e9e004bbeec5742ac0bbb00560b7a2"},
@@ -5411,16 +5418,32 @@ six = ">=1.6"
 tzdata = "*"
 
 [[package]]
+name = "python-dateutil"
+version = "4.0.0"
+description = "Extensions to the standard Python datetime module"
+optional = false
+python-versions = ">=3.11"
+groups = ["docs", "tests"]
+markers = "python_version >= \"3.12\""
+files = [
+    {file = "python_dateutil-4.0.0-py3-none-any.whl", hash = "sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"},
+    {file = "python_dateutil-4.0.0.tar.gz", hash = "sha256:d7295ff14fdc0f92f662100bfb6c551d160ca090f2939f1ec5b9794265c03f06"},
+]
+
+[package.dependencies]
+tzdata = "*"
+
+[[package]]
 name = "python-discovery"
-version = "1.6.7"
+version = "1.9.2"
 description = "Python interpreter discovery"
 optional = false
 python-versions = ">=3.9"
 groups = ["dev"]
 markers = "python_version < \"4.0\""
 files = [
-    {file = "python_discovery-1.6.7-py3-none-any.whl", hash = "sha256:5422f67e5f533bb02d7b73de1c422ed74037536fd869e05156c07565926ec68e"},
-    {file = "python_discovery-1.6.7.tar.gz", hash = "sha256:7f7c28568c8ec3d988d8bddbdbec8e65f08e8767e52f734e18b8b498549b9b70"},
+    {file = "python_discovery-1.9.2-py3-none-any.whl", hash = "sha256:65857e689ba72aeb5517e68b7025430ed60372b78d037245e0bed3d41ae7ba65"},
+    {file = "python_discovery-1.9.2.tar.gz", hash = "sha256:de397b9c4b09a5fb8bb4c51db3c0da71fb81d2283718d74fd1efaabffc32afbc"},
 ]
 
 [package.dependencies]
@@ -5501,7 +5524,7 @@ files = [
     {file = "pywin32-ctypes-0.2.3.tar.gz", hash = "sha256:d162dc04946d704503b2edc4d55f3dba5c1d539ead017afa00142c38b9885755"},
     {file = "pywin32_ctypes-0.2.3-py3-none-any.whl", hash = "sha256:8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8"},
 ]
-markers = {build = "platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and sys_platform == \"win32\"", dev = "python_version < \"4.0\" and sys_platform == \"win32\""}
+markers = {build = "sys_platform == \"win32\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\"", dev = "sys_platform == \"win32\" and python_version < \"4.0\""}
 
 [[package]]
 name = "pyyaml"
@@ -5800,7 +5823,7 @@ description = "rapid fuzzy string matching"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "rapidfuzz-3.14.5-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:071d96b957a33b9296b9284b6350a0fb6d030b154a04efd7c15e56b98b79a517"},
     {file = "rapidfuzz-3.14.5-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:667f40fe9c81ad129b198d236881b00dd9e8314d9cc72d03c3e16bdfe5879051"},
@@ -6119,7 +6142,7 @@ files = [
     {file = "requests-2.34.2-py3-none-any.whl", hash = "sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"},
     {file = "requests-2.34.2.tar.gz", hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed"},
 ]
-markers = {build = "python_version >= \"3.10\"", dev = "python_version >= \"3.10\" and python_version < \"4.0\"", docs = "python_version >= \"3.10\"", tests = "python_version >= \"3.10\""}
+markers = {build = "python_version >= \"3.10\"", dev = "python_version < \"4.0\" and python_version >= \"3.10\"", docs = "python_version >= \"3.10\"", tests = "python_version >= \"3.10\""}
 
 [package.dependencies]
 certifi = ">=2023.5.7"
@@ -6354,7 +6377,7 @@ description = "Python bindings to Rust's persistent data structures (rpds)"
 optional = false
 python-versions = ">=3.10"
 groups = ["docs"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "rpds_py-0.30.0-cp310-cp310-macosx_10_12_x86_64.whl", hash = "sha256:679ae98e00c0e8d68a7fda324e16b90fd5260945b45d3b824c892cec9eea3288"},
     {file = "rpds_py-0.30.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:4cc2206b76b4f576934f0ed374b10d7ca5f457858b157ca52064bdfc26b9fc00"},
@@ -6706,7 +6729,7 @@ description = "Fundamental algorithms for scientific computing in Python"
 optional = false
 python-versions = ">=3.10"
 groups = ["main", "tests"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "scipy-1.15.3-cp310-cp310-macosx_10_13_x86_64.whl", hash = "sha256:a345928c86d535060c9c2b25e71e87c39ab2f22fc96e9636bd74d1dbf9de448c"},
     {file = "scipy-1.15.3-cp310-cp310-macosx_12_0_arm64.whl", hash = "sha256:ad3432cb0f9ed87477a8d97f03b763fd1d57709f1bbde3c9369b1dff5503b253"},
@@ -6872,7 +6895,7 @@ files = [
     {file = "secretstorage-3.5.0-py3-none-any.whl", hash = "sha256:0ce65888c0725fcb2c5bc0fdb8e5438eece02c523557ea40ce0703c266248137"},
     {file = "secretstorage-3.5.0.tar.gz", hash = "sha256:f04b8e4689cbce351744d5537bf6b1329c6fc68f91fa666f60a380edddcd11be"},
 ]
-markers = {build = "platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and sys_platform == \"linux\" and python_version >= \"3.10\"", dev = "python_version < \"4.0\" and sys_platform == \"linux\" and python_version >= \"3.10\""}
+markers = {build = "python_version >= \"3.10\" and sys_platform == \"linux\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\"", dev = "python_version >= \"3.10\" and sys_platform == \"linux\" and python_version < \"4.0\""}
 
 [package.dependencies]
 cryptography = ">=2.0"
@@ -6898,6 +6921,7 @@ description = "Python 2 and 3 compatibility utilities"
 optional = false
 python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
 groups = ["docs", "tests"]
+markers = "python_version < \"3.12\""
 files = [
     {file = "six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"},
     {file = "six-1.17.0.tar.gz", hash = "sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81"},
@@ -6935,7 +6959,7 @@ description = "A modern CSS selector implementation for Beautiful Soup."
 optional = false
 python-versions = ">=3.10"
 groups = ["docs"]
-markers = "python_version >= \"3.10\" and python_version < \"3.12\""
+markers = "python_version < \"3.12\" and python_version >= \"3.10\""
 files = [
     {file = "soupsieve-2.10-py3-none-any.whl", hash = "sha256:8596eb8967d744174820280fa62b4542a2e955bfaccca73ed8a13c6eb8e9b502"},
     {file = "soupsieve-2.10.tar.gz", hash = "sha256:49e9380d7d2905463583bafe285e818c7366a9ed7b3aee221c1ac79c905d8bc0"},
@@ -7169,13 +7193,13 @@ test = ["pytest"]
 
 [[package]]
 name = "summit-testing-framework"
-version = "0.3.1.post895+develop.aadbcca"
+version = "0.3.1.post910+develop.795fd51"
 description = "Testing framework for Novanta drives"
 optional = false
 python-versions = ">=3.9"
 groups = ["tests"]
 files = [
-    {file = "summit_testing_framework-0.3.1.post895+develop.aadbcca-py3-none-any.whl", hash = "sha256:f4a9d141165e0af3d98cb6080c3572592d339e0d0c491d06412de7706d9251a9"},
+    {file = "summit_testing_framework-0.3.1.post910+develop.795fd51-py3-none-any.whl", hash = "sha256:f2407d4a47ba398656a6ef45f47f411ed25035f64ebdeb2d4f31c966169e3003"},
 ]
 
 [package.dependencies]
@@ -7459,7 +7483,7 @@ description = "Verify certificates using native system trust stores"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
-markers = "python_version < \"4.0\" and sys_platform != \"emscripten\" and python_version >= \"3.10\""
+markers = "python_version >= \"3.10\" and sys_platform != \"emscripten\" and python_version < \"4.0\""
 files = [
     {file = "truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"},
     {file = "truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd"},
@@ -7547,7 +7571,7 @@ files = [
     {file = "urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"},
     {file = "urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"},
 ]
-markers = {build = "python_version >= \"3.10\"", dev = "python_version >= \"3.10\" and python_version < \"4.0\"", docs = "python_version >= \"3.10\"", tests = "python_version >= \"3.10\""}
+markers = {build = "python_version >= \"3.10\"", dev = "python_version < \"4.0\" and python_version >= \"3.10\"", docs = "python_version >= \"3.10\"", tests = "python_version >= \"3.10\""}
 
 [package.extras]
 brotli = ["brotli (>=1.2.0) ; platform_python_implementation == \"CPython\"", "brotlicffi (>=1.2.0.0) ; platform_python_implementation != \"CPython\""]
@@ -7576,15 +7600,15 @@ scipy = [
 
 [[package]]
 name = "virtualenv"
-version = "21.15.1"
+version = "21.15.2"
 description = "Virtual Python Environment builder"
 optional = false
 python-versions = ">=3.9"
 groups = ["dev"]
 markers = "python_version < \"4.0\""
 files = [
-    {file = "virtualenv-21.15.1-py3-none-any.whl", hash = "sha256:0d14a991689c67600316880eadc0a37b7690cb632e3b4ac67e2bc05b2b2e24a4"},
-    {file = "virtualenv-21.15.1.tar.gz", hash = "sha256:e79c90b8f601701599c25905e02839924fede2c798d52325670d24fbdaab74ee"},
+    {file = "virtualenv-21.15.2-py3-none-any.whl", hash = "sha256:fb8c62c7c328e0238061c721068f06b7bc6bd10f7a0f5987195cef1008837ee6"},
+    {file = "virtualenv-21.15.2.tar.gz", hash = "sha256:dbd886e6e5689eb4dde6a9bbc478ad14b4fc8ed0852690d8273ccfb8c467f635"},
 ]
 
 [package.dependencies]
@@ -7845,7 +7869,7 @@ description = "Python wrapper for extended filesystem attributes"
 optional = false
 python-versions = ">=3.9"
 groups = ["dev"]
-markers = "python_version < \"4.0\" and sys_platform == \"darwin\""
+markers = "sys_platform == \"darwin\" and python_version < \"4.0\""
 files = [
     {file = "xattr-1.3.0-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:a80c4617e08670cdc3ba71f1dbb275c1627744c5c3641280879cb3bc95a07237"},
     {file = "xattr-1.3.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:51cdaa359f5cd2861178ae01ea3647b56dbdfd98e724a8aa3c04f77123b78217"},
@@ -7937,7 +7961,7 @@ files = [
     {file = "zipp-4.1.2-py3-none-any.whl", hash = "sha256:b30cb6cd253122169c47de245ca24a86bac2a5d3802ba15bf7ba6414eb9e144d"},
     {file = "zipp-4.1.2.tar.gz", hash = "sha256:cf474b90b07ea932637e17c6b9479de2b2882900b0d311bdaf4f5c000a15a97f"},
 ]
-markers = {build = "python_version < \"3.12\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and python_version >= \"3.10\"", dev = "python_version >= \"3.10\" and python_version < \"3.12\""}
+markers = {build = "python_version >= \"3.10\" and platform_machine != \"ppc64le\" and platform_machine != \"s390x\" and python_version < \"3.12\"", dev = "python_version < \"3.12\" and python_version >= \"3.10\""}
 
 [package.extras]
 check = ["pytest-checkdocs (>=2.14)", "pytest-ruff (>=0.2.1) ; sys_platform != \"cygwin\""]
@@ -8066,4 +8090,4 @@ fsoe = ["fsoe_master"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.9"
-content-hash = "7f0483af471f3f76a88936196a9b8633aee1f08bddc33626ec3a3e033d25d8b4"
+content-hash = "46b2ed718185bdd772c3f86ef9bf63c782019bc97446e09e33a1978ebf0d2e4a"
