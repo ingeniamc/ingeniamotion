@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 import pytest
 
@@ -383,6 +383,109 @@ def test_ss1_activated_by_multiple(sample_safe_ph2_xdfv3_dictionary: str):
     assert slp_1 in list_activated_by
     assert ssr_3 in list_activated_by
     assert sls_8 in list_activated_by
+
+
+@pytest.mark.fsoe_phase2
+def test_ss1_activated_by_ignores_other_instances(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+):
+    """Check that SS1 instance 1 is only activated by SLP reactions targeting SS1 instance 1."""
+    handler = MockHandler(sample_safe_ph2_xdfv3_two_instances_dictionary, 0x3B00003)
+    process_image = ProcessImage.empty(handler.dictionary)
+    handler.set_process_image(process_image)
+    ss1_instance = handler.get_function_instance(SS1Function, instance=1)
+    si_instance = handler.safe_inputs_function()
+    si_instance.map.set(0)
+    slp_1 = handler.safety_functions_by_type()[SLPFunction][0]
+    process_image.insert_safety_function(slp_1)
+
+    # Reactions targeting another SS1 instance must not activate SS1 instance 1
+    slp_1.error_reaction.set(SLPFunction.ErrorReaction.SS1_2)
+    assert ss1_instance.activated_by() == []
+    slp_1.error_reaction.set(SLPFunction.ErrorReaction.SS1_4)
+    assert ss1_instance.activated_by() == []
+    # Reactions of another safety function type must not activate SS1
+    slp_1.error_reaction.set(SLPFunction.ErrorReaction.STO)
+    assert ss1_instance.activated_by() == []
+    # Reaction targeting SS1 instance 1 activates it
+    slp_1.error_reaction.set(SLPFunction.ErrorReaction.SS1_1)
+    assert ss1_instance.activated_by() == [slp_1]
+
+
+@pytest.mark.fsoe_phase2
+def test_ss1_activated_by_matches_its_instance_number(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+):
+    """Check each SS1 instance is activated only by the reaction whose instance number matches."""
+    handler = MockHandler(sample_safe_ph2_xdfv3_two_instances_dictionary, 0x3B00003)
+    process_image = ProcessImage.empty(handler.dictionary)
+    handler.set_process_image(process_image)
+    ss1_1, ss1_2 = handler.safety_functions_by_type()[SS1Function]
+    si_instance = handler.safe_inputs_function()
+    si_instance.map.set(0)
+    slp_1 = handler.safety_functions_by_type()[SLPFunction][0]
+    process_image.insert_safety_function(slp_1)
+
+    # Reaction targeting SS1 instance 2 activates only SS1 instance 2
+    slp_1.error_reaction.set(SLPFunction.ErrorReaction.SS1_2)
+    assert ss1_2.activated_by() == [slp_1]
+    assert ss1_1.activated_by() == []
+
+    # Reaction targeting SS1 instance 1 activates only SS1 instance 1
+    slp_1.error_reaction.set(SLPFunction.ErrorReaction.SS1_1)
+    assert ss1_1.activated_by() == [slp_1]
+    assert ss1_2.activated_by() == []
+
+
+@pytest.mark.fsoe_phase2
+def test_ss2_activated_by_matches_its_instance_number(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+):
+    """Check each SS2 instance is activated only by the reaction whose instance number matches."""
+    handler = MockHandler(sample_safe_ph2_xdfv3_two_instances_dictionary, 0x3B00003)
+    process_image = ProcessImage.empty(handler.dictionary)
+    handler.set_process_image(process_image)
+    ss2_1, ss2_2 = handler.safety_functions_by_type()[SS2Function]
+    si_instance = handler.safe_inputs_function()
+    si_instance.map.set(0)
+    slp_1 = handler.safety_functions_by_type()[SLPFunction][0]
+    process_image.insert_safety_function(slp_1)
+
+    # Reaction targeting SS2 instance 2 activates only SS2 instance 2
+    slp_1.error_reaction.set(SLPFunction.ErrorReaction.SS2_2)
+    assert ss2_2.activated_by() == [slp_1]
+    assert ss2_1.activated_by() == []
+
+    # Reaction targeting SS2 instance 1 activates only SS2 instance 1
+    slp_1.error_reaction.set(SLPFunction.ErrorReaction.SS2_1)
+    assert ss2_1.activated_by() == [slp_1]
+    assert ss2_2.activated_by() == []
+
+
+class _StubSafetyFunction(SafetyFunction):
+    """Minimal safety function used to test the error reaction matching in isolation."""
+
+    _HEX_INDEX = 0
+
+
+@pytest.mark.fsoe_phase2
+@pytest.mark.parametrize("hex_index", [0x6650, 0x6670])
+@pytest.mark.parametrize("n_instance", [None, 1, 2, 3, 4])
+def test_is_error_reaction_for_this_instance(hex_index: int, n_instance: Optional[int]):
+    """Check an error reaction value matches only its hex index and instance number.
+
+    A missing instance number is treated as instance 0.
+    """
+
+    class StubFunction(_StubSafetyFunction):
+        _HEX_INDEX = hex_index
+
+    stub = StubFunction(n_instance=n_instance, name="Stub", ios={}, parameters={}, handler=None)
+    for candidate_hex in (0x6650, 0x6670):
+        for candidate_instance in range(5):
+            value = (candidate_hex << 16) | (candidate_instance << 8)
+            expected = candidate_hex == hex_index and candidate_instance == (n_instance or 0)
+            assert stub._is_error_reaction_for_this_instance(value) is expected
 
 
 @pytest.mark.fsoe_phase2

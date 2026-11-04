@@ -2,7 +2,7 @@ import dataclasses
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import TYPE_CHECKING, Optional, TypeVar, Union, get_args, get_origin
+from typing import TYPE_CHECKING, ClassVar, Optional, TypeVar, Union, get_args, get_origin
 
 from typing_extensions import override
 
@@ -11,7 +11,7 @@ from ingeniamotion.fsoe_master.fsoe import (
     FSoEDictionaryItemInput,
     FSoEDictionaryItemInputOutput,
 )
-from ingeniamotion.fsoe_master.parameters import SafetyParameter
+from ingeniamotion.fsoe_master.parameters import PARAM_VALUE_TYPE, SafetyParameter
 
 if TYPE_CHECKING:
     from ingeniamotion.fsoe_master.handler import FSoEMasterHandler
@@ -105,6 +105,14 @@ class SafetyFunction:
     parameters: dict[SafetyFieldMetadata, SafetyParameter]
     handler: "FSoEMasterHandler"
 
+    _HEX_INDEX: ClassVar[int]
+    """Hex index identifying the error reaction value of this function type.
+    Defined by the subclasses that can be targeted by an error reaction."""
+    _HEX_INDEX_MASK: ClassVar[int] = 0xFFFF0000
+    _HEX_INDEX_SHIFT: ClassVar[int] = 16
+    _INSTANCE_MASK: ClassVar[int] = 0xFF00
+    _INSTANCE_SHIFT: ClassVar[int] = 8
+
     def activated_by(self) -> list["SafetyFunction"]:
         """Get the safety function that activates this function, if any.
 
@@ -112,6 +120,17 @@ class SafetyFunction:
             The safety function that activates this function, or None if not activated by any.
         """
         return []
+
+    def _is_error_reaction_for_this_instance(self, error_reaction: PARAM_VALUE_TYPE) -> bool:
+        """Check if an error reaction value targets this instance with this function's reaction.
+
+        Returns:
+            True if the error reaction targets this instance, False otherwise.
+        """
+        value = int(error_reaction)
+        hex_index = (value & self._HEX_INDEX_MASK) >> self._HEX_INDEX_SHIFT
+        instance = (value & self._INSTANCE_MASK) >> self._INSTANCE_SHIFT
+        return hex_index == self._HEX_INDEX and instance == (self.n_instance or 0)
 
     def _custom_activate_rules(self) -> bool:
         """Custom rules to determine if the safety function is active.
@@ -409,6 +428,8 @@ class SS1Function(SafetyFunction):
         DISABLED = 0
         ENABLED = 0x66600001
 
+    _HEX_INDEX = 0x6650
+
     @override
     def activated_by(self) -> list[SafetyFunction]:
         sf_list: list[SafetyFunction] = []
@@ -423,7 +444,7 @@ class SS1Function(SafetyFunction):
                 process_image.is_safety_function_mapped(slp_function, strict=True)
                 or slp_function.activated_by() != []
             )
-            and slp_function.error_reaction.get() == SLPFunction.ErrorReaction.SS1
+            and self._is_error_reaction_for_this_instance(slp_function.error_reaction.get())
         )
         sf_list.extend(
             ssr_function
@@ -432,7 +453,7 @@ class SS1Function(SafetyFunction):
                 process_image.is_safety_function_mapped(ssr_function, strict=True)
                 or ssr_function.activated_by() != []
             )
-            and ssr_function.error_reaction.get() == SSRFunction.ErrorReaction.SS1
+            and self._is_error_reaction_for_this_instance(ssr_function.error_reaction.get())
         )
         sf_list.extend(
             sls_function
@@ -441,7 +462,7 @@ class SS1Function(SafetyFunction):
                 process_image.is_safety_function_mapped(sls_function, strict=True)
                 or sls_function.activated_by() != []
             )
-            and sls_function.error_reaction.get() == SLSFunction.ErrorReaction.SS1
+            and self._is_error_reaction_for_this_instance(sls_function.error_reaction.get())
         )
         sf_list.extend(
             sli_function
@@ -450,7 +471,7 @@ class SS1Function(SafetyFunction):
                 process_image.is_safety_function_mapped(sli_function, strict=True)
                 or sli_function.activated_by() != []
             )
-            and sli_function.error_reaction.get() == SLIFunction.ErrorReaction.SS1
+            and self._is_error_reaction_for_this_instance(sli_function.error_reaction.get())
         )
         return sf_list
 
@@ -562,7 +583,7 @@ class SS2Function(SafetyFunction):
         NONE = 0
         STO = 0x66400001
 
-    __FSOE_SLP_ERROR_REACTION_ACTIVE_VALUE = 0x66700101
+    _HEX_INDEX = 0x6670
 
     @override
     def activated_by(self) -> list[SafetyFunction]:
@@ -578,7 +599,7 @@ class SS2Function(SafetyFunction):
                 process_image.is_safety_function_mapped(slp_function, strict=True)
                 or slp_function.activated_by() != []
             )
-            and slp_function.error_reaction.get() == SLPFunction.ErrorReaction.SS2
+            and self._is_error_reaction_for_this_instance(slp_function.error_reaction.get())
         )
         return sf_list
 
@@ -615,15 +636,18 @@ class SOutFunction(SafetyFunction):
         if si_function.map.get() == SafeInputsFunction.SafeInputMap.SOUT:
             sf_list.append(si_function)
         ss1_functions: list[SS1Function] = self.handler.get_function_instances(SS1Function)
-        for ss1_function in ss1_functions:
+        sf_list.extend(
+            ss1_function
+            for ss1_function in ss1_functions
             if (
                 process_image.is_safety_function_mapped(ss1_function)
                 or ss1_function.activated_by() != []
-            ) and (
+            )
+            and (
                 ss1_function.activate_sout is not None
                 and ss1_function.activate_sout.get() == SS1Function.ActiveSOUT.ENABLED
-            ):
-                sf_list.append(ss1_function)
+            )
+        )
         return sf_list
 
 
@@ -703,6 +727,10 @@ class SLSFunction(SafetyFunction):
         NONE = 0
         STO = 0x66400001
         SS1 = 0x66500101
+        SS1_1 = 0x66500101
+        SS1_2 = 0x66500201
+        SS1_3 = 0x66500301
+        SS1_4 = 0x66500401
 
     @override
     def is_motion(self) -> bool:
@@ -734,6 +762,10 @@ class SSRFunction(SafetyFunction):
         NONE = 0
         STO = 0x66400001
         SS1 = 0x66500101
+        SS1_1 = 0x66500101
+        SS1_2 = 0x66500201
+        SS1_3 = 0x66500301
+        SS1_4 = 0x66500401
 
     @override
     def is_motion(self) -> bool:
@@ -765,7 +797,15 @@ class SLPFunction(SafetyFunction):
         NONE = 0
         STO = 0x66400001
         SS1 = 0x66500101
+        SS1_1 = 0x66500101
+        SS1_2 = 0x66500201
+        SS1_3 = 0x66500301
+        SS1_4 = 0x66500401
         SS2 = 0x66700101
+        SS2_1 = 0x66700101
+        SS2_2 = 0x66700201
+        SS2_3 = 0x66700301
+        SS2_4 = 0x66700401
 
     @override
     def is_motion(self) -> bool:
@@ -818,6 +858,10 @@ class SLIFunction(SafetyFunction):
         NONE = 0
         STO = 0x66400001
         SS1 = 0x66500101
+        SS1_1 = 0x66500101
+        SS1_2 = 0x66500201
+        SS1_3 = 0x66500301
+        SS1_4 = 0x66500401
 
     @override
     def is_motion(self) -> bool:

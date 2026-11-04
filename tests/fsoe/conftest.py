@@ -400,8 +400,7 @@ def sample_safe_ph2_xdfv3_two_instances_dictionary(
         pytest.skip(f"PH2 dictionary is not available (ATT required): {error}")
 
     instance_ids = {
-        template.format(i=1): template.format(i=2)
-        for template in _multi_instance_uid_templates()
+        template.format(i=1): template.format(i=2) for template in _multi_instance_uid_templates()
     }
     tree = ET.parse(ph2_dictionary)
     root = tree.getroot()
