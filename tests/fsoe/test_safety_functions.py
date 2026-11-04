@@ -462,12 +462,6 @@ def test_ss2_activated_by_matches_its_instance_number(
     assert ss2_2.activated_by() == []
 
 
-class _StubSafetyFunction(SafetyFunction):
-    """Minimal safety function used to test the error reaction matching in isolation."""
-
-    _HEX_INDEX = 0
-
-
 @pytest.mark.fsoe_phase2
 @pytest.mark.parametrize("hex_index", [0x6650, 0x6670])
 @pytest.mark.parametrize("n_instance", [None, 1, 2, 3, 4])
@@ -477,7 +471,7 @@ def test_is_error_reaction_for_this_instance(hex_index: int, n_instance: Optiona
     A missing instance number is treated as instance 0.
     """
 
-    class StubFunction(_StubSafetyFunction):
+    class StubFunction(SafetyFunction):
         _HEX_INDEX = hex_index
 
     stub = StubFunction(n_instance=n_instance, name="Stub", ios={}, parameters={}, handler=None)
