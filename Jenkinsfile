@@ -23,10 +23,10 @@ def PUBLISHER_DOCKER_IMAGE = "ingeniacontainers.azurecr.io/publisher:1.8"
 def WIN_DOCKER_TMP_PATH = "C:\\Users\\ContainerAdministrator\\ingeniamotion"
 def LIN_DOCKER_TMP_PATH = "/tmp/ingeniamotion"
 
-def DEFAULT_PYTHON_VERSION = "3.9"
-def ALL_PYTHON_VERSIONS = ["3.9", "3.10", "3.11", "3.12"] as Set
-def PYTHON_VERSION_MIN = "3.9"
-def PYTHON_VERSION_MAX = "3.12"
+def DEFAULT_PYTHON_VERSION = "3.11"
+def ALL_PYTHON_VERSIONS = ["3.11", "3.12", "3.13", "3.14"] as Set
+def PYTHON_VERSION_MIN = "3.11"
+def PYTHON_VERSION_MAX = "3.14"
 def BRANCH_NAME_MASTER = "master"
 def DEFAULT_LOGGING_LEVEL = 'INFO'
 def DISTEXT_PROJECT_DIR = "doc/ingeniamotion"
