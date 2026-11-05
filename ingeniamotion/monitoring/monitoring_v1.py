@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Final, Optional, Union
+from typing import TYPE_CHECKING, Final, Optional
 
 import ingenialogger
 from ingenialink.enums.register import RegDtype
@@ -52,10 +52,10 @@ class MonitoringV1(Monitoring):
     @override
     def set_trigger(
         self,
-        trigger_mode: Union[MonitoringSoCType, int],
+        trigger_mode: MonitoringSoCType | int,
         edge_condition: Optional[MonitoringSoCConfig] = None,
         trigger_signal: Optional[dict[str, str]] = None,
-        trigger_value: Union[int, float, None] = None,
+        trigger_value: int | float | None = None,
     ) -> None:
         self.rearm_monitoring()
         if trigger_mode == MonitoringSoCType.TRIGGER_EVENT_EDGE:
@@ -152,7 +152,7 @@ class MonitoringV1(Monitoring):
         self,
         total_samples: int,
         trigger_delay_samples: int,
-        registers: list[dict[str, Union[int, str, RegDtype]]],
+        registers: list[dict[str, int | str | RegDtype]],
     ) -> None:
         n_sample = max(total_samples - trigger_delay_samples, trigger_delay_samples)
         max_size = self.max_sample_number // 2

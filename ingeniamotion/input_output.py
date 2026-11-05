@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 import ingenialogger
 
@@ -25,7 +25,7 @@ class InputsOutputs:
         self.logger = ingenialogger.get_logger(__name__)
 
     @staticmethod
-    def __get_gpio_bit_value(io_register_value: int, gpio_id: Union[GPI, GPO]) -> bool:
+    def __get_gpio_bit_value(io_register_value: int, gpio_id: GPI | GPO) -> bool:
         """Get the bit value of a specific GPIO.
 
         Args:
@@ -39,9 +39,7 @@ class InputsOutputs:
         return bool(io_register_value & gpio_bit_mask)
 
     @staticmethod
-    def __set_gpio_bit_value(
-        io_register_value: int, gpio_id: Union[GPI, GPO], bit_value: bool
-    ) -> int:
+    def __set_gpio_bit_value(io_register_value: int, gpio_id: GPI | GPO, bit_value: bool) -> int:
         """Set the bit value of a specific GPIO.
 
         Args:

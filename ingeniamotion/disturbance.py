@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from functools import wraps
-from typing import TYPE_CHECKING, Callable, Final, Optional, Union
+from typing import TYPE_CHECKING, Final, Optional
 
 import ingenialogger
 import numpy as np
@@ -16,15 +17,15 @@ if TYPE_CHECKING:
     from ingeniamotion.motion_controller import MotionController
 
 # Constants for typing
-TYPE_MAPPED_REGISTERS_ALL = dict[str, Union[str, int, list[float]]]
-TYPE_MAPPED_REGISTERS_NAME_AXIS = dict[str, Union[str, int, RegDtype]]
-TYPE_MAPPED_REGISTERS_DATA = dict[str, list[Union[int, float]]]
-TYPE_MAPPED_REGISTERS_DATA_NO_KEY = list[Union[int, float]]
+TYPE_MAPPED_REGISTERS_ALL = dict[str, str | int | list[float]]
+TYPE_MAPPED_REGISTERS_NAME_AXIS = dict[str, str | int | RegDtype]
+TYPE_MAPPED_REGISTERS_DATA = dict[str, list[int | float]]
+TYPE_MAPPED_REGISTERS_DATA_NO_KEY = list[int | float]
 
 
 def check_disturbance_disabled(
-    func: Callable[..., Union[int, float, None]],
-) -> Callable[..., Union[int, float, None]]:
+    func: Callable[..., int | float | None],
+) -> Callable[..., int | float | None]:
     """Decorator that checks if disturbance is disabled before calling a function.
 
     Args:
@@ -123,7 +124,7 @@ class Disturbance:
     @check_disturbance_disabled
     def map_registers(
         self,
-        registers: Union[TYPE_MAPPED_REGISTERS_NAME_AXIS, list[TYPE_MAPPED_REGISTERS_NAME_AXIS]],
+        registers: TYPE_MAPPED_REGISTERS_NAME_AXIS | list[TYPE_MAPPED_REGISTERS_NAME_AXIS],
     ) -> float:
         """Map registers to Disturbance. Disturbance must be disabled.
 
@@ -177,19 +178,15 @@ class Disturbance:
 
     @staticmethod
     def __registers_data_adapter(
-        registers_data: Union[
-            list[
-                Union[
-                    int,
-                    float,
-                    NDArray[np.int32],
-                    NDArray[np.float32],
-                    TYPE_MAPPED_REGISTERS_DATA_NO_KEY,
-                ]
-            ],
-            NDArray[np.int32],
-            NDArray[np.float32],
-        ],
+        registers_data: list[
+            int
+            | float
+            | NDArray[np.int32]
+            | NDArray[np.float32]
+            | TYPE_MAPPED_REGISTERS_DATA_NO_KEY
+        ]
+        | NDArray[np.int32]
+        | NDArray[np.float32],
     ) -> list[TYPE_MAPPED_REGISTERS_DATA_NO_KEY]:
         if isinstance(registers_data, ndarray):
             registers_data = registers_data.tolist()
@@ -217,19 +214,15 @@ class Disturbance:
     @check_disturbance_disabled
     def write_disturbance_data(
         self,
-        registers_data: Union[
-            list[
-                Union[
-                    int,
-                    float,
-                    NDArray[np.int32],
-                    NDArray[np.float32],
-                    TYPE_MAPPED_REGISTERS_DATA_NO_KEY,
-                ]
-            ],
-            NDArray[np.int32],
-            NDArray[np.float32],
-        ],
+        registers_data: list[
+            int
+            | float
+            | NDArray[np.int32]
+            | NDArray[np.float32]
+            | TYPE_MAPPED_REGISTERS_DATA_NO_KEY
+        ]
+        | NDArray[np.int32]
+        | NDArray[np.float32],
     ) -> None:
         """Write data in mapped registers. Disturbance must be disabled.
 
@@ -259,7 +252,7 @@ class Disturbance:
             raise IMDisturbanceError(e)
 
     def map_registers_and_write_data(
-        self, registers: Union[TYPE_MAPPED_REGISTERS_ALL, list[TYPE_MAPPED_REGISTERS_ALL]]
+        self, registers: TYPE_MAPPED_REGISTERS_ALL | list[TYPE_MAPPED_REGISTERS_ALL]
     ) -> None:
         """Map registers to Disturbance and write data. Disturbance must be disabled.
 

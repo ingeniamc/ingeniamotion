@@ -1,8 +1,9 @@
 import logging
 import random
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING
 
 import pytest
 from ingenialink.dictionary import DictionarySafetyModule

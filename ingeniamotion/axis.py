@@ -1,5 +1,5 @@
 from functools import cached_property
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 from ingenialink.register import Register
 from ingenialink.utils._utils import REG_VALUE
@@ -34,7 +34,7 @@ class Axis:
         """The axis number."""
         return self.__axis_number
 
-    def read(self, reg: Union[str, Register]) -> REG_VALUE:
+    def read(self, reg: str | Register) -> REG_VALUE:
         """Read a register of this axis.
 
         Args:
@@ -45,7 +45,7 @@ class Axis:
         """
         return self.__motion_node.servo.read(reg, subnode=self.__axis_number)
 
-    def write(self, reg: Union[str, Register], value: REG_VALUE) -> None:
+    def write(self, reg: str | Register, value: REG_VALUE) -> None:
         """Write a register of this axis.
 
         Args:
