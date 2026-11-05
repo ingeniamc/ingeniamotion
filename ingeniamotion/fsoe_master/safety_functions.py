@@ -435,7 +435,7 @@ class SS1Function(SafetyFunction):
         sf_list: list[SafetyFunction] = []
         process_image = self.handler.process_image
         si_function: SafeInputsFunction = self.handler.safe_inputs_function()
-        if si_function.map.get() == SafeInputsFunction.SafeInputMap.SS1:
+        if si_function.safe_input_activates(self):
             sf_list.append(si_function)
         sf_list.extend(
             slp_function
@@ -506,11 +506,44 @@ class SafeInputsFunction(SafetyFunction):
         NONE = 0
         STO = 1
         SS1 = 2
+        SS1_1 = 2
         SS2 = 3
+        SS2_1 = 3
         SOUT = 4
+        SS1_2 = 5
+        SS1_3 = 6
+        SS1_4 = 7
+        SS2_2 = 8
+        SS2_3 = 9
+        SS2_4 = 10
 
     def _custom_activate_rules(self) -> bool:
         return self.map.get() != self.SafeInputMap.NONE
+
+    def safe_input_activates(self, function: SafetyFunction) -> bool:
+        """Check if the Safe Input map activates a specific safety function instance.
+
+        Args:
+            function: Safety function instance to check, e.g. SS1 instance 2.
+                Single-instance functions (STO, SOUT) are considered instance 0.
+
+        Returns:
+            True if the map value targets the given function instance, False otherwise.
+        """
+        maps: dict[tuple[type[SafetyFunction], int], SafeInputsFunction.SafeInputMap] = {
+            (STOFunction, 0): self.SafeInputMap.STO,
+            (SOutFunction, 0): self.SafeInputMap.SOUT,
+            (SS1Function, 1): self.SafeInputMap.SS1_1,
+            (SS1Function, 2): self.SafeInputMap.SS1_2,
+            (SS1Function, 3): self.SafeInputMap.SS1_3,
+            (SS1Function, 4): self.SafeInputMap.SS1_4,
+            (SS2Function, 1): self.SafeInputMap.SS2_1,
+            (SS2Function, 2): self.SafeInputMap.SS2_2,
+            (SS2Function, 3): self.SafeInputMap.SS2_3,
+            (SS2Function, 4): self.SafeInputMap.SS2_4,
+        }
+        target = maps.get((type(function), function.n_instance or 0))
+        return target is not None and self.map.get() == target
 
 
 @dataclass()
@@ -590,7 +623,7 @@ class SS2Function(SafetyFunction):
         sf_list: list[SafetyFunction] = []
         process_image = self.handler.process_image
         si_function: SafeInputsFunction = self.handler.safe_inputs_function()
-        if si_function.map.get() == SafeInputsFunction.SafeInputMap.SS2:
+        if si_function.safe_input_activates(self):
             sf_list.append(si_function)
         sf_list.extend(
             slp_function
@@ -633,7 +666,7 @@ class SOutFunction(SafetyFunction):
         ):
             sf_list.append(sto_function)
         si_function: SafeInputsFunction = self.handler.safe_inputs_function()
-        if si_function.map.get() == SafeInputsFunction.SafeInputMap.SOUT:
+        if si_function.safe_input_activates(self):
             sf_list.append(si_function)
         ss1_functions: list[SS1Function] = self.handler.get_function_instances(SS1Function)
         sf_list.extend(
