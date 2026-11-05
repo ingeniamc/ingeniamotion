@@ -1676,20 +1676,20 @@ reference = "novanta"
 
 [[package]]
 name = "ingenialink"
-version = "7.6.3"
+version = "7.6.3.post84+develop.bed9e12"
 description = "IngeniaLink Communications Library"
 optional = false
 python-versions = ">=3.9"
 groups = ["main", "tests"]
 files = [
-    {file = "ingenialink-7.6.3-py3-none-any.whl", hash = "sha256:7257014c5dd7f2408904c2f2695c432985ad3a81a90df5ea201daeec5d27f720"},
-    {file = "ingenialink-7.6.3.tar.gz", hash = "sha256:8756130897e86e73265c718f6f0dabd449ff6132a5f2f2ef82cad7a6ce0bbf5b"},
+    {file = "ingenialink-7.6.3.post84+develop.bed9e12-py3-none-any.whl", hash = "sha256:0d85c99275cc33959ada17e50efda734a3980e49373e8297bc466a72ab74c4e0"},
+    {file = "ingenialink-7.6.3.post84+develop.bed9e12.tar.gz", hash = "sha256:42fd45f81d18492a61bfe1f4b4ea32bf87cf9e98aec33c200ba22bb0265890c2"},
 ]
 
 [package.dependencies]
 bitarray = "3.11.0"
 canopen = "2.4.1"
-cypcap = {version = ">=0.6.2,<0.7.0", markers = "sys_platform == \"win32\""}
+cypcap = {version = ">=0.6.3,<0.7.0", markers = "sys_platform == \"win32\""}
 ifaddr = "0.2.0"
 ingenialogger = ">=0.2.1"
 multiping = "1.1.2"
@@ -1697,6 +1697,11 @@ numpy = ">=1.26.0"
 ping3 = "5.1.5"
 pysoem = ">=1.1.13,<1.2.0"
 python-can = "4.6.1"
+
+[package.source]
+type = "legacy"
+url = "http://pypi.novanta.com/simple"
+reference = "novanta"
 
 [[package]]
 name = "ingenialogger"
@@ -5326,4 +5331,4 @@ fsoe = ["fsoe_master"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "4d383867b949a8264714ca1fddab17800b8258bd28593f00c0d6e1aead4042c6"
+content-hash = "5bc48ac0f898c9673c560478951f7644ef1d9005ef691a08f28eed7c809c47a1"
