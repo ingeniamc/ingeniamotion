@@ -586,9 +586,7 @@ class FSoEMasterHandler:
         return [sf for sf in self.safety_functions if isinstance(sf, typ)]
 
     @overload  # type: ignore[misc]
-    def get_function_instance(
-        self, typ: type[SAFE_INSTANCE_TYPE], instance: Optional[int] = None
-    ) -> SAFE_INSTANCE_TYPE: ...
+    def get_function_instance(self, typ: type[SAFE_INSTANCE_TYPE]) -> SAFE_INSTANCE_TYPE: ...
 
     @weak_lru()
     def get_function_instance(
