@@ -105,13 +105,35 @@ class SafetyFunction:
     parameters: dict[SafetyFieldMetadata, SafetyParameter]
     handler: "FSoEMasterHandler"
 
-    _HEX_INDEX: ClassVar[int]
+    _HEX_INDEX: ClassVar[Optional[int]] = None
     """Hex index identifying the error reaction value of this function type.
     Defined by the subclasses that can be targeted by an error reaction."""
     _HEX_INDEX_MASK: ClassVar[int] = 0xFFFF0000
     _HEX_INDEX_SHIFT: ClassVar[int] = 16
     _INSTANCE_MASK: ClassVar[int] = 0xFF00
     _INSTANCE_SHIFT: ClassVar[int] = 8
+    _COMMAND_SIZE_BITS: ClassVar[int] = 0x01
+
+    @classmethod
+    def _error_reaction_value(cls, instance: int) -> int:
+        """Build the error reaction value targeting this function type and instance.
+
+        Args:
+            instance: Instance index of the target safety function.
+
+        Returns:
+            The error reaction value encoding the hex index, instance and sub-index.
+
+        Raises:
+            NotImplementedError: If the class does not define `_HEX_INDEX`.
+        """
+        if cls._HEX_INDEX is None:
+            raise NotImplementedError(f"{cls.__name__} does not define _HEX_INDEX")
+        return (
+            (cls._HEX_INDEX << cls._HEX_INDEX_SHIFT)
+            | (instance << cls._INSTANCE_SHIFT)
+            | cls._COMMAND_SIZE_BITS
+        )
 
     def activated_by(self) -> list["SafetyFunction"]:
         """Get the safety function that activates this function, if any.
@@ -380,6 +402,7 @@ class STOFunction(SafetyFunction):
     name = "Safe Torque Off"
 
     COMMAND_UID = "FSOE_STO"
+    _HEX_INDEX = 0x6640
 
     command: FSoEDictionaryItemInputOutput = safety_field(uid=COMMAND_UID, display_name="Command")
     activate_sout: Optional[SafetyParameter] = safety_field(
@@ -614,7 +637,7 @@ class SS2Function(SafetyFunction):
         """Enum for the Error Reaction parameter in the SS2 function."""
 
         NONE = 0
-        STO = 0x66400001
+        STO = STOFunction._error_reaction_value(0)
 
     _HEX_INDEX = 0x6670
 
@@ -758,12 +781,12 @@ class SLSFunction(SafetyFunction):
         """Enum for the Error Reaction parameter in the SLS function."""
 
         NONE = 0
-        STO = 0x66400001
-        SS1 = 0x66500101
-        SS1_1 = 0x66500101
-        SS1_2 = 0x66500201
-        SS1_3 = 0x66500301
-        SS1_4 = 0x66500401
+        STO = STOFunction._error_reaction_value(0)
+        SS1 = SS1Function._error_reaction_value(1)
+        SS1_1 = SS1Function._error_reaction_value(1)
+        SS1_2 = SS1Function._error_reaction_value(2)
+        SS1_3 = SS1Function._error_reaction_value(3)
+        SS1_4 = SS1Function._error_reaction_value(4)
 
     @override
     def is_motion(self) -> bool:
@@ -793,12 +816,12 @@ class SSRFunction(SafetyFunction):
         """Enum for the Error Reaction parameter in the SSR function."""
 
         NONE = 0
-        STO = 0x66400001
-        SS1 = 0x66500101
-        SS1_1 = 0x66500101
-        SS1_2 = 0x66500201
-        SS1_3 = 0x66500301
-        SS1_4 = 0x66500401
+        STO = STOFunction._error_reaction_value(0)
+        SS1 = SS1Function._error_reaction_value(1)
+        SS1_1 = SS1Function._error_reaction_value(1)
+        SS1_2 = SS1Function._error_reaction_value(2)
+        SS1_3 = SS1Function._error_reaction_value(3)
+        SS1_4 = SS1Function._error_reaction_value(4)
 
     @override
     def is_motion(self) -> bool:
@@ -828,17 +851,17 @@ class SLPFunction(SafetyFunction):
         """Enum for the Error Reaction parameter in the SLI function."""
 
         NONE = 0
-        STO = 0x66400001
-        SS1 = 0x66500101
-        SS1_1 = 0x66500101
-        SS1_2 = 0x66500201
-        SS1_3 = 0x66500301
-        SS1_4 = 0x66500401
-        SS2 = 0x66700101
-        SS2_1 = 0x66700101
-        SS2_2 = 0x66700201
-        SS2_3 = 0x66700301
-        SS2_4 = 0x66700401
+        STO = STOFunction._error_reaction_value(0)
+        SS1 = SS1Function._error_reaction_value(1)
+        SS1_1 = SS1Function._error_reaction_value(1)
+        SS1_2 = SS1Function._error_reaction_value(2)
+        SS1_3 = SS1Function._error_reaction_value(3)
+        SS1_4 = SS1Function._error_reaction_value(4)
+        SS2 = SS2Function._error_reaction_value(1)
+        SS2_1 = SS2Function._error_reaction_value(1)
+        SS2_2 = SS2Function._error_reaction_value(2)
+        SS2_3 = SS2Function._error_reaction_value(3)
+        SS2_4 = SS2Function._error_reaction_value(4)
 
     @override
     def is_motion(self) -> bool:
@@ -889,12 +912,12 @@ class SLIFunction(SafetyFunction):
         """Enum for the Error Reaction parameter in the SLI function."""
 
         NONE = 0
-        STO = 0x66400001
-        SS1 = 0x66500101
-        SS1_1 = 0x66500101
-        SS1_2 = 0x66500201
-        SS1_3 = 0x66500301
-        SS1_4 = 0x66500401
+        STO = STOFunction._error_reaction_value(0)
+        SS1 = SS1Function._error_reaction_value(1)
+        SS1_1 = SS1Function._error_reaction_value(1)
+        SS1_2 = SS1Function._error_reaction_value(2)
+        SS1_3 = SS1Function._error_reaction_value(3)
+        SS1_4 = SS1Function._error_reaction_value(4)
 
     @override
     def is_motion(self) -> bool:
