@@ -219,6 +219,30 @@ def test_ss1_activate_deactivate_targets_selected_instance(
 
 
 @pytest.mark.fsoe
+def test_ss1_deactivate_missing_instance_does_not_touch_fail_safe(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Check that ss1_deactivate raises for a missing instance before changing fail-safe."""
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
+    handler = FSoEMasterHandler(
+        servo=mock_servo,
+        net=MockNetwork(),
+        use_sra=False,
+        report_error_callback=lambda error: None,
+    )
+    try:
+        calls: list[bool] = []
+        monkeypatch.setattr(handler, "set_fail_safe", lambda value: calls.append(value))
+
+        with pytest.raises(IndexError):
+            handler.ss1_deactivate(instance=3)
+        assert calls == []
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe
 def test_activation_checks_with_two_instances(
     sample_safe_ph2_xdfv3_two_instances_dictionary: str,
 ) -> None:

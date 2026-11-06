@@ -701,8 +701,9 @@ class FSoEMasterHandler:
         Raises:
             IndexError: If the instance index is out of range of the available instances.
         """
+        ss1_function = self.get_function_instance(SS1Function, instance=instance)
         self.set_fail_safe(False)
-        self.get_function_instance(SS1Function, instance=instance).command.set(True)
+        ss1_function.command.set(True)
 
     def ss1_activate(self, instance: int = 1) -> None:
         """Set the SS1 command to activate the SS1.
