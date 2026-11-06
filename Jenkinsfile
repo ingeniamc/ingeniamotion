@@ -1,4 +1,4 @@
-@Library('cicd-lib@0.24') _
+@Library('cicd-lib@8f2d134d54f75c0154d440355370aa8b931e93db') _
 
 import python.VirtualEnvironment
 import python.VEnvManager
@@ -315,6 +315,7 @@ pipeline {
                                 stage('Move workspace') {
                                     steps {
                                         script {
+                                            cleanUntracked(excludePatterns: ['.venv*'])
                                             venvManager.copyToWorkingFolder()
                                         }
                                     }
@@ -362,6 +363,7 @@ pipeline {
                         stage('Move workspace') {
                             steps {
                                 script {
+                                    cleanUntracked(excludePatterns: ['.venv*'])
                                     venvManager.copyToWorkingFolder()
                                 }
                             }
