@@ -167,6 +167,7 @@ def test_create_fsoe_handler_from_invalid_pdo_maps(
 def test_ss1_activate_deactivate_with_two_ss1_instances(
     sample_safe_ph2_xdfv3_two_instances_dictionary: str,
 ) -> None:
+    """Check that two SS1 instances are detected and can be activated and deactivated."""
     mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
     handler = FSoEMasterHandler(
         servo=mock_servo,
@@ -185,9 +186,43 @@ def test_ss1_activate_deactivate_with_two_ss1_instances(
 
 
 @pytest.mark.fsoe
+def test_ss1_activate_deactivate_targets_selected_instance(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+) -> None:
+    """Check that the instance argument of ss1_activate/ss1_deactivate targets one instance."""
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
+    handler = FSoEMasterHandler(
+        servo=mock_servo,
+        net=MockNetwork(),
+        use_sra=False,
+        report_error_callback=lambda error: None,
+    )
+    try:
+        ss1_1, ss1_2 = handler.get_function_instances(SS1Function)
+
+        # Command True means deactivated, so this sets a known starting state.
+        handler.ss1_deactivate(instance=1)
+        handler.ss1_deactivate(instance=2)
+        assert ss1_1.command.get() is True
+        assert ss1_2.command.get() is True
+
+        handler.ss1_activate(instance=2)
+        assert ss1_1.command.get() is True
+        assert ss1_2.command.get() is False
+
+        handler.ss1_deactivate(instance=2)
+        handler.ss1_activate(instance=1)
+        assert ss1_1.command.get() is False
+        assert ss1_2.command.get() is True
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe
 def test_activation_checks_with_two_instances(
     sample_safe_ph2_xdfv3_two_instances_dictionary: str,
 ) -> None:
+    """Check that activation and active state queries work on every safety function."""
     mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
     handler = FSoEMasterHandler(
         servo=mock_servo,
@@ -197,6 +232,7 @@ def test_activation_checks_with_two_instances(
     )
     try:
         for safety_function in handler.safety_functions:
+            # No assertions on the results: the test only checks that the calls do not raise.
             safety_function.activated_by()
             safety_function.is_active()
     finally:
