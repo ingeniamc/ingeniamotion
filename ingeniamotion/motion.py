@@ -1,6 +1,6 @@
 import time
-from collections.abc import Generator
-from typing import TYPE_CHECKING, Callable, Optional, Union
+from collections.abc import Callable, Generator
+from typing import TYPE_CHECKING, Optional
 
 import ingenialogger
 from ingenialink.exceptions import ILError, ILTimeoutError
@@ -107,7 +107,7 @@ class Motion:
 
     def set_operation_mode(
         self,
-        operation_mode: Union[OperationMode, int],
+        operation_mode: OperationMode | int,
         servo: str = DEFAULT_SERVO,
         axis: int = DEFAULT_AXIS,
     ) -> None:
@@ -139,7 +139,7 @@ class Motion:
 
     def get_operation_mode(
         self, servo: str = DEFAULT_SERVO, axis: int = DEFAULT_AXIS
-    ) -> Union[OperationMode, int]:
+    ) -> OperationMode | int:
         """Return current operation mode.
 
         Args:

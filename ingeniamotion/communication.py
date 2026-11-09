@@ -5,10 +5,11 @@ import time
 import warnings
 import zipfile
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
 from os import path
-from typing import TYPE_CHECKING, Any, Callable, Optional, Union
+from typing import TYPE_CHECKING, Any, Optional
 
 import ifaddr
 import ingenialogger
@@ -69,7 +70,7 @@ logger = ingenialogger.get_logger(__name__)
 class IMRegisterUpdateObserver:
     """Ingeniamotion register update observer."""
 
-    im_callback: Callable[[str, Servo, Register, Union[int, float, str, bytes]], None]
+    im_callback: Callable[[str, Servo, Register, int | float | str | bytes], None]
     alias: str
 
 
@@ -1446,7 +1447,7 @@ class Communication:
 
     def get_register(
         self, register: str, servo: str = DEFAULT_SERVO, axis: int = DEFAULT_AXIS
-    ) -> Union[int, float, str]:
+    ) -> int | float | str:
         """Return the value of a target register.
 
         Args:
@@ -1568,7 +1569,7 @@ class Communication:
 
     def subscribe_register_update(
         self,
-        callback: Callable[[str, Servo, Register, Union[int, float, str, bytes]], None],
+        callback: Callable[[str, Servo, Register, int | float | str | bytes], None],
         servo: str = DEFAULT_SERVO,
     ) -> None:
         """Subscribe to register updates.
@@ -1595,7 +1596,7 @@ class Communication:
 
     def unsubscribe_register_update(
         self,
-        callback: Callable[[str, Servo, Register, Union[int, float, str, bytes]], None],
+        callback: Callable[[str, Servo, Register, int | float | str | bytes], None],
         servo: str = DEFAULT_SERVO,
     ) -> None:
         """Unsubscribe from register updates.
@@ -1617,7 +1618,7 @@ class Communication:
             drive.register_update_unsubscribe(self._il_register_subscribe_callback)
 
     def _il_register_subscribe_callback(
-        self, servo_instance: Servo, register: Register, value: Union[int, float, str, bytes]
+        self, servo_instance: Servo, register: Register, value: int | float | str | bytes
     ) -> None:
         """This method will be the one subscribed to ingenialink.
 

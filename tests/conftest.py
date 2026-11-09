@@ -1,9 +1,9 @@
 import logging
 import time
-from collections.abc import Generator, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable, Optional, TypeVar, Union
+from typing import TYPE_CHECKING, Optional, TypeVar
 
 import numpy as np
 import pytest
@@ -205,7 +205,7 @@ def axis(motion_node: "MotionNode") -> "Axis":
 
 # https://novantamotion.atlassian.net/browse/CIT-401
 def timeout_loop(
-    timeout_sec: float, other: Optional[Union[Exception, Callable[[], Exception]]] = None
+    timeout_sec: float, other: Optional[Exception | Callable[[], Exception]] = None
 ) -> Iterator[int]:
     """Timeout Loop
 
