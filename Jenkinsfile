@@ -89,12 +89,6 @@ TestGroup LINUX_DOCKER_TESTS = testManager.createGroup("LINUX_DOCKER_TEST_SESSIO
 TestGroup WIN_DOCKER_TESTS = testManager.createGroup("WIN_DOCKER_TEST_SESSIONS", TEST_SESSIONS.override())
 TestGroup SIRIUS_TESTS = testManager.createGroup("SIRIUS_TEST_SESSIONS", HW_TEST_SESSIONS.override())
 
-def reassignFilePermissions() {
-    if (isUnix()) {
-        sh 'chmod -R 777 .'
-    }
-}
-
 /* Build develop everyday 3 times starting at 19:00 UTC (21:00 Barcelona Time), running all python versions */
 /*
  * Cron schedules for the develop branch:
@@ -185,7 +179,6 @@ pipeline {
                 docker {
                     label 'lin-worker'
                     image LIN_DOCKER_IMAGE
-                    args '-u root:root'
                 }
             }
             environment {
@@ -279,11 +272,6 @@ pipeline {
                     testManager.resolveSessions()
                 }
             }
-            post {
-                always {
-                    reassignFilePermissions()
-                }
-            }
         }
 
         stage('Build and Tests') {
@@ -353,7 +341,7 @@ pipeline {
                         docker {
                             label 'lin-worker'
                             image LIN_DOCKER_IMAGE
-                            args '-u root:root --memory=1500m --memory-swap=1500m --cpus=0.75 --pids-limit=1024'
+                            args '--memory=1500m --memory-swap=1500m --cpus=0.75 --pids-limit=1024'
                         }
                     }
                     environment {
@@ -451,11 +439,6 @@ pipeline {
                             steps {
                                 publishDistExt('_docs', DISTEXT_PROJECT_DIR, true)
                             }
-                        }
-                    }
-                    post {
-                        always {
-                            reassignFilePermissions()
                         }
                     }
                 }
