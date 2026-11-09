@@ -5,7 +5,6 @@ from random import randint
 from typing import TYPE_CHECKING, Callable, Optional, TypeVar, Union, cast, overload
 
 import ingenialogger
-from exceptiongroup import ExceptionGroup
 from ingenialink import RegDtype
 from ingenialink.dictionary import DictionarySafetyModule
 from ingenialink.enums.register import RegAccess, RegCyclicType

@@ -1,7 +1,6 @@
 from typing import TYPE_CHECKING, Callable
 
 import pytest
-from exceptiongroup import ExceptionGroup
 from ingenialink.register import Register
 
 from ingeniamotion.fsoe import FSOE_MASTER_INSTALLED, FSoEError
