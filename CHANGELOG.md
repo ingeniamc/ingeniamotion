@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+### Add
+- Add support for Python 3.13 and 3.14.
+
+### Removed
+- Drop support for Python 3.9 and 3.10.
+- Remove the `exceptiongroup` dependency; `ExceptionGroup` is now used from the standard library.
+
 ## [0.10.5] - 2026-10-16
 ### Added
 - Add SDCP servo support.
