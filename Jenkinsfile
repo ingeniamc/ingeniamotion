@@ -1,4 +1,4 @@
-@Library('cicd-lib@8f2d134d54f75c0154d440355370aa8b931e93db') _
+@Library('cicd-lib@20b912c') _
 
 import python.VirtualEnvironment
 import python.VEnvManager
@@ -267,9 +267,9 @@ pipeline {
 
                     testManager.echoTestGroupsSummary()
                     testManager.collectTestsForDashboard()
-                    testManager.generateTestDashboard()
-
                     testManager.resolveSessions()
+                    testManager.calculateSelectionCoverage()
+                    testManager.generateTestDashboard()
                 }
             }
         }
