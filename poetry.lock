@@ -1701,14 +1701,14 @@ reference = "novanta"
 
 [[package]]
 name = "ingenialink"
-version = "7.6.3.post232+pr.947.b22"
+version = "7.6.3.post231+pr.947.b21"
 description = "IngeniaLink Communications Library"
 optional = false
 python-versions = ">=3.11"
 groups = ["main", "tests"]
 files = [
-    {file = "ingenialink-7.6.3.post232+pr.947.b22-py3-none-any.whl", hash = "sha256:5892d09e5b39f9780c3a4e073a32865bcc0e953ef68e3a5088f2996e5f5b774b"},
-    {file = "ingenialink-7.6.3.post232+pr.947.b22.tar.gz", hash = "sha256:240036b32e416473eb058dc15e7f2e2a6eebc05a7ccdff3545a6d4a7e1c1a224"},
+    {file = "ingenialink-7.6.3.post231+pr.947.b21-py3-none-any.whl", hash = "sha256:9320b86b6b7adf837aabaf46d5b3ade3d018db34366979ed34126e215030d09d"},
+    {file = "ingenialink-7.6.3.post231+pr.947.b21.tar.gz", hash = "sha256:7ac8da3d1d6e84fed11595bba6a0d6f2c36207fc82517cfbf45056f1c98b49a7"},
 ]
 
 [package.dependencies]
@@ -1720,7 +1720,7 @@ ingenialogger = ">=0.2.1"
 multiping = "1.1.2"
 numpy = ">=1.26.0"
 ping3 = "5.1.5"
-pysoem = "1.1.14.dev1+gc9433f1"
+pysoem = "1.1.14.dev1+g036f4f1"
 python-can = "4.6.1"
 
 [package.source]
@@ -3509,29 +3509,29 @@ files = [
 
 [[package]]
 name = "pysoem"
-version = "1.1.14.dev1+gc9433f1"
+version = "1.1.14.dev1+g036f4f1"
 description = "Cython wrapper for the SOEM Library"
 optional = false
 python-versions = "*"
 groups = ["main", "tests"]
 files = [
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:8821b34bc9b5bad342a84a896bf70b36a04fe439394af6a91f190ca0624f6021"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:717b914ff0422063724b4fe327afd3c3ba31cb09351fbdea91907ebe830cd09c"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp310-cp310-win_amd64.whl", hash = "sha256:322345ff860d7954798aaf7d54f5970f90e3ffde59f3c2865f49df066c30eef0"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:71ac69e902ce6b0d2dd061e55e223f5811935962bdf8de2c9054f52424b02417"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:2a9e960cc9d36cd91c5f8d6836b4ef37835a067fd208f59fed43b548951e5067"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp311-cp311-win_amd64.whl", hash = "sha256:eab70c5133c1ee89795699370d962740154594bc8b9b003bdc21601be3b97b4c"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:1da9819e37608fce315f76c2cc8eabefc5027ea9c3b3fc5c866f2e118cd25307"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp312-cp312-win_amd64.whl", hash = "sha256:20fba7148f35d56cdaa72664d06e442fd229f213408ee232692432d13f589159"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:1996e58abd6c7a9f5a60f9d4d6dab193f3f48ccb274799f14777907c72229a6a"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:5714fb02c2d71aa8d5d9646c4d3ac1462b660fa63db30deffcce27782f7985e6"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp313-cp313-win_amd64.whl", hash = "sha256:fd9c912b653fd0599691307fa1a65b7255511eab7a4da8f518bcf6e7ee21029d"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:93e617951b244f392201d273d600c270d767c7c169a543a6626ae23d9e5c8f1c"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:1b25fd9cdc1f955e0ee7ceae54472216d7244a837bda442b437d249a9a9e78b4"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp314-cp314-win_amd64.whl", hash = "sha256:ba2105d0695abc269015e6b6d369ff2d9612d62480005b7b1402475f5b6b83c8"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b048aae21c369243776466f9a34e4222f568d360b7a026b003aa688331895cda"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp39-cp39-musllinux_1_2_x86_64.whl", hash = "sha256:cf1d67b974d323fd0d018626bcb3b97b67f6b18324e5c40138d53fd99972290a"},
-    {file = "pysoem-1.1.14.dev1+gc9433f1-cp39-cp39-win_amd64.whl", hash = "sha256:9e27735c761c44c4118fd88c48c62c17afe6d94a04c9eb15f15777505c8a577d"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-1-cp311-cp311-win_amd64.whl", hash = "sha256:f8d36041744c945f46a24049f01efaad1c1374de44bc0254125b4db56e1995a1"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-1-cp312-cp312-win_amd64.whl", hash = "sha256:6c9c21fc3322bfd149ed796552101d306190cb59a83505487b5337b383917202"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-1-cp313-cp313-win_amd64.whl", hash = "sha256:a03867d9a242f959e97f4cbb63266520944b0ed2628cbc41de6cf10f4155dd15"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-1-cp314-cp314-win_amd64.whl", hash = "sha256:0b18dbd80a2065c658e2134e20de970365b00723e9c8583ac05f333e9a94cc40"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:e6672fa5ccf6069e0ffc5b024748ae76f12a41ec22420edeb2ad3b4e3aca101e"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:3301b50aed03b3fedfdd761dc5c3e795c89f95b8b2dbc6b462a28b1115236d8e"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp310-cp310-win_amd64.whl", hash = "sha256:cacb1f41075e235d169af6c370c7383d36a035d4c6e7282806885fdbaba31439"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:eb7a3f54bfad7583c221394f0995642e9bcc6b3108daa24844e0e8b9181c98b6"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:5ca30e25ab65eea46db14ba85bc1ce0df5447f10276b59b7ec78b4d3416bb2e2"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:4f337c08c73031ff5940fdfa464c5888227070a22f55f81cd6446df76ee4f06d"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:46bf4fd06cc2c8665ecb3c22cc5abe0c97c33b2f21e96fb4bf6f9e52f37d7248"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:8b097358e220394698a04515862d061f976253fd4b30eff9e60f58450fca11d0"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:0f63ab2e752b30433f2ec2d02546e7795173edab16e000e8d9688fff8ebc6a40"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:0ff4800ab0e6aceec3fb8d5cc30c507a9889e38e25bebe1ae7817d26cce62e99"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:8e9533343492eab93ca139e7bafeeb0793ab29e7e27d2e9721c9ab245e37e3a3"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp39-cp39-musllinux_1_2_x86_64.whl", hash = "sha256:efac3f80b003778d79ecc6a5c46455a08680e805d508230031775d0a44db28dc"},
+    {file = "pysoem-1.1.14.dev1+g036f4f1-cp39-cp39-win_amd64.whl", hash = "sha256:5316df24936ec1bde9600cd0d5e1334c65ec23366b9976ea028c8e6d12ef84bb"},
 ]
 
 [package.source]
@@ -5368,4 +5368,4 @@ fsoe = ["fsoe_master"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "da365c35b1d28dc8c87d69e293928a0e4f1d004832a1fc18652126d360ea84b7"
+content-hash = "f332b48f13612d81e80991bfb9efcf27e74ad60a1998414223e6c0b9b7b7981c"
