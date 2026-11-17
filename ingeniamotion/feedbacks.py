@@ -482,11 +482,15 @@ class FeedbacksConfiguration:
         return tuple(dict.fromkeys(self.__encoders.values()))
 
 
+# A write that moves one slot to one encoder.
+_SlotWrite = tuple[FeedbackSlot, Encoder]
+
+
 def _find_feedback_order(
     slots: tuple[FeedbackSlot, ...],
     current_config: FeedbacksConfiguration,
     target_config: FeedbacksConfiguration,
-) -> Optional[list[tuple[FeedbackSlot, Encoder]]]:
+) -> Optional[list[_SlotWrite]]:
     """Find a shortest sequence of drive-accepted writes from current to target.
 
     Breadth-first search over full slot configurations, so the first path found
@@ -500,12 +504,7 @@ def _find_feedback_order(
     Returns:
         Slot and encoder pairs in write order, or ``None`` if the target is unreachable.
     """
-
-    def key(config: FeedbacksConfiguration) -> tuple[Encoder, ...]:
-        return tuple(config.encoder_at(slot) for slot in slots)
-
-    start, goal = key(current_config), key(target_config)
-    if start == goal:
+    if current_config == target_config:
         return []
     # Candidate writes: encoders already active in either configuration.
     encoders = tuple(
@@ -514,55 +513,25 @@ def _find_feedback_order(
             *target_config.active_encoders_in_order(),
         ))
     )
-
-    # Each reached state maps to (previous state, write that reached it).
-    predecessor: dict[
-        tuple[Encoder, ...],
-        Optional[tuple[tuple[Encoder, ...], tuple[FeedbackSlot, Encoder]]],
-    ] = {start: None}
-    queue = deque([current_config])
+    # Write path from the start to each reached configuration; doubles as the visited set.
+    write_paths: dict[FeedbacksConfiguration, list[_SlotWrite]] = {current_config: []}
+    # FIFO queue, so the first path to the target is a shortest one.
+    queue: deque[FeedbacksConfiguration] = deque([current_config])
     while queue:
-        config = queue.popleft()
+        source_config = queue.popleft()
         for slot in slots:
             for encoder in encoders:
                 # The drive decides whether this single write is accepted.
-                if not config.can_execute_transition(slot, encoder):
+                if not source_config.can_execute_transition(slot, encoder):
                     continue
-                next_config = config.with_encoder_at(slot, encoder)
-                next_key = key(next_config)
-                if next_key in predecessor:
+                next_config = source_config.with_encoder_at(slot, encoder)
+                if next_config in write_paths:
                     continue
-                predecessor[next_key] = (key(config), (slot, encoder))
-                if next_key == goal:
-                    return _writes_to(predecessor, goal)
+                write_paths[next_config] = [*write_paths[source_config], (slot, encoder)]
+                if next_config == target_config:
+                    return write_paths[next_config]
                 queue.append(next_config)
     return None
-
-
-def _writes_to(
-    predecessor: dict[
-        tuple[Encoder, ...],
-        Optional[tuple[tuple[Encoder, ...], tuple[FeedbackSlot, Encoder]]],
-    ],
-    state: tuple[Encoder, ...],
-) -> list[tuple[FeedbackSlot, Encoder]]:
-    """Rebuild the write sequence that reached a state from the search start.
-
-    Args:
-        predecessor: Map from each reached state to its predecessor and write.
-        state: Reached state to rebuild the sequence for.
-
-    Returns:
-        Slot and encoder pairs in write order.
-    """
-    writes: list[tuple[FeedbackSlot, Encoder]] = []
-    link = predecessor[state]
-    while link is not None:
-        previous, write = link
-        writes.append(write)
-        link = predecessor[previous]
-    writes.reverse()
-    return writes
 
 
 class AxisFeedbacks:
