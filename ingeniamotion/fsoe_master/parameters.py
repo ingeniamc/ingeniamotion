@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 from ingenialink import RegDtype
 from typing_extensions import override
@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 __all__ = ["SafetyParameter", "SafetyParameterDirectValidation"]
 
-PARAM_VALUE_TYPE = Union[int, float, str, bytes]
+PARAM_VALUE_TYPE = int | float | str | bytes
 
 
 class SafetyParameter:
@@ -94,11 +94,11 @@ class SafetyParameterDirectValidation(SafetyParameter):
         )
 
     @override
-    def set(self, value: Union[int, float, str, bytes]) -> None:
+    def set(self, value: int | float | str | bytes) -> None:
         super().set(value)
         self.fsoe_application_parameter.set(value)
 
     @override
-    def set_without_updating(self, value: Union[int, float, str, bytes]) -> None:
+    def set_without_updating(self, value: int | float | str | bytes) -> None:
         super().set_without_updating(value)
         self.fsoe_application_parameter.set(value)

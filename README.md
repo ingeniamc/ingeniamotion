@@ -14,7 +14,7 @@ Ingeniamotion is a library that works over ingenialink and aims to simplify the 
 Requirements
 ------------
 
-* Python 3.9 or higher
+* Python 3.11 to 3.14
 * [WinPcap](https://www.winpcap.org/install/) 4.1.3
 
 Installation

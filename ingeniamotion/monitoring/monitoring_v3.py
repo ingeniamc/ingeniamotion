@@ -1,4 +1,5 @@
-from typing import TYPE_CHECKING, Callable, Optional, Union
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Optional
 
 import ingenialogger
 from ingenialink.enums.register import RegDtype
@@ -37,7 +38,7 @@ class MonitoringV3(Monitoring):
         trigger_mode: MonitoringSoCType,
         edge_condition: Optional[MonitoringSoCConfig] = None,
         trigger_signal: Optional[dict[str, str]] = None,
-        trigger_value: Union[int, float, None] = None,
+        trigger_value: int | float | None = None,
     ) -> None:
         self.mc.communication.set_register(
             self.MONITOR_START_CONDITION_TYPE_REGISTER, trigger_mode, servo=self.servo, axis=0
@@ -110,7 +111,7 @@ class MonitoringV3(Monitoring):
         self,
         timeout: Optional[float] = None,
         progress_callback: Optional[Callable[[MonitoringProcessStage, float], None]] = None,
-    ) -> list[list[Union[int, float]]]:
+    ) -> list[list[int | float]]:
         drive = self.mc.servos[self.servo]
         data_array = super().read_monitoring_data(
             timeout=timeout, progress_callback=progress_callback
@@ -140,7 +141,7 @@ class MonitoringV3(Monitoring):
         self,
         total_samples: int,
         _: int,
-        registers: list[dict[str, Union[int, str, RegDtype]]],
+        registers: list[dict[str, int | str | RegDtype]],
     ) -> None:
         n_sample = total_samples
         max_size = self.max_sample_number

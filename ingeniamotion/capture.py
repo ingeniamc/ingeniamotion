@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Final, Optional, Union
+from typing import TYPE_CHECKING, Final, Optional
 
 import numpy as np
 from ingenialink import Servo
@@ -285,7 +285,7 @@ class Capture:
 
     def create_poller(
         self,
-        registers: list[dict[str, Union[int, str]]],
+        registers: list[dict[str, int | str]],
         servo: str = DEFAULT_SERVO,
         sampling_time: float = 0.125,
         buffer_size: int = 100,
@@ -385,14 +385,14 @@ class Capture:
 
     def create_monitoring(
         self,
-        registers: list[dict[str, Union[int, str]]],
+        registers: list[dict[str, int | str]],
         prescaler: int,
         sample_time: float,
         trigger_delay: float = 0,
         trigger_mode: MonitoringSoCType = MonitoringSoCType.TRIGGER_EVENT_AUTO,
         trigger_config: Optional[MonitoringSoCConfig] = None,
-        trigger_signal: Optional[dict[str, Union[int, str]]] = None,
-        trigger_value: Union[float, int, None] = None,
+        trigger_signal: Optional[dict[str, int | str]] = None,
+        trigger_value: float | int | None = None,
         servo: str = DEFAULT_SERVO,
         start: bool = False,
     ) -> Monitoring:
@@ -469,7 +469,7 @@ class Capture:
     def create_disturbance(
         self,
         register: str,
-        data: Union[list[Union[float, int]], NDArray[np.int_], NDArray[np.float64]],
+        data: list[float | int] | NDArray[np.int_] | NDArray[np.float64],
         freq_divider: int,
         servo: str = DEFAULT_SERVO,
         axis: int = DEFAULT_AXIS,

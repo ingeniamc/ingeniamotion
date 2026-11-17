@@ -2,10 +2,11 @@ import contextlib
 import time
 import traceback
 import typing
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import wraps
 from queue import Empty, Full, Queue
-from typing import Callable, Final, Optional
+from typing import Final, Optional
 
 
 class StopExceptionError(Exception):

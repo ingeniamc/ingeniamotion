@@ -1,4 +1,3 @@
-import sys
 import time
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, Optional
@@ -220,8 +219,7 @@ def test_motor_enable_with_fault(
         with pytest.raises(exception_type) as excinfo:
             mc.motion.motor_enable(servo=alias)
 
-    if sys.version_info >= (3, 11):
-        assert excinfo.value.__notes__[0] == note
+    assert excinfo.value.__notes__[0] == note
 
     if excinfo.type is exceptions.ILTimeoutError:
         pytest.xfail("https://novantamotion.atlassian.net/browse/CIT-742")
@@ -294,7 +292,7 @@ def test_motor_enable_with_delayed_fault(
 
     assert str(excinfo.value) == expected_message
 
-    if sys.version_info >= (3, 11) and note is not None:
+    if note is not None:
         assert excinfo.value.__notes__[0] == note
 
 

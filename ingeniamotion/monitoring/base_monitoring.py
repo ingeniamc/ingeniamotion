@@ -1,8 +1,9 @@
 import struct
 import time
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from functools import wraps
-from typing import TYPE_CHECKING, Callable, Final, Optional, Union
+from typing import TYPE_CHECKING, Final, Optional
 
 import ingenialogger
 import numpy as np
@@ -79,7 +80,7 @@ class Monitoring(ABC):
         super().__init__()
         self.mc = mc
         self.servo = servo
-        self.mapped_registers: list[dict[str, Union[int, str, RegDtype]]] = []
+        self.mapped_registers: list[dict[str, int | str | RegDtype]] = []
         self.sampling_freq: Optional[float] = None
         self._read_process_finished = False
         self.samples_number = 0
@@ -117,8 +118,8 @@ class Monitoring(ABC):
         )
 
     def __set_registers_dtype(
-        self, registers: list[dict[str, Union[int, str, RegDtype]]]
-    ) -> list[dict[str, Union[int, str, RegDtype]]]:
+        self, registers: list[dict[str, int | str | RegDtype]]
+    ) -> list[dict[str, int | str | RegDtype]]:
         """Sets the appropriate type for each register.
 
         Args:
@@ -152,7 +153,7 @@ class Monitoring(ABC):
         return registers
 
     @check_monitoring_disabled
-    def map_registers(self, registers: list[dict[str, Union[int, str, RegDtype]]]) -> None:
+    def map_registers(self, registers: list[dict[str, int | str | RegDtype]]) -> None:
         """Map registers to monitoring. Monitoring must be disabled.
 
         Args:
@@ -210,8 +211,8 @@ class Monitoring(ABC):
         self,
         trigger_mode: MonitoringSoCType,
         edge_condition: Optional[MonitoringSoCConfig] = None,
-        trigger_signal: Optional[dict[str, Union[int, str]]] = None,
-        trigger_value: Union[None, int, float] = None,
+        trigger_signal: Optional[dict[str, int | str]] = None,
+        trigger_value: None | int | float = None,
     ) -> None:
         """Configure monitoring trigger. Monitoring must be disabled.
 
@@ -231,7 +232,7 @@ class Monitoring(ABC):
         """
 
     def _get_reg_index_and_edge_condition_value(
-        self, trigger_signal: dict[str, str], trigger_value: Union[int, float]
+        self, trigger_signal: dict[str, str], trigger_value: int | float
     ) -> tuple[int, int]:
         index_reg = -1
         for index, item in enumerate(self.mapped_registers):
@@ -249,7 +250,7 @@ class Monitoring(ABC):
         return index_reg, level_edge
 
     @staticmethod
-    def _unpack_trigger_value(value: Union[int, float], dtype: RegDtype) -> int:
+    def _unpack_trigger_value(value: int | float, dtype: RegDtype) -> int:
         """Converts any value from its dtype to an UINT32.
 
         Returns:
@@ -373,7 +374,7 @@ class Monitoring(ABC):
         self,
         timeout: Optional[float] = None,
         progress_callback: Optional[Callable[[MonitoringProcessStage, float], None]] = None,
-    ) -> list[list[Union[int, float]]]:
+    ) -> list[list[int | float]]:
         """Blocking function that read the monitoring data.
 
         Args:
@@ -393,7 +394,7 @@ class Monitoring(ABC):
         drive = self.mc.servos[self.servo]
         self._read_process_finished = False
         is_ready, result_text = self._check_monitoring_is_ready()
-        data_array: list[list[Union[int, float]]] = [[] for _ in self.mapped_registers]
+        data_array: list[list[int | float]] = [[] for _ in self.mapped_registers]
         self.logger.debug("Waiting for data")
         init_read_time, init_time = None, time.time()
         current_len = 0
@@ -410,7 +411,7 @@ class Monitoring(ABC):
             self._show_current_process(current_len, progress_callback)
         return data_array
 
-    def _fill_data(self, data_array: list[list[Union[int, float]]]) -> None:
+    def _fill_data(self, data_array: list[list[int | float]]) -> None:
         drive = self.mc.servos[self.servo]
         for ch_idx, channel in enumerate(self.mapped_registers):
             tmp_monitor_data = drive.monitoring_channel_data(ch_idx)
@@ -429,12 +430,12 @@ class Monitoring(ABC):
         self,
         total_samples: int,
         trigger_delay_samples: int,
-        registers: list[dict[str, Union[int, str, RegDtype]]],
+        registers: list[dict[str, int | str | RegDtype]],
     ) -> None:
         pass
 
     def _check_samples_and_max_size(
-        self, n_sample: int, max_size: int, registers: list[dict[str, Union[int, str, RegDtype]]]
+        self, n_sample: int, max_size: int, registers: list[dict[str, int | str | RegDtype]]
     ) -> None:
         size_demand = sum(
             self._data_type_size[register["dtype"]] * n_sample
@@ -450,7 +451,7 @@ class Monitoring(ABC):
             "Demanded size: %d bytes, buffer max size: %d bytes.", size_demand, max_size
         )
 
-    def get_trigger_type(self) -> Union[MonitoringSoCType, int]:
+    def get_trigger_type(self) -> MonitoringSoCType | int:
         """Get monitoring trigger type.
 
         Returns:
@@ -506,7 +507,7 @@ class Monitoring(ABC):
 
     def read_monitoring_data_forced_trigger(
         self, trigger_timeout: float = 5
-    ) -> list[list[Union[int, float]]]:
+    ) -> list[list[int | float]]:
         """Trigger and read Forced Trigger monitoring.
 
         Args:

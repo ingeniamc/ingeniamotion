@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 from ingeniamotion.fsoe import FSOE_MASTER_INSTALLED
 
@@ -17,7 +17,7 @@ class FSoEDictionaryMapJSONSerializer:
     @staticmethod
     def serialize_mapping_to_dict(
         process_image: "ProcessImage",
-    ) -> dict[str, list[dict[str, Union[str, int]]]]:
+    ) -> dict[str, list[dict[str, str | int]]]:
         """Serialize the current mapping to a dictionary for JSON storage.
 
         Args:
@@ -26,7 +26,7 @@ class FSoEDictionaryMapJSONSerializer:
         Returns:
             Dictionary containing the serialized mapping data.
         """
-        mapping_data: dict[str, list[dict[str, Union[str, int]]]] = {"inputs": [], "outputs": []}
+        mapping_data: dict[str, list[dict[str, str | int]]] = {"inputs": [], "outputs": []}
 
         # Serialize inputs and outputs mapping
         for item_key, item in zip(
@@ -51,7 +51,7 @@ class FSoEDictionaryMapJSONSerializer:
 
     @staticmethod
     def load_mapping_from_dict(
-        dictionary: "FSoEDictionaryMap", mapping_data: dict[str, list[dict[str, Union[str, int]]]]
+        dictionary: "FSoEDictionaryMap", mapping_data: dict[str, list[dict[str, str | int]]]
     ) -> "ProcessImage":
         """Loads a mapping from a dictionary into the ProcessImage.
 
@@ -79,7 +79,7 @@ class FSoEDictionaryMapJSONSerializer:
     @staticmethod
     def save_mapping_to_json(
         maps: "ProcessImage", filename: Path, override: bool = False
-    ) -> dict[str, list[dict[str, Union[str, int]]]]:
+    ) -> dict[str, list[dict[str, str | int]]]:
         """Save the current mapping to a JSON file.
 
         Args:
