@@ -636,6 +636,37 @@ def test_set_configuration_reaches_target_without_exceeding_limit(axis: "Axis") 
 
 
 @pytest.mark.virtual
+def test_transition_order_finds_path_greedy_search_misses(axis: "Axis") -> None:
+    """A transition that needs a non-reducing park step is still found."""
+    feedbacks = axis.feedbacks
+    current = FeedbacksConfiguration.from_sensor_types(
+        feedbacks,
+        commutation=SensorType.ABS1,
+        reference=SensorType.BISSC2,
+        velocity=SensorType.HALLS,
+        position=SensorType.SSI2,
+        auxiliary=SensorType.ABS1,
+    )
+    target = FeedbacksConfiguration.from_sensor_types(
+        feedbacks,
+        commutation=SensorType.QEI,
+        reference=SensorType.BISSC2,
+        velocity=SensorType.HALLS,
+        position=SensorType.SSI2,
+        auxiliary=SensorType.QEI,
+    )
+
+    writes = list(feedbacks.transition_order(current, target))
+
+    state = current
+    for slot, encoder in writes:
+        assert state.can_execute_transition(slot, encoder)
+        state = state.with_encoder_at(slot, encoder)
+    assert state.describe() == target.describe()
+    assert len(writes) == 4
+
+
+@pytest.mark.virtual
 def test_feedback_transition_rejects_target_with_five_sensors(axis: "Axis") -> None:
     """A target requiring five distinct sensors cannot be applied safely."""
     feedbacks = axis.feedbacks

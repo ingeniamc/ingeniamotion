@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections import deque
 from collections.abc import Iterator, Mapping
 from functools import cached_property
 from typing import TYPE_CHECKING, ClassVar, Final, Optional
@@ -481,63 +482,87 @@ class FeedbacksConfiguration:
         return tuple(dict.fromkeys(self.__encoders.values()))
 
 
-def _find_feedback_order(  # ruff: ignore[complex-structure]
-    target_config: FeedbacksConfiguration,
+def _find_feedback_order(
+    slots: tuple[FeedbackSlot, ...],
     current_config: FeedbacksConfiguration,
-    pending: tuple[FeedbackSlot, ...],
+    target_config: FeedbacksConfiguration,
 ) -> Optional[list[tuple[FeedbackSlot, Encoder]]]:
-    """Find a safe order for reaching the target configuration.
+    """Find a shortest sequence of drive-accepted writes from current to target.
 
-    The drive supports at most four distinct active feedback sensors across
-    five selector slots. The search first tries direct target writes that do
-    not introduce a new fifth sensor. If no direct write is possible, it
-    temporarily parks a pending slot on an encoder already active elsewhere,
-    reducing the number of distinct sensors and making room for the target.
-    The returned order includes these temporary parking writes.
+    Breadth-first search over full slot configurations, so the first path found
+    uses the fewest writes.
 
     Args:
-        target_config: Target feedback configuration.
-        current_config: Feedback configuration reached so far.
-        pending: Slots that still need to reach their target.
+        slots: Feedback slots in selector order.
+        current_config: Configuration to start from.
+        target_config: Configuration to reach.
 
     Returns:
-        Slot and encoder pairs in safe write order, or ``None`` if no safe
-        order exists from this state.
+        Slot and encoder pairs in write order, or ``None`` if the target is unreachable.
     """
-    if not pending:
+
+    def key(config: FeedbacksConfiguration) -> tuple[Encoder, ...]:
+        return tuple(config.encoder_at(slot) for slot in slots)
+
+    start, goal = key(current_config), key(target_config)
+    if start == goal:
         return []
+    # Candidate writes: encoders already active in either configuration.
+    encoders = tuple(
+        dict.fromkeys((
+            *current_config.active_encoders_in_order(),
+            *target_config.active_encoders_in_order(),
+        ))
+    )
 
-    # First, try to apply a pending target directly. This is safe when the
-    # target encoder is already active or there is still room for a new sensor.
-    for slot in pending:
-        target_encoder = target_config.encoder_at(slot)
-        if not current_config.can_execute_transition(slot, target_encoder):
-            continue
-        # Candidate configuration with the target encoder assigned to this slot.
-        candidate_state = current_config.with_encoder_at(slot, target_encoder)
-        remaining = tuple(s for s in pending if s != slot)
-        suffix = _find_feedback_order(target_config, candidate_state, remaining)
-        if suffix is not None:
-            return [(slot, target_encoder), *suffix]
-
-    # If every direct write is blocked, temporarily park a pending slot on an
-    # encoder already in use. This removes a distinct sensor and makes room for
-    # one of the target encoders in a later recursive step.
-    for slot in pending:
-        for parking_encoder in current_config.active_encoders_in_order():
-            if current_config.encoder_at(slot) == parking_encoder:
-                continue
-            if not current_config.can_execute_transition(slot, parking_encoder):
-                continue
-            # Candidate configuration with this slot temporarily assigned to an
-            # encoder that is already active in another slot.
-            candidate_state = current_config.with_encoder_at(slot, parking_encoder)
-            if len(candidate_state.active_sensors()) >= len(current_config.active_sensors()):
-                continue
-            suffix = _find_feedback_order(target_config, candidate_state, pending)
-            if suffix is not None:
-                return [(slot, parking_encoder), *suffix]
+    # Each reached state maps to (previous state, write that reached it).
+    predecessor: dict[
+        tuple[Encoder, ...],
+        Optional[tuple[tuple[Encoder, ...], tuple[FeedbackSlot, Encoder]]],
+    ] = {start: None}
+    queue = deque([current_config])
+    while queue:
+        config = queue.popleft()
+        for slot in slots:
+            for encoder in encoders:
+                # The drive decides whether this single write is accepted.
+                if not config.can_execute_transition(slot, encoder):
+                    continue
+                next_config = config.with_encoder_at(slot, encoder)
+                next_key = key(next_config)
+                if next_key in predecessor:
+                    continue
+                predecessor[next_key] = (key(config), (slot, encoder))
+                if next_key == goal:
+                    return _writes_to(predecessor, goal)
+                queue.append(next_config)
     return None
+
+
+def _writes_to(
+    predecessor: dict[
+        tuple[Encoder, ...],
+        Optional[tuple[tuple[Encoder, ...], tuple[FeedbackSlot, Encoder]]],
+    ],
+    state: tuple[Encoder, ...],
+) -> list[tuple[FeedbackSlot, Encoder]]:
+    """Rebuild the write sequence that reached a state from the search start.
+
+    Args:
+        predecessor: Map from each reached state to its predecessor and write.
+        state: Reached state to rebuild the sequence for.
+
+    Returns:
+        Slot and encoder pairs in write order.
+    """
+    writes: list[tuple[FeedbackSlot, Encoder]] = []
+    link = predecessor[state]
+    while link is not None:
+        previous, write = link
+        writes.append(write)
+        link = predecessor[previous]
+    writes.reverse()
+    return writes
 
 
 class AxisFeedbacks:
@@ -683,10 +708,7 @@ class AxisFeedbacks:
             ValueError: If the target cannot be reached without exceeding the drive
                 feedback limit.
         """
-        pending = tuple(
-            slot for slot in self._slots if current.encoder_at(slot) != target.encoder_at(slot)
-        )
-        order = _find_feedback_order(target, current, pending)
+        order = _find_feedback_order(self._slots, current, target)
         if order is None:
             raise ValueError(
                 "Feedback configurations cannot be transitioned safely. "
