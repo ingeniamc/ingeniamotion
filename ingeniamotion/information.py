@@ -1,5 +1,5 @@
 import os
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING, Optional
 
 import ingenialogger
 from ingenialink import CanBaudrate
@@ -109,7 +109,7 @@ class Information:
         register: str,
         axis: int = DEFAULT_AXIS,
         servo: str = DEFAULT_SERVO,
-    ) -> Union[tuple[None, None], tuple[int, int], tuple[float, float], tuple[str, str]]:
+    ) -> tuple[None, None] | tuple[int, int] | tuple[float, float] | tuple[str, str]:
         """Return register range.
 
         Args:

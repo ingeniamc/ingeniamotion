@@ -4,8 +4,6 @@ import weakref
 from collections.abc import Callable, Generator, Mapping, Sequence
 from typing import Any, Optional, TypeVar, cast
 
-from exceptiongroup import ExceptionGroup
-
 
 class _ExceptionGroupWrapper:
     """Wrapper for grouping exceptions in an exception group context manager."""
@@ -29,7 +27,7 @@ class _ExceptionGroupWrapper:
             self.exceptions.append(e)
 
 
-class ExceptionGroupContextError(ExceptionGroup):
+class ExceptionGroupContextError(ExceptionGroup[Exception]):
     """Base class for exceptions that can be used as context for grouping exceptions."""
 
     @classmethod

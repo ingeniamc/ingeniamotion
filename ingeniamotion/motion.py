@@ -1,7 +1,6 @@
-import sys
 import time
-from collections.abc import Generator
-from typing import TYPE_CHECKING, Callable, Optional, Union
+from collections.abc import Callable, Generator
+from typing import TYPE_CHECKING, Optional
 
 import ingenialogger
 from ingenialink.exceptions import ILError, ILTimeoutError
@@ -108,7 +107,7 @@ class Motion:
 
     def set_operation_mode(
         self,
-        operation_mode: Union[OperationMode, int],
+        operation_mode: OperationMode | int,
         servo: str = DEFAULT_SERVO,
         axis: int = DEFAULT_AXIS,
     ) -> None:
@@ -140,7 +139,7 @@ class Motion:
 
     def get_operation_mode(
         self, servo: str = DEFAULT_SERVO, axis: int = DEFAULT_AXIS
-    ) -> Union[OperationMode, int]:
+    ) -> OperationMode | int:
         """Return current operation mode.
 
         Args:
@@ -213,10 +212,8 @@ class Motion:
             if error_code == 0:
                 raise ILTimeoutError("Error trigger timeout exceeded.")
             _, _, _, error_msg = self.mc.errors.get_error_data(error_code, servo=servo)
-            if sys.version_info >= (3, 11):
-                # Adds a note to the exception with the error last error message from the queues
-                # Only available in Python 3.11+ (add_note method)
-                e.add_note(f"Error message: {error_msg}")
+            # Adds a note to the exception with the error last error message from the queues
+            e.add_note(f"Error message: {error_msg}")
             raise
 
     def motor_disable(self, servo: str = DEFAULT_SERVO, axis: int = DEFAULT_AXIS) -> None:

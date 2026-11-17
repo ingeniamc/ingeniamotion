@@ -1,4 +1,4 @@
-@Library('cicd-lib@0.24') _
+@Library('cicd-lib@20b912c') _
 
 import python.VirtualEnvironment
 import python.VEnvManager
@@ -16,17 +16,17 @@ def CAN_NODE = "canopen-test"
 def CAN_NODE_LOCK = "test_execution_lock_can"
 def SIRIUS_NODE = "RA-RD-CT-SIRIUS"
 
-def LIN_DOCKER_IMAGE = "ingeniacontainers.azurecr.io/docker-python:1.7"
+def LIN_DOCKER_IMAGE = "ingeniacontainers.azurecr.io/docker-python:1.8"
 def WIN_DOCKER_IMAGE = "ingeniacontainers.azurecr.io/win-python-builder:1.9"
 def PUBLISHER_DOCKER_IMAGE = "ingeniacontainers.azurecr.io/publisher:1.8"
 
 def WIN_DOCKER_TMP_PATH = "C:\\Users\\ContainerAdministrator\\ingeniamotion"
 def LIN_DOCKER_TMP_PATH = "/tmp/ingeniamotion"
 
-def DEFAULT_PYTHON_VERSION = "3.9"
-def ALL_PYTHON_VERSIONS = ["3.9", "3.10", "3.11", "3.12"] as Set
-def PYTHON_VERSION_MIN = "3.9"
-def PYTHON_VERSION_MAX = "3.12"
+def DEFAULT_PYTHON_VERSION = "3.11"
+def ALL_PYTHON_VERSIONS = ["3.11", "3.12", "3.13", "3.14"] as Set
+def PYTHON_VERSION_MIN = "3.11"
+def PYTHON_VERSION_MAX = "3.14"
 def BRANCH_NAME_MASTER = "master"
 def DEFAULT_LOGGING_LEVEL = 'INFO'
 def DISTEXT_PROJECT_DIR = "doc/ingeniamotion"
@@ -88,12 +88,6 @@ TestGroup ECAT_TESTS = testManager.createGroup("ECAT_TEST_SESSIONS", HW_TEST_SES
 TestGroup LINUX_DOCKER_TESTS = testManager.createGroup("LINUX_DOCKER_TEST_SESSIONS", TEST_SESSIONS.override())
 TestGroup WIN_DOCKER_TESTS = testManager.createGroup("WIN_DOCKER_TEST_SESSIONS", TEST_SESSIONS.override())
 TestGroup SIRIUS_TESTS = testManager.createGroup("SIRIUS_TEST_SESSIONS", HW_TEST_SESSIONS.override())
-
-def reassignFilePermissions() {
-    if (isUnix()) {
-        sh 'chmod -R 777 .'
-    }
-}
 
 /* Build develop everyday 3 times starting at 19:00 UTC (21:00 Barcelona Time), running all python versions */
 /*
@@ -185,7 +179,6 @@ pipeline {
                 docker {
                     label 'lin-worker'
                     image LIN_DOCKER_IMAGE
-                    args '-u root:root'
                 }
             }
             environment {
@@ -274,14 +267,9 @@ pipeline {
 
                     testManager.echoTestGroupsSummary()
                     testManager.collectTestsForDashboard()
-                    testManager.generateTestDashboard()
-
                     testManager.resolveSessions()
-                }
-            }
-            post {
-                always {
-                    reassignFilePermissions()
+                    testManager.calculateSelectionCoverage()
+                    testManager.generateTestDashboard()
                 }
             }
         }
@@ -315,6 +303,7 @@ pipeline {
                                 stage('Move workspace') {
                                     steps {
                                         script {
+                                            cleanUntracked(excludePatterns: ['.venv*'])
                                             venvManager.copyToWorkingFolder()
                                         }
                                     }
@@ -352,7 +341,7 @@ pipeline {
                         docker {
                             label 'lin-worker'
                             image LIN_DOCKER_IMAGE
-                            args '-u root:root --memory=1500m --memory-swap=1500m --cpus=0.75 --pids-limit=1024'
+                            args '--memory=1500m --memory-swap=1500m --cpus=0.75 --pids-limit=1024'
                         }
                     }
                     environment {
@@ -362,6 +351,7 @@ pipeline {
                         stage('Move workspace') {
                             steps {
                                 script {
+                                    cleanUntracked(excludePatterns: ['.venv*'])
                                     venvManager.copyToWorkingFolder()
                                 }
                             }
@@ -449,11 +439,6 @@ pipeline {
                             steps {
                                 publishDistExt('_docs', DISTEXT_PROJECT_DIR, true)
                             }
-                        }
-                    }
-                    post {
-                        always {
-                            reassignFilePermissions()
                         }
                     }
                 }

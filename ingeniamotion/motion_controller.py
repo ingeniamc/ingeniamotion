@@ -1,8 +1,6 @@
 from enum import IntEnum
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any, Optional
-
-from typing_extensions import TypeAlias
+from typing import TYPE_CHECKING, Any, Optional, TypeAlias
 
 from ingeniamotion.capture import Capture
 from ingeniamotion.communication import Communication

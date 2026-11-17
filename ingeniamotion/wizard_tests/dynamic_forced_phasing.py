@@ -2,7 +2,7 @@ import math
 import time
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import TYPE_CHECKING, Final, Optional, Union
+from typing import TYPE_CHECKING, Final, Optional
 
 import ingenialogger
 from typing_extensions import override
@@ -228,7 +228,7 @@ class DynamicForcedPhasing(BaseTest[DynamicForcedPhasingReport]):
         self.logger.info("Reference angle offset set to zero", axis=self.axis)
 
     def __calculate_monitoring_max_time(
-        self, frequency_divider: int, mapped_registers: list[dict[str, Union[int, str]]]
+        self, frequency_divider: int, mapped_registers: list[dict[str, int | str]]
     ) -> float:
         """Calculate the maximum monitoring time.
 
@@ -269,7 +269,7 @@ class DynamicForcedPhasing(BaseTest[DynamicForcedPhasingReport]):
         """Configure the monitoring for the test."""
         self.logger.info("Configuring monitoring")
         self.mc.capture.disable_monitoring(servo=self.servo)
-        mon_registers: list[dict[str, Union[int, str]]] = [
+        mon_registers: list[dict[str, int | str]] = [
             {"name": COMMUTATION_ANGLE_VALUE_REGISTER, "axis": self.axis},
             {"name": REFERENCE_ANGLE_VALUE_REGISTER, "axis": self.axis},
         ]

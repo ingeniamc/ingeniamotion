@@ -2,7 +2,7 @@ import re
 import warnings
 from enum import IntEnum
 from os import path
-from typing import TYPE_CHECKING, Any, Final, Optional, Union
+from typing import TYPE_CHECKING, Any, Final, Optional
 
 import ingenialogger
 from ingenialink import CanBaudrate
@@ -646,7 +646,7 @@ class Configuration(Homing, Feedbacks):
 
     def get_phasing_mode(
         self, servo: str = DEFAULT_SERVO, axis: int = DEFAULT_AXIS
-    ) -> Union[PhasingMode, int]:
+    ) -> PhasingMode | int:
         """Get current phasing mode.
 
         Args:
@@ -886,7 +886,7 @@ class Configuration(Homing, Feedbacks):
         ip_address: str,
         subnet_mask: str,
         gateway: str,
-        mac_address: Optional[Union[str, int]] = None,
+        mac_address: Optional[str | int] = None,
         servo: str = DEFAULT_SERVO,
     ) -> None:
         """Change TCP IP parameters and store it.
@@ -984,7 +984,7 @@ class Configuration(Homing, Feedbacks):
         mac_address = drive.get_mac_address()
         return MACAddressConverter.int_to_str(mac_address)
 
-    def set_mac_address(self, mac_address: Union[int, str], servo: str = DEFAULT_SERVO) -> None:
+    def set_mac_address(self, mac_address: int | str, servo: str = DEFAULT_SERVO) -> None:
         """Set the MAC address of the servo.
 
         Args:

@@ -1,6 +1,6 @@
 import time
-from collections.abc import Iterator
-from typing import TYPE_CHECKING, Callable
+from collections.abc import Callable, Iterator
+from typing import TYPE_CHECKING
 
 import pytest
 from ingenialink.dictionary import Interface

@@ -1,7 +1,8 @@
 import time
 from collections import defaultdict, deque
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Callable, Optional, Union
+from typing import TYPE_CHECKING, Optional
 
 from ingenialink.ethercat.network import EthercatNetwork
 from ingenialink.ethercat.servo import EthercatServo
@@ -47,7 +48,7 @@ class PDOPoller:
         self.__refresh_time = refresh_time
         self.__watchdog_timeout = watchdog_timeout
         self.__buffer_size = buffer_size
-        self.__buffer: deque[tuple[float, list[Union[int, float, bytes]]]] = deque(
+        self.__buffer: deque[tuple[float, list[int | float | bytes]]] = deque(
             maxlen=self.__buffer_size
         )
         self.__start_time: Optional[float] = None
@@ -102,7 +103,7 @@ class PDOPoller:
         self.__mc.capture.pdo.remove_tpdo_map(servo=self.__servo, tpdo_map=self.__tpdo_map)
 
     @property
-    def data(self) -> tuple[list[float], list[list[Union[int, float, bytes]]]]:
+    def data(self) -> tuple[list[float], list[list[int | float | bytes]]]:
         """The poller data. After the data is retrieved, the data buffers are cleared.
 
         Returns:
@@ -111,7 +112,7 @@ class PDOPoller:
 
         """
         time_stamps = []
-        data: list[list[Union[int, float, bytes]]] = [[] for _ in range(len(self.__tpdo_map.items))]
+        data: list[list[int | float | bytes]] = [[] for _ in range(len(self.__tpdo_map.items))]
         for _ in range(len(self.__buffer)):
             time_stamp, data_sample = self.__buffer.popleft()
             time_stamps.append(time_stamp)
@@ -120,7 +121,7 @@ class PDOPoller:
 
         return time_stamps, data
 
-    def add_channels(self, registers: list[dict[str, Union[int, str]]]) -> None:
+    def add_channels(self, registers: list[dict[str, int | str]]) -> None:
         """Configure the PDOs with the registers to be read.
 
         Args:
@@ -157,7 +158,7 @@ class PDOPoller:
         padding_rpdo_item.raw_data_bytes = int.to_bytes(0, 1, "little")
         self.__rpdo_map.add_item(padding_rpdo_item)
 
-    def __fill_tpdo_map(self, registers: list[dict[str, Union[int, str]]]) -> None:
+    def __fill_tpdo_map(self, registers: list[dict[str, int | str]]) -> None:
         """Fill the TPDO Map with the registers to be polled.
 
         Raises:
@@ -434,8 +435,8 @@ class PDONetworkManager:
         register_uid: str,
         axis: int = DEFAULT_AXIS,
         servo: str = DEFAULT_SERVO,
-        value: Optional[Union[int, float]] = None,
-    ) -> Union[RPDOMapItem, TPDOMapItem]:
+        value: Optional[int | float] = None,
+    ) -> RPDOMapItem | TPDOMapItem:
         """Create a PDOMapItem by specifying a register UID.
 
         Args:
@@ -458,8 +459,8 @@ class PDONetworkManager:
 
     @staticmethod
     def create_pdo_maps(
-        rpdo_map_items: Union[RPDOMapItem, list[RPDOMapItem]],
-        tpdo_map_items: Union[TPDOMapItem, list[TPDOMapItem]],
+        rpdo_map_items: RPDOMapItem | list[RPDOMapItem],
+        tpdo_map_items: TPDOMapItem | list[TPDOMapItem],
     ) -> tuple[RPDOMap, TPDOMap]:
         """Create the RPDO and TPDO maps from PDOMapItems.
 
@@ -497,8 +498,8 @@ class PDONetworkManager:
 
     def set_pdo_maps_to_slave(
         self,
-        rpdo_maps: Union[RPDOMap, list[RPDOMap]],
-        tpdo_maps: Union[TPDOMap, list[TPDOMap]],
+        rpdo_maps: RPDOMap | list[RPDOMap],
+        tpdo_maps: TPDOMap | list[TPDOMap],
         servo: str = DEFAULT_SERVO,
     ) -> None:
         """Map the PDOMaps to the slave.
@@ -764,7 +765,7 @@ class PDONetworkManager:
 
     def create_poller(
         self,
-        registers: list[dict[str, Union[int, str]]],
+        registers: list[dict[str, int | str]],
         servo: str = DEFAULT_SERVO,
         sampling_time: float = 0.125,
         buffer_size: int = 100,

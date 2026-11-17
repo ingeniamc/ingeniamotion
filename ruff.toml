@@ -1,5 +1,5 @@
 extend = "tools/rulesets/ruff/ruff.toml"
-target-version = "py39"
+target-version = "py311"
 exclude = ["tests/setups/tests_setup.py", "ingeniamotion/_version.py"]
 extend-exclude = ["tools/rulesets"]
 
@@ -13,8 +13,7 @@ ignore = [
     "undocumented-public-package", # Missing docstring in public package
     "undocumented-public-init", # Missing docstring in __init__
     "missing-trailing-comma", # Trailing comma. Already enforced by the formatter.
-    "docstring-extraneous-exception", # Raises documented in docstring that are not explicit in the code
-    "non-pep604-annotation-optional" # Optional[X] is compatible with Python 3.9; X | None requires 3.10+
+    "docstring-extraneous-exception" # Raises documented in docstring that are not explicit in the code
 ]
 extend-select = [
     "complex-structure", # mccabe complexity

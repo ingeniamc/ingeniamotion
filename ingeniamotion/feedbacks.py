@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterator, Mapping
 from functools import cached_property
-from typing import TYPE_CHECKING, ClassVar, Final, Optional, Union
+from typing import TYPE_CHECKING, ClassVar, Final, Optional
 
 import ingenialogger
 from ingenialink.register import Register
@@ -67,7 +67,7 @@ class Encoder(ABC):
         """
         return hash((id(self.__axis), self.SENSOR_TYPE))
 
-    def _read(self, reg: Union[str, Register]) -> int:
+    def _read(self, reg: str | Register) -> int:
         """Read an integer register with type validation.
 
         Args:
@@ -84,7 +84,7 @@ class Encoder(ABC):
             raise TypeError(f"Register {reg} value has to be an integer")
         return value
 
-    def _write(self, reg: Union[str, Register], value: int) -> None:
+    def _write(self, reg: str | Register, value: int) -> None:
         """Write a register value.
 
         Args:

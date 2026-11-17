@@ -1,11 +1,10 @@
 import threading
 from collections import OrderedDict
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from random import randint
-from typing import TYPE_CHECKING, Callable, Optional, TypeVar, Union, cast, overload
+from typing import TYPE_CHECKING, Optional, TypeVar, cast, overload
 
 import ingenialogger
-from exceptiongroup import ExceptionGroup
 from ingenialink import RegDtype
 from ingenialink.dictionary import DictionarySafetyModule
 from ingenialink.enums.register import RegAccess, RegCyclicType
@@ -343,7 +342,7 @@ class FSoEMasterHandler:
         """
         self.__servo.write(self.MDP_CONFIGURED_MODULE_1, data=self.__module_ident, subnode=0)
 
-    def __get_configured_module_ident_1(self) -> Union[int, float, str, bytes]:
+    def __get_configured_module_ident_1(self) -> int | float | str | bytes:
         """Gets the configured Module Ident 1.
 
         Returns:
@@ -909,7 +908,7 @@ class FSoEMasterHandler:
     @classmethod
     def __fsoe_input_data_type_default(
         cls, data_typ: "FSoEDataType", item_type: type["FSoEDictionaryItem"]
-    ) -> Union[int, float, str, bytes]:
+    ) -> int | float | str | bytes:
         if data_typ == FSoEDataType.BOOL:
             if item_type == FSoEDictionaryItemInput:
                 # Inputs are assumed to be Low on safe-state
