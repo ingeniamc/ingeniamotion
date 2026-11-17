@@ -4,7 +4,11 @@ import pytest
 from ingenialink import exceptions
 
 from ingeniamotion.enums import FeedbackPolarity, SensorCategory, SensorType
-from ingeniamotion.feedbacks import MAX_SIMULTANEOUS_FEEDBACKS, AxisFeedbacks, FeedbacksConfiguration
+from ingeniamotion.feedbacks import (
+    MAX_SIMULTANEOUS_FEEDBACKS,
+    AxisFeedbacks,
+    FeedbacksConfiguration,
+)
 
 if TYPE_CHECKING:
     from ingeniamotion.axis import Axis
