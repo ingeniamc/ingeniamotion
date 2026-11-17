@@ -36,27 +36,6 @@ logger = logging.getLogger(__name__)
 
 # Fraction of exhaustive test configurations to run in shorter daytime test sessions.
 RANDOM_COMBINATIONS_SLICE_KEY: str = "random_combinations_slice"
-ConfigurationT = TypeVar("ConfigurationT")
-
-
-def slice_configurations(
-    configurations: list[ConfigurationT], setup_specifier
-) -> list[ConfigurationT]:
-    """Return the configured fraction of test configurations.
-
-    Args:
-        configurations: Randomized test configurations.
-        setup_specifier: Active test setup specifier.
-
-    Returns:
-        All configurations when no slice is configured, otherwise the configured
-        fraction with at least one configuration.
-    """
-    assert configurations, "At least one test configuration is required"
-    configuration_slice = setup_specifier.extra_data.get(RANDOM_COMBINATIONS_SLICE_KEY, None)
-    if configuration_slice is None:
-        return configurations
-    return configurations[: max(1, int(len(configurations) * configuration_slice))]
 
 
 def forbids_biss_c_configuration(part_number: str) -> pytest.MarkDecorator:
@@ -267,6 +246,29 @@ def timeout_loop(
 
         yield iteration
         iteration += 1
+
+
+ConfigurationT = TypeVar("ConfigurationT")
+
+
+def slice_configurations(
+    configurations: list[ConfigurationT], setup_specifier
+) -> list[ConfigurationT]:
+    """Return the configured fraction of test configurations.
+
+    Args:
+        configurations: Randomized test configurations.
+        setup_specifier: Active test setup specifier.
+
+    Returns:
+        All configurations when no slice is configured, otherwise the configured
+        fraction with at least one configuration.
+    """
+    assert configurations, "At least one test configuration is required"
+    configuration_slice = setup_specifier.extra_data.get(RANDOM_COMBINATIONS_SLICE_KEY, None)
+    if configuration_slice is None:
+        return configurations
+    return configurations[: max(1, int(len(configurations) * configuration_slice))]
 
 
 @pytest.fixture(scope="session")
