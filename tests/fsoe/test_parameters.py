@@ -5,6 +5,8 @@ import pytest
 from ingenialink.register import Register
 
 from ingeniamotion.fsoe import FSOE_MASTER_INSTALLED, FSoEError
+from ingeniamotion.fsoe_master.process_image import ProcessImage
+from ingeniamotion.fsoe_master.safety_functions import SLPFunction, SS1Function
 from tests.dictionaries import (
     SAMPLE_SAFE_PH2_MODULE_IDENT_NO_SRA_MODULE_IDENT,
 )
@@ -188,3 +190,29 @@ def test_write_safe_parameters(
     for key, param in handler.safety_parameters.items():
         test_val = mc.communication.get_register(key)
         assert test_val == expected_value[key], f"Parameter {key} not written correctly"
+
+
+@pytest.mark.fsoe_phase2
+def test_slp_error_reaction(
+    fsoe_error_monitor: Callable[[FSoEError], None], sample_safe_ph2_xdfv3_dictionary: str
+) -> None:
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_dictionary)
+    try:
+        handler = FSoEMasterHandler(
+            servo=mock_servo,
+            net=MockNetwork(),
+            use_sra=True,
+            report_error_callback=fsoe_error_monitor,
+        )
+
+        process_image = ProcessImage.empty(handler.dictionary)
+        handler.set_process_image(process_image)
+        slp_instance = handler.get_function_instance(SLPFunction, instance=1)
+        ss1_instance = handler.get_function_instance(SS1Function, instance=1)
+        slp_instance.error_reaction.set_safety_instance(ss1_instance)
+        assert slp_instance.error_reaction.get_safety_instance(handler) == ss1_instance
+        slp_instance.error_reaction.set_safety_instance(None)
+        assert slp_instance.error_reaction.get_safety_instance(handler) is None
+
+    finally:
+        handler.delete()

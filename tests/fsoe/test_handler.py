@@ -189,8 +189,21 @@ def test_ss1_activate_deactivate_with_two_ss1_instances(
 @pytest.mark.fsoe
 def test_ss1_activate_deactivate_targets_selected_instance(
     sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Check that the instance argument of ss1_activate/ss1_deactivate targets one instance."""
+    """Check that the instance argument of ss1_activate/ss1_deactivate targets one instance.
+
+    The command values written to the drive are recorded instead of read back, since
+    writes to the command items are only applied during an active FSoE cycle.
+    """
+
+    class CommandRecorder:
+        def __init__(self, written: list[bool]) -> None:
+            self._written = written
+
+        def set(self, value: bool) -> None:
+            self._written.append(value)
+
     mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
     handler = FSoEMasterHandler(
         servo=mock_servo,
@@ -200,21 +213,27 @@ def test_ss1_activate_deactivate_targets_selected_instance(
     )
     try:
         ss1_1, ss1_2 = handler.get_function_instances(SS1Function)
+        written_1: list[bool] = []
+        written_2: list[bool] = []
+        monkeypatch.setattr(ss1_1, "command", CommandRecorder(written_1))
+        monkeypatch.setattr(ss1_2, "command", CommandRecorder(written_2))
 
-        # Command True means deactivated, so this sets a known starting state.
+        # Command True means deactivated.
         handler.ss1_deactivate(instance=1)
-        handler.ss1_deactivate(instance=2)
-        assert ss1_1.command.get() is True
-        assert ss1_2.command.get() is True
+        assert written_1 == [True]
+        assert written_2 == []
 
         handler.ss1_activate(instance=2)
-        assert ss1_1.command.get() is True
-        assert ss1_2.command.get() is False
+        assert written_1 == [True]
+        assert written_2 == [False]
 
         handler.ss1_deactivate(instance=2)
+        assert written_1 == [True]
+        assert written_2 == [False, True]
+
         handler.ss1_activate(instance=1)
-        assert ss1_1.command.get() is False
-        assert ss1_2.command.get() is True
+        assert written_1 == [True, False]
+        assert written_2 == [False, True]
     finally:
         handler.delete()
 

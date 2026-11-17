@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final, Optional
 
 from ingenialink import RegDtype
 from typing_extensions import override
@@ -8,6 +8,10 @@ from ingeniamotion.fsoe_master.fsoe import FSoEApplicationParameter, FSoEDataTyp
 if TYPE_CHECKING:
     from ingenialink.ethercat.register import EthercatRegister
     from ingenialink.ethercat.servo import EthercatServo
+
+    from ingeniamotion.fsoe_master.handler import FSoEMasterHandler
+    from ingeniamotion.fsoe_master.safety_functions import SafetyFunction
+
 
 __all__ = ["SafetyParameter", "SafetyParameterDirectValidation"]
 
@@ -25,7 +29,7 @@ class SafetyParameter:
     def __init__(self, register: "EthercatRegister", servo: "EthercatServo"):
         self.__register = register
         self.__servo = servo
-
+        self._dictionary = servo.dictionary
         self.__value = servo.read(register)
 
     @property
@@ -63,6 +67,83 @@ class SafetyParameter:
     def set_to_slave(self) -> None:
         """Set the value of the safety parameter to the slave."""
         self.__servo.write(self.__register, self.__value)
+
+
+class ErrorReactionParameter(SafetyParameter):
+    """Error Reaction Parameter.
+
+    Represents a parameter that defines the error reaction behavior of the safety application.
+    """
+
+    _COMMAND_INDEX_MASK: Final[int] = 0xFFFF0000
+    _COMMAND_INDEX_SHIFT: Final[int] = 16
+    _INSTANCE_MASK: Final[int] = 0xFF00
+    _INSTANCE_SHIFT: Final[int] = 8
+    _COMMAND_SIZE_MASK: Final[int] = 0xFF
+
+    def __init__(self, safety_parameter: "SafetyParameter"):
+        self._parameter = safety_parameter
+
+    @property
+    def register(self) -> "EthercatRegister":
+        return self._parameter.register
+
+    def get(self) -> PARAM_VALUE_TYPE:
+        return self._parameter.get()
+
+    def set(self, value: PARAM_VALUE_TYPE) -> None:
+        self._parameter.set(value)
+
+    def is_mismatched(self) -> tuple[bool, PARAM_VALUE_TYPE, PARAM_VALUE_TYPE]:
+        return self._parameter.is_mismatched()
+
+    def set_without_updating(self, value: PARAM_VALUE_TYPE) -> None:
+        self._parameter.set_without_updating(value)
+
+    def set_to_slave(self) -> None:
+        self._parameter.set_to_slave()
+
+    def set_safety_instance(self, target: Optional["SafetyFunction"]) -> None:
+        if target is None:
+            self.set(0)
+            return
+        if hasattr(target, "command") is False:
+            raise ValueError("Target does not have a command attribute")
+        register = self._parameter._dictionary.get_register(target.command.name)
+        if not isinstance(register, EthercatRegister):
+            raise ValueError("Register not found for target command")
+        instance = target.n_instance or 0
+        command_size = target.command.data_type.bits
+        value = (
+            (register.idx << self._COMMAND_INDEX_SHIFT)
+            | (instance << self._INSTANCE_SHIFT)
+            | command_size
+        )
+        self.set(value)
+
+    def get_safety_instance(self, safety_master: "FSoEMasterHandler") -> Optional["SafetyFunction"]:
+        value = self.get()
+        if not isinstance(value, int):
+            raise ValueError("Invalid value type for safety instance")
+        if value == 0:
+            return None
+
+        register, instance, _command_size = (
+            (value & self._COMMAND_INDEX_MASK) >> self._COMMAND_INDEX_SHIFT,
+            (value & self._INSTANCE_MASK) >> self._INSTANCE_SHIFT,
+            value & self._COMMAND_SIZE_MASK,
+        )
+        for safety_function in safety_master.safety_functions:
+            command = getattr(safety_function, "command", None)
+            if command is None:
+                continue
+            command_register = self._parameter._dictionary.get_register(command.name)
+            if not isinstance(command_register, EthercatRegister):
+                continue
+            command_idx = command_register.idx
+            if command_idx == register and (safety_function.n_instance or 0) == instance:
+                return safety_function
+        return None
 
 
 IL_TO_FSOE_DATATYPES = {

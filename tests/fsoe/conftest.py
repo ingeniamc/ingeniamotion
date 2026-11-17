@@ -572,7 +572,7 @@ if FSOE_MASTER_INSTALLED:
         def __init__(self, register: "EthercatRegister", servo: "EthercatServo") -> None:
             self.__register = register
             self.__servo = servo
-
+            self._dictionary = servo.dictionary
             self.__value = 0
 
         @property
