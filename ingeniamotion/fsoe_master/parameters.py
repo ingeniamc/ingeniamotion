@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from ingenialink.ethercat.servo import EthercatServo
 
     from ingeniamotion.fsoe_master.handler import FSoEMasterHandler
-    from ingeniamotion.fsoe_master.safety_functions import SafetyFunction
+    from ingeniamotion.fsoe_master.safety_functions import SafetyFunction, SafetyFunctionWithCommand
 
 
 __all__ = ["SafetyParameter", "SafetyParameterDirectValidation"]
@@ -103,12 +103,10 @@ class ErrorReactionParameter(SafetyParameter):
     def set_to_slave(self) -> None:
         self._parameter.set_to_slave()
 
-    def set_safety_instance(self, target: Optional["SafetyFunction"]) -> None:
+    def set_safety_instance(self, target: Optional["SafetyFunctionWithCommand"]) -> None:
         if target is None:
             self.set(0)
             return
-        if hasattr(target, "command") is False:
-            raise ValueError("Target does not have a command attribute")
         register = self._parameter._dictionary.get_register(target.command.name)
         if not isinstance(register, EthercatRegister):
             raise ValueError("Register not found for target command")
@@ -134,9 +132,9 @@ class ErrorReactionParameter(SafetyParameter):
             value & self._COMMAND_SIZE_MASK,
         )
         for safety_function in safety_master.safety_functions:
-            command = getattr(safety_function, "command", None)
-            if command is None:
+            if not isinstance(safety_function, SafetyFunctionWithCommand):
                 continue
+            command = safety_function.command
             command_register = self._parameter._dictionary.get_register(command.name)
             if not isinstance(command_register, EthercatRegister):
                 continue
