@@ -84,6 +84,14 @@ class ErrorReactionParameter(SafetyParameter):
     def __init__(self, safety_parameter: "SafetyParameter"):
         self._parameter = safety_parameter
 
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, ErrorReactionParameter):
+            other = other._parameter
+        return self._parameter == other
+
+    def __hash__(self) -> int:
+        return hash(self._parameter)
+
     @property
     def register(self) -> "EthercatRegister":
         return self._parameter.register
