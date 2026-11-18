@@ -397,6 +397,28 @@ def _feedback_transition_seed(setup_specifier) -> int:
     return seed
 
 
+class _CandidateCheckCounter:
+    """Counts ``can_execute_transition`` calls made during a search."""
+
+    def __init__(self) -> None:
+        self.call_count = 0
+
+    def reset_mock(self) -> None:
+        self.call_count = 0
+
+
+def _count_candidate_checks(monkeypatch) -> _CandidateCheckCounter:
+    counter = _CandidateCheckCounter()
+    original = FeedbacksConfiguration.can_execute_transition
+
+    def counting(self, slot, encoder):
+        counter.call_count += 1
+        return original(self, slot, encoder)
+
+    monkeypatch.setattr(FeedbacksConfiguration, "can_execute_transition", counting)
+    return counter
+
+
 def _assert_transition_search_budget(checks: Sequence[tuple[int, int]], seed: int) -> None:
     """Assert median and p95 candidate checks stay within budget, logging a breakdown by writes."""
     counts = sorted(check_count for _, check_count in checks)
@@ -573,7 +595,7 @@ def test_update_configuration_reads_feedback_selectors_once():
 
 @pytest.mark.virtual
 def test_all_feedback_transitions_stay_within_limit_and_reach_target(
-    subtests, setup_specifier, mocker
+    subtests, setup_specifier, monkeypatch
 ) -> None:
     """Verify setup-selected ordered feedback transitions are safe and complete.
 
@@ -588,7 +610,7 @@ def test_all_feedback_transitions_stay_within_limit_and_reach_target(
     pair_count = len(configurations) ** 2
     seed = _feedback_transition_seed(setup_specifier)
     selected_pair_indices = _feedback_transition_pair_indices(pair_count, seed, setup_specifier)
-    candidate_checks = mocker.spy(FeedbacksConfiguration, "can_execute_transition")
+    candidate_checks = _count_candidate_checks(monkeypatch)
     checks: list[tuple[int, int]] = []
 
     for pair_index in selected_pair_indices:
