@@ -1,6 +1,7 @@
 import copy
 import dataclasses
 import random
+import re
 import xml.etree.ElementTree as ET
 from collections import OrderedDict
 from collections.abc import Callable, Iterator
@@ -319,6 +320,43 @@ def mc_with_fsoe_with_sra_and_feedback_scenario(
         pass
 
 
+# Enum values to add to the PH2 dictionary, keyed by a regex that must fully match the register
+# UID and mapped as {enum value: enum label}.
+SAFE_REGISTER_ENUMS: dict[str, dict[int, str]] = {
+    r"FSOE_SSR_ERROR_REACTION_\d+": {0x66500201: "SS1_2"},
+    r"FSOE_SLS_ERROR_REACTION_\d+": {0x66500201: "SS1_2"},
+    r"FSOE_SLP_ERROR_REACTION_\d+": {0x66500201: "SS1_2", 0x66700201: "SS2_2"},
+    r"FSOE_SLI_ERROR_REACTION_\d+": {0x66500201: "SS1_2"},
+}
+
+
+def _add_register_enums(root: ET.Element, register_enums: dict[str, dict[int, str]]) -> None:
+    """Add enum values to the registers of the XDF file whose UID matches a regex.
+
+    Args:
+        root: Root element of the XDF file. It is modified in place.
+        register_enums: Map from a regex, which must fully match the register UID, to the enum
+            values ``{value: label}`` to add. Values already declared by the register are not
+            duplicated.
+    """
+    registers = [
+        element
+        for element in root.iter()
+        if element.tag in ("Register", "Subitem") and element.get("id") is not None
+    ]
+    for uid_pattern, enums in register_enums.items():
+        pattern = re.compile(uid_pattern)
+        matches = [element for element in registers if pattern.fullmatch(element.get("id"))]
+        for element in matches:
+            enumerations = element.find("Enumerations")
+            if enumerations is None:
+                enumerations = ET.SubElement(element, "Enumerations")
+            existing_values = {enum.get("value") for enum in enumerations}
+            for value, label in enums.items():
+                if str(value) not in existing_values:
+                    ET.SubElement(enumerations, "Enum", value=str(value)).text = label
+
+
 def _multi_instance_uid_templates() -> set[str]:
     """Get the UID templates (containing ``{i}``) of the safety functions with multiple instances.
 
@@ -404,6 +442,7 @@ def sample_safe_ph2_xdfv3_two_instances_dictionary(
     }
     tree = ET.parse(ph2_dictionary)
     root = tree.getroot()
+    _add_register_enums(root, SAFE_REGISTER_ENUMS)
     _clone_safety_function_registers(root, instance_ids)
     _clone_application_parameters(root, instance_ids)
 

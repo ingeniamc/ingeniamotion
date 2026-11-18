@@ -239,8 +239,8 @@ def test_error_reaction_rejects_invalid_safety_function(
         previous_value = slp_instance.error_reaction.get()
 
         # Safe Output is not a valid error reaction target (only STO, SS1 and SS2 are)
-        # with pytest.raises(ValueError, match="cannot be used as error reaction"):
-        slp_instance.error_reaction.set_safety_instance(sout_instance)
+        with pytest.raises(ValueError, match="cannot be used as error reaction"):
+            slp_instance.error_reaction.set_safety_instance(sout_instance)
         assert slp_instance.error_reaction.get() == previous_value
 
     finally:
