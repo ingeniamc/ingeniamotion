@@ -20,7 +20,7 @@ from tests.dictionaries import (
 from tests.fsoe.conftest import MockNetwork, MockServo
 
 if TYPE_CHECKING:
-    from ingeniamotion.fsoe_master.safety_functions import SafetyStoppingFunction
+    from ingeniamotion.fsoe_master.safety_functions import SafetyFunctionWithCommand
     from ingeniamotion.motion_controller import MotionController
 if FSOE_MASTER_INSTALLED:
     from ingeniamotion.fsoe_master import (
@@ -222,7 +222,7 @@ def test_error_reaction(
     fsoe_error_monitor: Callable[[FSoEError], None],
     sample_safe_ph2_xdfv3_dictionary: str,
     function_type: type[SS2Function | SLSFunction | SSRFunction | SLIFunction | SLPFunction],
-    target_type: type["SafetyStoppingFunction"],
+    target_type: type["SafetyFunctionWithCommand"],
 ) -> None:
     """Test setting and clearing the error reaction of a safety function.
 
