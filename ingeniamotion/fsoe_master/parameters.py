@@ -104,6 +104,14 @@ class ErrorReactionParameter(SafetyParameter):
         self._parameter.set_to_slave()
 
     def set_safety_instance(self, target: Optional["SafetyStoppingFunction"]) -> None:
+        """Set the safety instance for the error reaction.
+
+        Args:
+            target: The safety stopping function to set as the error reaction target, or None to clear it.
+
+        Raises:
+            ValueError: If the target cannot be used as an error reaction.
+        """
         if target is None:
             self.set(0)
             return
@@ -128,6 +136,14 @@ class ErrorReactionParameter(SafetyParameter):
     def get_safety_instance(
         self, safety_master: "FSoEMasterHandler"
     ) -> Optional["SafetyStoppingFunction"]:
+        """Get the safety instance for the error reaction.
+
+        Args:
+            safety_master: The FSoE master handler to query for safety stopping functions.
+
+        Returns:
+            The safety stopping function set as the error reaction target, or None if not set.
+        """
         value = self.get()
         if not isinstance(value, int):
             raise ValueError("Invalid value type for safety instance")

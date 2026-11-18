@@ -363,10 +363,7 @@ class SafetyFunction:
 
 @dataclass()
 class SafetyStoppingFunction(SafetyFunction):
-    """Base class for Safety Functions with a single command input/output.
-
-    Subclasses must redefine ``command`` with a ``safety_field`` providing its UID.
-    """
+    """Base class for Safety Stopping Functions with a command input/output."""
 
     command: FSoEDictionaryItemInputOutput
 
