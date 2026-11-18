@@ -514,7 +514,6 @@ class FeedbacksConfiguration:
         Returns:
             Number of slots assigned a different encoder than in ``target``.
         """
-        # Heuristic: each accepted write fixes at most one slot.
         return sum(self.encoder_at(slot) != target.encoder_at(slot) for slot in self.__encoders)
 
 
@@ -543,7 +542,7 @@ def _find_feedback_order(
     """
     if current_config == target_config:
         return []
-    # Candidate writes: encoders already active in either configuration.
+    # Only sensors in use now or in the goal are worth moving; others are never needed.
     encoders = tuple(
         dict.fromkeys((
             *current_config.active_encoders_in_order(),
@@ -551,31 +550,39 @@ def _find_feedback_order(
         ))
     )
 
-    # Write path from the start to each reached configuration.
+    # Remembers the list of swaps that leads to each setup, so we can return it at the end.
     write_paths: dict[FeedbacksConfiguration, list[_SlotWrite]] = {current_config: []}
     # Ties are broken by insertion order because configurations are not orderable.
     counter = itertools.count()
+    # Heap items are (f = path length + heuristic, counter, config); the counter breaks ties.
+    # Equal f values pop in insertion order, which keeps the result deterministic.
     heap = [(current_config.mismatched_slots(target_config), next(counter), current_config)]
     while heap:
-        # Pop the configuration with the lowest cost estimate (path length + heuristic).
+        # Take the setup that looks closest to the goal next.
         _, _, source_config = heapq.heappop(heap)
         if source_config == target_config:
+            # If the popped configuration matches the target, the shortest path has been found.
             return write_paths[source_config]
         source_path = write_paths[source_config]
+        # Iterate over all slots and candidate encoders to generate possible next configurations.
         for slot in slots:
             for encoder in encoders:
                 # The drive decides whether this single write is accepted.
                 if not source_config.can_execute_transition(slot, encoder):
                     continue
+                # Next state: the same configuration with this slot moved to this encoder.
                 next_config = source_config.with_encoder_at(slot, encoder)
                 next_path = [*source_path, (slot, encoder)]
                 known = write_paths.get(next_config)
-                # Skip unless this path reaches next_config in fewer writes than before.
+                # Already reached this setup with as few or fewer swaps; no need to revisit.
                 if known is not None and len(known) <= len(next_path):
                     continue
+                # Better path found: record it and queue next_config for exploration.
                 write_paths[next_config] = next_path
                 priority = len(next_path) + next_config.mismatched_slots(target_config)
+                # Queue the new setup so it gets explored later.
                 heapq.heappush(heap, (priority, next(counter), next_config))
+    # Every reachable setup was tried and the goal was never hit.
     return None
 
 
