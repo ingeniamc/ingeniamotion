@@ -352,6 +352,24 @@ class FeedbacksConfiguration:
         """
         self.__encoders = dict(encoders)
 
+    def __eq__(self, other: object) -> bool:
+        """Compare configurations by the encoder assigned to each slot.
+
+        Returns:
+            Whether both configurations assign the same encoders to the same slots.
+        """
+        if not isinstance(other, FeedbacksConfiguration):
+            return NotImplemented
+        return self.__encoders == other.__encoders
+
+    def __hash__(self) -> int:
+        """Hash the configuration by its slot-to-encoder assignments.
+
+        Returns:
+            A hash consistent with :meth:`__eq__`.
+        """
+        return hash(frozenset(self.__encoders.items()))
+
     @classmethod
     def from_axis_feedbacks(cls, axis_feedbacks: "AxisFeedbacks") -> "FeedbacksConfiguration":
         """Read the encoder currently assigned to every feedback slot of an axis.
