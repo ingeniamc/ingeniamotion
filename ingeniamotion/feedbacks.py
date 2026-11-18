@@ -524,16 +524,15 @@ def _find_feedback_order(
                 # The drive decides whether this single write is accepted.
                 if not source_config.can_execute_transition(slot, encoder):
                     continue
-                # Construct the next configuration by applying a mutation: moving the slot to the new encoder.
+                # Apply the mutation that moves the slot to the new encoder.
                 next_config = source_config.with_encoder_at(slot, encoder)
                 if next_config in write_paths:
                     # Skip configurations that have already been reached
                     continue
-                # Record the write path to this new configuration, extending the path from the source.
+                # Extend the source's write path to reach the new configuration.
                 write_paths[next_config] = [*write_paths[source_config], (slot, encoder)]
                 if next_config == target_config:
-                    # Target configuration reached
-                    # the recorded write path is complete and represents the shortest sequence of accepted writes.
+                    # Target reached; BFS order makes this the shortest accepted write sequence.
                     return write_paths[next_config]
                 queue.append(next_config)
     return None
