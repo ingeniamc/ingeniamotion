@@ -1,17 +1,14 @@
-from typing import TYPE_CHECKING
-
 import pytest
 from ingenialink import exceptions
 
+from ingeniamotion.axis import Axis
 from ingeniamotion.enums import FeedbackPolarity, SensorCategory, SensorType
 from ingeniamotion.feedbacks import (
     MAX_SIMULTANEOUS_FEEDBACKS,
     AxisFeedbacks,
     FeedbacksConfiguration,
+    FeedbackSlot,
 )
-
-if TYPE_CHECKING:
-    from ingeniamotion.axis import Axis
 
 COMMUTATION_FEEDBACK_REGISTER = "COMMU_ANGLE_SENSOR"
 REFERENCE_FEEDBACK_REGISTER = "COMMU_ANGLE_REF_SENSOR"
@@ -400,6 +397,224 @@ def test_get_secondary_ssi_resolution(mc, alias, single_turn, resolution):
     assert resolution == test_res
 
 
+def _selector_axis(mocker, sensors: dict[str, SensorType]) -> Axis:
+    # Selector registers read back the sensor value given per register.
+    axis = mocker.MagicMock(spec=Axis)
+    axis.read.side_effect = lambda register_uid: sensors[register_uid].value
+    return axis
+
+
+def _configuration(feedbacks: AxisFeedbacks, *sensors: SensorType) -> FeedbacksConfiguration:
+    # Sensors are assigned to the feedback slots in selector order.
+    encoders = [feedbacks.get_sensor(sensor) for sensor in sensors]
+    return FeedbacksConfiguration(dict(zip(feedbacks._slots, encoders)))
+
+
+def test_configuration_copies_its_input_mapping() -> None:
+    """A configuration keeps its own copy of the mapping it was built from."""
+    feedbacks = AxisFeedbacks(object())
+    encoder = feedbacks.get_sensor(SensorType.QEI)
+    encoders = {feedbacks.commutation: encoder}
+    configuration = FeedbacksConfiguration(encoders)
+
+    encoders.clear()
+
+    assert configuration.encoder_at(feedbacks.commutation) is encoder
+
+
+def test_configuration_equality_ignores_insertion_order() -> None:
+    """Configurations with the same slot assignments are equal in any insertion order."""
+    feedbacks = AxisFeedbacks(object())
+    qei = feedbacks.get_sensor(SensorType.QEI)
+    halls = feedbacks.get_sensor(SensorType.HALLS)
+    forward = FeedbacksConfiguration({feedbacks.commutation: qei, feedbacks.reference: halls})
+    backward = FeedbacksConfiguration({feedbacks.reference: halls, feedbacks.commutation: qei})
+
+    assert forward == backward
+    assert hash(forward) == hash(backward)
+
+
+def test_with_encoder_at_returns_updated_copy() -> None:
+    """with_encoder_at returns a changed copy and leaves the original untouched."""
+    feedbacks = AxisFeedbacks(object())
+    original = _configuration(feedbacks, *[SensorType.QEI] * 5)
+
+    updated = original.with_encoder_at(feedbacks.reference, feedbacks.get_sensor(SensorType.HALLS))
+
+    assert (
+        updated.describe()
+        == _configuration(
+            feedbacks,
+            SensorType.QEI,
+            SensorType.HALLS,
+            SensorType.QEI,
+            SensorType.QEI,
+            SensorType.QEI,
+        ).describe()
+    )
+    assert original.encoder_at(feedbacks.reference).SENSOR_TYPE == SensorType.QEI
+
+
+def test_can_execute_transition_allows_active_sensor_when_limit_reached() -> None:
+    """An already active sensor can be reused even when the sensor limit is reached."""
+    feedbacks = AxisFeedbacks(object())
+    configuration = _configuration(
+        feedbacks,
+        SensorType.QEI,
+        SensorType.HALLS,
+        SensorType.ABS1,
+        SensorType.SSI2,
+        SensorType.QEI,
+    )
+
+    assert configuration.can_execute_transition(
+        feedbacks.velocity, feedbacks.get_sensor(SensorType.SSI2)
+    )
+
+
+def test_can_execute_transition_rejects_new_sensor_when_limit_reached() -> None:
+    """A new sensor is rejected when the sensor limit is already reached."""
+    feedbacks = AxisFeedbacks(object())
+    configuration = _configuration(
+        feedbacks,
+        SensorType.QEI,
+        SensorType.HALLS,
+        SensorType.ABS1,
+        SensorType.SSI2,
+        SensorType.QEI,
+    )
+
+    assert not configuration.can_execute_transition(
+        feedbacks.auxiliary, feedbacks.get_sensor(SensorType.BISSC2)
+    )
+
+
+def test_can_execute_transition_allows_new_sensor_below_limit() -> None:
+    """A new sensor is accepted while fewer than four sensors are active."""
+    feedbacks = AxisFeedbacks(object())
+    configuration = _configuration(
+        feedbacks,
+        SensorType.QEI,
+        SensorType.HALLS,
+        SensorType.ABS1,
+        SensorType.ABS1,
+        SensorType.QEI,
+    )
+
+    assert configuration.can_execute_transition(
+        feedbacks.auxiliary, feedbacks.get_sensor(SensorType.BISSC2)
+    )
+
+
+def test_mismatched_slots_counts_differing_slots() -> None:
+    """mismatched_slots counts the slots whose encoders differ."""
+    feedbacks = AxisFeedbacks(object())
+    original = _configuration(feedbacks, *[SensorType.QEI] * 5)
+    other = _configuration(
+        feedbacks,
+        SensorType.HALLS,
+        SensorType.QEI,
+        SensorType.QEI,
+        SensorType.HALLS,
+        SensorType.QEI,
+    )
+
+    assert original.mismatched_slots(other) == 2
+    assert other.mismatched_slots(original) == 2
+    assert original.mismatched_slots(original) == 0
+
+
+def test_from_axis_feedbacks_reads_each_slot(mocker) -> None:
+    """from_axis_feedbacks builds the configuration from each selector register."""
+    axis = _selector_axis(
+        mocker,
+        {
+            COMMUTATION_FEEDBACK_REGISTER: SensorType.QEI,
+            REFERENCE_FEEDBACK_REGISTER: SensorType.HALLS,
+            VELOCITY_FEEDBACK_REGISTER: SensorType.ABS1,
+            POSITION_FEEDBACK_REGISTER: SensorType.SSI2,
+            AUXILIAR_FEEDBACK_REGISTER: SensorType.BISSC2,
+        },
+    )
+    feedbacks = AxisFeedbacks(axis)
+
+    configuration = FeedbacksConfiguration.from_axis_feedbacks(feedbacks)
+
+    assert (
+        configuration.describe()
+        == _configuration(
+            feedbacks,
+            SensorType.QEI,
+            SensorType.HALLS,
+            SensorType.ABS1,
+            SensorType.SSI2,
+            SensorType.BISSC2,
+        ).describe()
+    )
+
+
+def test_transition_order_raises_when_no_safe_path_exists(mocker) -> None:
+    """transition_order raises when the search finds no safe path."""
+    feedbacks = AxisFeedbacks(object())
+    mocker.patch("ingeniamotion.feedbacks._find_feedback_order", return_value=None)
+    current = _configuration(feedbacks, *[SensorType.QEI] * 5)
+    target = _configuration(feedbacks, *[SensorType.HALLS] * 5)
+
+    with pytest.raises(ValueError, match="cannot be transitioned safely"):
+        list(feedbacks.transition_order(current, target))
+
+
+def test_set_configuration_applies_writes_in_transition_order(mocker) -> None:
+    """set_configuration writes the changed slots in transition order."""
+    feedbacks = AxisFeedbacks(object())
+    set_encoder = mocker.patch.object(FeedbackSlot, "set_encoder", autospec=True)
+    current = _configuration(
+        feedbacks,
+        SensorType.QEI,
+        SensorType.HALLS,
+        SensorType.INTGEN,
+        SensorType.ABS1,
+        SensorType.HALLS,
+    )
+    target = _configuration(
+        feedbacks,
+        SensorType.SSI2,
+        SensorType.HALLS,
+        SensorType.INTGEN,
+        SensorType.ABS1,
+        SensorType.HALLS,
+    )
+
+    feedbacks.set_configuration(target, current=current)
+
+    assert [call.args for call in set_encoder.call_args_list] == [
+        (feedbacks.commutation, feedbacks.get_sensor(SensorType.HALLS)),
+        (feedbacks.commutation, feedbacks.get_sensor(SensorType.SSI2)),
+    ]
+
+
+def test_update_configuration_applies_only_the_requested_changes(mocker) -> None:
+    """update_configuration writes only the slots that were requested."""
+    axis = _selector_axis(
+        mocker,
+        {
+            COMMUTATION_FEEDBACK_REGISTER: SensorType.QEI,
+            REFERENCE_FEEDBACK_REGISTER: SensorType.QEI,
+            VELOCITY_FEEDBACK_REGISTER: SensorType.QEI,
+            POSITION_FEEDBACK_REGISTER: SensorType.QEI,
+            AUXILIAR_FEEDBACK_REGISTER: SensorType.QEI,
+        },
+    )
+    feedbacks = AxisFeedbacks(axis)
+    set_encoder = mocker.patch.object(FeedbackSlot, "set_encoder", autospec=True)
+
+    feedbacks.update_configuration({feedbacks.commutation: feedbacks.get_sensor(SensorType.SSI2)})
+
+    assert [call.args for call in set_encoder.call_args_list] == [
+        (feedbacks.commutation, feedbacks.get_sensor(SensorType.SSI2)),
+    ]
+
+
 @pytest.mark.virtual
 @pytest.mark.parametrize("single_turn, resolution", ABSOLUTE_ENCODER_RESOLUTION_TEST_VALUES)
 def test_get_absolute_encoder_2_resolution(mc, alias, single_turn, resolution):
@@ -579,7 +794,7 @@ def test_feedback_configuration_limit_is_checked_before_each_write(axis: "Axis")
         auxiliary=SensorType.QEI,
     )
 
-    assert len(current.active_sensors()) == MAX_SIMULTANEOUS_FEEDBACKS
+    assert len(current.active_sensors) == MAX_SIMULTANEOUS_FEEDBACKS
     assert current.can_execute_transition(
         feedbacks.commutation, feedbacks.get_sensor(SensorType.HALLS)
     )
@@ -626,7 +841,7 @@ def test_set_configuration_reaches_target_without_exceeding_limit(axis: "Axis") 
     for slot, encoder in feedbacks.transition_order(current, target):
         assert state.can_execute_transition(slot, encoder)
         state = state.with_encoder_at(slot, encoder)
-        assert len(state.active_sensors()) <= MAX_SIMULTANEOUS_FEEDBACKS
+        assert len(state.active_sensors) <= MAX_SIMULTANEOUS_FEEDBACKS
 
     for slot, sensor in zip(feedbacks._slots, current_sensors):
         axis.write(slot.register_uid, sensor)

@@ -1,7 +1,9 @@
+import heapq
+import itertools
 from abc import ABC, abstractmethod
-from collections import deque
 from collections.abc import Iterator, Mapping
 from functools import cached_property
+from types import MappingProxyType
 from typing import TYPE_CHECKING, ClassVar, Final, Optional
 
 import ingenialogger
@@ -342,7 +344,10 @@ class FeedbackSlot:
 
 
 class FeedbacksConfiguration:
-    """Encoder assigned to each feedback slot of an axis."""
+    """Encoder assigned to each feedback slot of an axis.
+
+    Instances are immutable; the cached properties depend on this.
+    """
 
     def __init__(self, encoders: Mapping[FeedbackSlot, Encoder]) -> None:
         """Constructor.
@@ -350,7 +355,7 @@ class FeedbacksConfiguration:
         Args:
             encoders: Encoder assigned to each feedback slot.
         """
-        self.__encoders = dict(encoders)
+        self.__encoders = MappingProxyType(dict(encoders))
 
     def __eq__(self, other: object) -> bool:
         """Compare configurations by the encoder assigned to each slot.
@@ -451,8 +456,9 @@ class FeedbacksConfiguration:
         """
         return FeedbacksConfiguration({**self.__encoders, **changes})
 
+    @cached_property
     def active_sensors(self) -> frozenset[SensorType]:
-        """Return the distinct sensor types assigned across all slots."""
+        """Distinct sensor types assigned across all slots."""
         return frozenset(encoder.SENSOR_TYPE for encoder in self.__encoders.values())
 
     def describe(self) -> str:
@@ -483,7 +489,7 @@ class FeedbacksConfiguration:
         """
         # Ensure the requested slot belongs to this configuration.
         self.encoder_at(slot)
-        active_sensors = self.active_sensors()
+        active_sensors = self.active_sensors
         return (
             len(active_sensors) < MAX_SIMULTANEOUS_FEEDBACKS
             or encoder.SENSOR_TYPE in active_sensors
@@ -499,6 +505,18 @@ class FeedbacksConfiguration:
         """
         return tuple(dict.fromkeys(self.__encoders.values()))
 
+    def mismatched_slots(self, target: "FeedbacksConfiguration") -> int:
+        """Count the slots whose encoder differs from the target's.
+
+        Args:
+            target: Configuration to compare against.
+
+        Returns:
+            Number of slots assigned a different encoder than in ``target``.
+        """
+        # Heuristic: each accepted write fixes at most one slot.
+        return sum(self.encoder_at(slot) != target.encoder_at(slot) for slot in self.__encoders)
+
 
 # A write that moves one slot to one encoder.
 _SlotWrite = tuple[FeedbackSlot, Encoder]
@@ -511,8 +529,9 @@ def _find_feedback_order(
 ) -> Optional[list[_SlotWrite]]:
     """Find a shortest sequence of drive-accepted writes from current to target.
 
-    Breadth-first search over full slot configurations, so the first path found
-    uses the fewest writes.
+    A* search with the number of mismatched slots as heuristic. Each write
+    changes one slot, so the heuristic never overestimates and the first
+    target popped uses the fewest writes.
 
     Args:
         slots: Feedback slots in selector order.
@@ -531,28 +550,32 @@ def _find_feedback_order(
             *target_config.active_encoders_in_order(),
         ))
     )
-    # Write path from the start to each reached configuration; doubles as the visited set.
+
+    # Write path from the start to each reached configuration.
     write_paths: dict[FeedbacksConfiguration, list[_SlotWrite]] = {current_config: []}
-    # FIFO queue, so the first path to the target is a shortest one.
-    queue: deque[FeedbacksConfiguration] = deque([current_config])
-    while queue:
-        source_config = queue.popleft()
+    # Ties are broken by insertion order because configurations are not orderable.
+    counter = itertools.count()
+    heap = [(current_config.mismatched_slots(target_config), next(counter), current_config)]
+    while heap:
+        # Pop the configuration with the lowest cost estimate (path length + heuristic).
+        _, _, source_config = heapq.heappop(heap)
+        if source_config == target_config:
+            return write_paths[source_config]
+        source_path = write_paths[source_config]
         for slot in slots:
             for encoder in encoders:
                 # The drive decides whether this single write is accepted.
                 if not source_config.can_execute_transition(slot, encoder):
                     continue
-                # Apply the mutation that moves the slot to the new encoder.
                 next_config = source_config.with_encoder_at(slot, encoder)
-                if next_config in write_paths:
-                    # Skip configurations that have already been reached
+                next_path = [*source_path, (slot, encoder)]
+                known = write_paths.get(next_config)
+                # Skip unless this path reaches next_config in fewer writes than before.
+                if known is not None and len(known) <= len(next_path):
                     continue
-                # Extend the source's write path to reach the new configuration.
-                write_paths[next_config] = [*write_paths[source_config], (slot, encoder)]
-                if next_config == target_config:
-                    # Target reached; BFS order makes this the shortest accepted write sequence.
-                    return write_paths[next_config]
-                queue.append(next_config)
+                write_paths[next_config] = next_path
+                priority = len(next_path) + next_config.mismatched_slots(target_config)
+                heapq.heappush(heap, (priority, next(counter), next_config))
     return None
 
 

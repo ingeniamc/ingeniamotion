@@ -37,6 +37,8 @@ logger = logging.getLogger(__name__)
 
 INCREMENTAL_ENCODER_1_RESOLUTION_REGISTER = "FBK_DIGENC1_RESOLUTION"
 FEEDBACK_TRANSITION_SAMPLE_SIZE = 10_000
+TRANSITION_SEARCH_MEDIAN_CHECK_BUDGET = 600
+TRANSITION_SEARCH_P95_CHECK_BUDGET = 6000
 
 
 def test_legacy_feedbacks_base_name_warns() -> None:
@@ -191,11 +193,11 @@ class FeedbackSelectorTracker:
 
     @property
     def max_simultaneous_feedbacks(self) -> int:
-        return max(len(state.active_sensors()) for state in self.history)
+        return max(len(state.active_sensors) for state in self.history)
 
     def format_history(self) -> str:
         return "\n".join(
-            f"{len(state.active_sensors())} feedbacks: "
+            f"{len(state.active_sensors)} feedbacks: "
             + ", ".join(
                 f"{uid}={sensor.name}"
                 for uid, sensor in zip(
@@ -341,6 +343,22 @@ def _all_feedback_configurations(
     ]
 
 
+def _configuration_from_sensors(
+    feedbacks: AxisFeedbacks,
+    sensors: tuple[SensorType, ...],
+) -> FeedbacksConfiguration:
+    # Sensors are given in feedback slot order.
+    commutation, reference, velocity, position, auxiliary = sensors
+    return FeedbacksConfiguration.from_sensor_types(
+        feedbacks,
+        commutation=commutation,
+        reference=reference,
+        velocity=velocity,
+        position=position,
+        auxiliary=auxiliary,
+    )
+
+
 def _configuration_matches(
     actual: FeedbacksConfiguration,
     expected: FeedbacksConfiguration,
@@ -368,11 +386,32 @@ def _feedback_transition_pair_indices(
 
 
 def _feedback_transition_seed(setup_specifier) -> int:
-    """Return the configured seed or generate a fresh seed for this run."""
+    """Return the configured seed, or a fresh random one logged for replay."""
     configured_seed = setup_specifier.extra_data.get("random_combinations_seed")
     if configured_seed is not None:
         return int(configured_seed)
-    return random.SystemRandom().getrandbits(64)
+    seed = random.SystemRandom().randrange(2**32)
+    logger.info("random_combinations_seed not configured; drew seed=%s", seed)
+    return seed
+
+
+def _assert_transition_search_budget(checks: Sequence[tuple[int, int]], seed: int) -> None:
+    """Assert median and p95 candidate checks stay within budget, logging a breakdown by writes."""
+    counts = sorted(check_count for _, check_count in checks)
+    assert counts, f"seed={seed}, no reachable pairs were searched"
+    median = counts[len(counts) // 2]
+    p95 = counts[int(len(counts) * 0.95)]
+
+    by_writes: dict[int, list[int]] = {}
+    for write_count, check_count in checks:
+        by_writes.setdefault(write_count, []).append(check_count)
+    summary = "; ".join(
+        f"writes={writes} n={len(values)} mean_checks={sum(values) / len(values):.1f}"
+        for writes, values in sorted(by_writes.items())
+    )
+    logger.info("seed=%s median_checks=%d p95_checks=%d %s", seed, median, p95, summary)
+    assert median <= TRANSITION_SEARCH_MEDIAN_CHECK_BUDGET, f"seed={seed}; {summary}"
+    assert p95 <= TRANSITION_SEARCH_P95_CHECK_BUDGET, f"seed={seed}; {summary}"
 
 
 def test_feedback_transition_emits_safe_register_values():
@@ -400,7 +439,7 @@ def test_feedback_transition_emits_safe_register_values():
     for slot, encoder in writes:
         assert state.can_execute_transition(slot, encoder)
         state = state.with_encoder_at(slot, encoder)
-        assert len(state.active_sensors()) <= MAX_SIMULTANEOUS_FEEDBACKS
+        assert len(state.active_sensors) <= MAX_SIMULTANEOUS_FEEDBACKS
 
     assert _configuration_sensor_types(state, feedbacks) == _configuration_sensor_types(
         target_configuration, feedbacks
@@ -448,6 +487,54 @@ def test_feedback_transition_is_empty_for_an_unchanged_configuration():
     assert list(feedbacks.transition_order(configuration, configuration)) == []
 
 
+@pytest.mark.parametrize(
+    "current_sensors, target_sensors, expected_write_count",
+    [
+        # Simple: one slot changes to a sensor that keeps the active count under the limit.
+        (
+            (SensorType.QEI, SensorType.QEI, SensorType.QEI, SensorType.QEI, SensorType.QEI),
+            (SensorType.HALLS, SensorType.QEI, SensorType.QEI, SensorType.QEI, SensorType.QEI),
+            1,
+        ),
+        # Multi-slot: three slots change, and the fourth sensor fits without parking.
+        (
+            (SensorType.QEI, SensorType.HALLS, SensorType.ABS1, SensorType.ABS1, SensorType.QEI),
+            (SensorType.HALLS, SensorType.QEI, SensorType.INTGEN, SensorType.ABS1, SensorType.QEI),
+            3,
+        ),
+        # Juggling: park commutation on an active sensor before adding BISSC2.
+        (
+            (SensorType.QEI, SensorType.HALLS, SensorType.ABS1, SensorType.SSI2, SensorType.SSI2),
+            (
+                SensorType.BISSC2,
+                SensorType.HALLS,
+                SensorType.ABS1,
+                SensorType.SSI2,
+                SensorType.SSI2,
+            ),
+            2,
+        ),
+    ],
+)
+def test_feedback_transition_uses_shortest_safe_write_sequence(
+    current_sensors, target_sensors, expected_write_count
+):
+    """The transition uses the expected number of writes and never exceeds the limit."""
+    feedbacks = AxisFeedbacks(object())
+    current = _configuration_from_sensors(feedbacks, current_sensors)
+    target = _configuration_from_sensors(feedbacks, target_sensors)
+
+    writes = list(feedbacks.transition_order(current, target))
+
+    assert len(writes) == expected_write_count
+    state = current
+    for slot, encoder in writes:
+        assert state.can_execute_transition(slot, encoder)
+        state = state.with_encoder_at(slot, encoder)
+        assert len(state.active_sensors) <= MAX_SIMULTANEOUS_FEEDBACKS
+    assert _configuration_matches(state, target, feedbacks)
+
+
 def test_set_configuration_uses_supplied_current_configuration():
     """A supplied current snapshot avoids rereading the feedback selectors."""
     feedbacks = AxisFeedbacks(object())
@@ -484,7 +571,7 @@ def test_update_configuration_reads_feedback_selectors_once():
 
 @pytest.mark.virtual
 def test_all_feedback_transitions_stay_within_limit_and_reach_target(
-    subtests, setup_specifier
+    subtests, setup_specifier, mocker
 ) -> None:
     """Verify setup-selected ordered feedback transitions are safe and complete.
 
@@ -499,6 +586,8 @@ def test_all_feedback_transitions_stay_within_limit_and_reach_target(
     pair_count = len(configurations) ** 2
     seed = _feedback_transition_seed(setup_specifier)
     selected_pair_indices = _feedback_transition_pair_indices(pair_count, seed, setup_specifier)
+    candidate_checks = mocker.spy(FeedbacksConfiguration, "can_execute_transition")
+    checks: list[tuple[int, int]] = []
 
     for pair_index in selected_pair_indices:
         current_index, target_index = divmod(pair_index, len(configurations))
@@ -512,17 +601,19 @@ def test_all_feedback_transitions_stay_within_limit_and_reach_target(
             target_index=target_index,
             seed=seed,
         ):
+            candidate_checks.reset_mock()
             try:
                 writes = list(feedbacks.transition_order(current, target))
             except ValueError:
                 continue
+            checks.append((len(writes), candidate_checks.call_count))
 
             for slot, encoder in writes:
                 assert state.can_execute_transition(slot, encoder), (
                     f"seed={seed}, pair_index={pair_index}"
                 )
                 state = state.with_encoder_at(slot, encoder)
-                assert len(state.active_sensors()) <= MAX_SIMULTANEOUS_FEEDBACKS, (
+                assert len(state.active_sensors) <= MAX_SIMULTANEOUS_FEEDBACKS, (
                     f"seed={seed}, pair_index={pair_index}"
                 )
 
@@ -531,6 +622,7 @@ def test_all_feedback_transitions_stay_within_limit_and_reach_target(
             )
 
     assert selected_pair_indices, f"seed={seed}, pair_count={pair_count}"
+    _assert_transition_search_budget(checks, seed)
     assert len(configurations) == 14_287
 
 
