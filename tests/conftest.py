@@ -39,7 +39,6 @@ logger = logging.getLogger(__name__)
 RANDOM_COMBINATIONS_SLICE_KEY: str = "random_combinations_slice"
 
 # Multiplier applied to randomized sample sizes; set from the SAMPLING_MULTIPLIER env var.
-SAMPLING_MULTIPLIER_KEY: str = "sampling_multiplier"
 SAMPLING_MULTIPLIER: float = float(os.environ.get("SAMPLING_MULTIPLIER") or 1)
 
 

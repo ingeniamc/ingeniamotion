@@ -29,7 +29,7 @@ from ingeniamotion.wizard_tests.feedbacks_tests.dc_feedback_resolution_test impo
 from ingeniamotion.wizard_tests.feedbacks_tests.digital_incremental1_test import (
     DigitalIncremental1Test,
 )
-from tests.conftest import slice_configurations
+from tests.conftest import SAMPLING_MULTIPLIER, slice_configurations
 
 # Record stop opportunities for every wizard-test integration case in this module.
 pytestmark = pytest.mark.usefixtures("stoppable_trace_recorder")
@@ -370,14 +370,9 @@ def _configuration_matches(
     return all(actual.encoder_at(slot) == expected.encoder_at(slot) for slot in feedbacks._slots)
 
 
-def _feedback_transition_pair_indices(
-    pair_count: int,
-    seed: int,
-    setup_specifier,
-) -> Sequence[int]:
-    """Return the randomized pair sample selected by the active test setup."""
-    multiplier = setup_specifier.extra_data.get("sampling_multiplier", 1)
-    sample_size = max(1, int(FEEDBACK_TRANSITION_SAMPLE_SIZE * multiplier))
+def _feedback_transition_pair_indices(pair_count: int, seed: int) -> Sequence[int]:
+    """Return the randomized pair sample scaled by the SAMPLING_MULTIPLIER env var."""
+    sample_size = max(1, int(FEEDBACK_TRANSITION_SAMPLE_SIZE * SAMPLING_MULTIPLIER))
     if sample_size >= pair_count:
         return range(pair_count)
     return random.Random(seed).sample(range(pair_count), sample_size)
@@ -595,8 +590,8 @@ def test_all_feedback_transitions_stay_within_limit_and_reach_target(
 ) -> None:
     """Verify setup-selected ordered feedback transitions are safe and complete.
 
-    The default run samples 10,000 ordered pairs. ``sampling_multiplier`` in the
-    active Summit setup's ``extra_data`` (default 1) scales that sample (10 -> 100,000);
+    The default run samples 10,000 ordered pairs. The ``SAMPLING_MULTIPLIER`` env var
+    (default 1) scales that sample (10 -> 100,000);
     a sample of 204,118,369 or more runs all ordered pairs. Full mode
     streams pair indices and therefore does not allocate the complete pair list. Set
     ``random_combinations_seed`` to reproduce a sampled run exactly.
@@ -605,7 +600,7 @@ def test_all_feedback_transitions_stay_within_limit_and_reach_target(
     configurations = _all_feedback_configurations(feedbacks)
     pair_count = len(configurations) ** 2
     seed = _feedback_transition_seed(setup_specifier)
-    selected_pair_indices = _feedback_transition_pair_indices(pair_count, seed, setup_specifier)
+    selected_pair_indices = _feedback_transition_pair_indices(pair_count, seed)
     candidate_checks = _count_candidate_checks(monkeypatch)
     checks: list[tuple[int, int]] = []
 
