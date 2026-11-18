@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 
 INCREMENTAL_ENCODER_1_RESOLUTION_REGISTER = "FBK_DIGENC1_RESOLUTION"
 FEEDBACK_TRANSITION_SAMPLE_SIZE = 10_000
-# Median check-call count per transition search; deterministic, unlike wall-clock time.
+# Median check-call count per transition search
 TRANSITION_SEARCH_MEDIAN_CHECK_BUDGET = 600
 # 95th-percentile check-call count per transition search; catches rare expensive searches.
 TRANSITION_SEARCH_P95_CHECK_BUDGET = 6000
