@@ -431,6 +431,9 @@ def sample_safe_ph2_xdfv3_two_instances_dictionary(
     """PH2 dictionary with a second instance of every multi-instance safety function.
 
     The PH2 dictionary is resolved through ATT. The test is skipped when ATT is not available.
+
+    Returns:
+        Path to the generated dictionary with two instances.
     """
     try:
         ph2_dictionary = request.getfixturevalue("sample_safe_ph2_xdfv3_dictionary")

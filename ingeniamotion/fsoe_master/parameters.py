@@ -143,6 +143,9 @@ class ErrorReactionParameter(SafetyParameter):
 
         Returns:
             The safety function set as the error reaction target, or None if not set.
+
+        Raises:
+            ValueError: If the parameter value is not an integer.
         """
         value = self.get()
         if not isinstance(value, int):

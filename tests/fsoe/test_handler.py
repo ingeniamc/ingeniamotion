@@ -174,7 +174,7 @@ def test_ss1_activate_deactivate_with_two_ss1_instances(
         servo=mock_servo,
         net=MockNetwork(),
         use_sra=False,
-        report_error_callback=lambda error: None,
+        report_error_callback=lambda _: None,
     )
     try:
         ss1_functions = handler.safety_functions_by_type()[SS1Function]
@@ -209,7 +209,7 @@ def test_ss1_activate_deactivate_targets_selected_instance(
         servo=mock_servo,
         net=MockNetwork(),
         use_sra=False,
-        report_error_callback=lambda error: None,
+        report_error_callback=lambda _: None,
     )
     try:
         ss1_1, ss1_2 = handler.get_function_instances(SS1Function)
@@ -249,7 +249,7 @@ def test_ss1_deactivate_missing_instance_does_not_touch_fail_safe(
         servo=mock_servo,
         net=MockNetwork(),
         use_sra=False,
-        report_error_callback=lambda error: None,
+        report_error_callback=lambda _: None,
     )
     try:
         calls: list[bool] = []
@@ -272,7 +272,7 @@ def test_activation_checks_with_two_instances(
         servo=mock_servo,
         net=MockNetwork(),
         use_sra=False,
-        report_error_callback=lambda error: None,
+        report_error_callback=lambda _: None,
     )
     try:
         for safety_function in handler.safety_functions:
