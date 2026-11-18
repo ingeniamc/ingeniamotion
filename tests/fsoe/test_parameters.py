@@ -5,29 +5,30 @@ import pytest
 from ingenialink.register import Register
 
 from ingeniamotion.fsoe import FSOE_MASTER_INSTALLED, FSoEError
-from ingeniamotion.fsoe_master.process_image import ProcessImage
-from ingeniamotion.fsoe_master.safety_functions import (
-    SLIFunction,
-    SLPFunction,
-    SLSFunction,
-    SS1Function,
-    SS2Function,
-    SSRFunction,
-)
 from tests.dictionaries import (
     SAMPLE_SAFE_PH2_MODULE_IDENT_NO_SRA_MODULE_IDENT,
 )
 from tests.fsoe.conftest import MockNetwork, MockServo
 
 if TYPE_CHECKING:
-    from ingeniamotion.fsoe_master.safety_functions import SafetyFunctionWithCommand
     from ingeniamotion.motion_controller import MotionController
+
 if FSOE_MASTER_INSTALLED:
     from ingeniamotion.fsoe_master import (
         FSoEMasterHandler,
         SafeInputsFunction,
         SOutFunction,
         STOFunction,
+    )
+    from ingeniamotion.fsoe_master.process_image import ProcessImage
+    from ingeniamotion.fsoe_master.safety_functions import (
+        SafetyFunctionWithCommand,
+        SLIFunction,
+        SLPFunction,
+        SLSFunction,
+        SS1Function,
+        SS2Function,
+        SSRFunction,
     )
     from tests.fsoe.conftest import MockHandler
 
