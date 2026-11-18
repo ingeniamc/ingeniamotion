@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from ingeniamotion.motion_controller import MotionController
 
 if FSOE_MASTER_INSTALLED:
+    import ingeniamotion.fsoe_master.safety_functions as safety_functions
     from ingeniamotion.fsoe_master import (
         FSoEMasterHandler,
         SafeInputsFunction,
@@ -26,7 +27,6 @@ if FSOE_MASTER_INSTALLED:
         SLIFunction,
         SLPFunction,
         SLSFunction,
-        SS1Function,
         SS2Function,
         SSRFunction,
     )
@@ -204,26 +204,25 @@ def test_write_safe_parameters(
 
 @pytest.mark.fsoe_phase2
 @pytest.mark.parametrize(
-    ("function_type", "target_type"),
+    ("function_type_name", "target_type_name"),
     [
-        (SS2Function, STOFunction),
-        (SLSFunction, STOFunction),
-        (SLSFunction, SS1Function),
-        (SSRFunction, STOFunction),
-        (SSRFunction, SS1Function),
-        (SLIFunction, STOFunction),
-        (SLIFunction, SS1Function),
-        (SLPFunction, STOFunction),
-        (SLPFunction, SS1Function),
-        (SLPFunction, SS2Function),
+        ("SS2Function", "STOFunction"),
+        ("SLSFunction", "STOFunction"),
+        ("SLSFunction", "SS1Function"),
+        ("SSRFunction", "STOFunction"),
+        ("SSRFunction", "SS1Function"),
+        ("SLIFunction", "STOFunction"),
+        ("SLIFunction", "SS1Function"),
+        ("SLPFunction", "STOFunction"),
+        ("SLPFunction", "SS1Function"),
+        ("SLPFunction", "SS2Function"),
     ],
-    ids=lambda typ: typ.__name__,
 )
 def test_error_reaction(
     fsoe_error_monitor: Callable[[FSoEError], None],
     sample_safe_ph2_xdfv3_dictionary: str,
-    function_type: type[SS2Function | SLSFunction | SSRFunction | SLIFunction | SLPFunction],
-    target_type: type["SafetyFunctionWithCommand"],
+    function_type_name: str,
+    target_type_name: str,
 ) -> None:
     """Test setting and clearing the error reaction of a safety function.
 
@@ -231,6 +230,10 @@ def test_error_reaction(
     instance of ``target_type`` and it is checked that the same instance is read back.
     Then the error reaction is cleared and it is checked that no instance is returned.
     """
+    function_type: type[SS2Function | SLSFunction | SSRFunction | SLIFunction | SLPFunction] = (
+        getattr(safety_functions, function_type_name)
+    )
+    target_type: type[SafetyFunctionWithCommand] = getattr(safety_functions, target_type_name)
     mock_servo = MockServo(sample_safe_ph2_xdfv3_dictionary)
     try:
         handler = FSoEMasterHandler(
