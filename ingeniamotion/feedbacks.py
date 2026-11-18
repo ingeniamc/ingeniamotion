@@ -554,8 +554,11 @@ def _find_feedback_order(
     write_paths: dict[FeedbacksConfiguration, list[_SlotWrite]] = {current_config: []}
     # Ties are broken by insertion order because configurations are not orderable.
     counter = itertools.count()
-    # Heap items are (f = path length + heuristic, counter, config); the counter breaks ties.
-    # Equal f values pop in insertion order, which keeps the result deterministic.
+    # Heap items are (f, counter, config), where f = path length + heuristic: the estimated
+    # total cost of the configuration. The counter breaks ties in insertion order, so
+    # configurations with equal f pop deterministically.
+    # config is the FeedbacksConfiguration this item represents. The initial heap holds
+    # the start configuration with its heuristic cost and the first counter value.
     heap = [(current_config.mismatched_slots(target_config), next(counter), current_config)]
     while heap:
         # Take the setup that looks closest to the goal next.
@@ -570,14 +573,16 @@ def _find_feedback_order(
                 # The drive decides whether this single write is accepted.
                 if not source_config.can_execute_transition(slot, encoder):
                     continue
-                # Next state: the same configuration with this slot moved to this encoder.
+                # Construct the next configuration by applying the candidate encoder
+                # to the current slot. This is a potential next state in the search.
                 next_config = source_config.with_encoder_at(slot, encoder)
                 next_path = [*source_path, (slot, encoder)]
                 known = write_paths.get(next_config)
                 # Already reached this setup with as few or fewer swaps; no need to revisit.
                 if known is not None and len(known) <= len(next_path):
                     continue
-                # Better path found: record it and queue next_config for exploration.
+                # If this path is better than any previously recorded path to next_config,
+                # record it and push it onto the heap for further exploration.
                 write_paths[next_config] = next_path
                 priority = len(next_path) + next_config.mismatched_slots(target_config)
                 # Queue the new setup so it gets explored later.
