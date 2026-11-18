@@ -40,6 +40,7 @@ from ingeniamotion.fsoe_master.safety_functions import (
     SFT,
     SafeInputsFunction,
     SafetyFunction,
+    SafetyStoppingFunction,
     SOutFunction,
     SS1Function,
     STOFunction,
@@ -961,3 +962,8 @@ class FSoEMasterHandler:
     def watchdog_timeout(self) -> float:
         """The FSoE master watchdog timeout in seconds."""
         return self.__watchdog_timeout
+
+    @property
+    def safety_stopping_function(self) -> list[SafetyStoppingFunction]:
+        """The list of safety stopping functions."""
+        return [sf for sf in self.safety_functions if isinstance(sf, SafetyStoppingFunction)]

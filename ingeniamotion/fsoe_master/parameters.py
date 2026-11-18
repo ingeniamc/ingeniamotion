@@ -1,16 +1,16 @@
 from typing import TYPE_CHECKING, Final, Optional
 
 from ingenialink import RegDtype
+from ingenialink.ethercat.register import EthercatRegister
 from typing_extensions import override
 
 from ingeniamotion.fsoe_master.fsoe import FSoEApplicationParameter, FSoEDataType
 
 if TYPE_CHECKING:
-    from ingenialink.ethercat.register import EthercatRegister
     from ingenialink.ethercat.servo import EthercatServo
 
     from ingeniamotion.fsoe_master.handler import FSoEMasterHandler
-    from ingeniamotion.fsoe_master.safety_functions import SafetyFunction, SafetyFunctionWithCommand
+    from ingeniamotion.fsoe_master.safety_functions import SafetyStoppingFunction
 
 
 __all__ = ["SafetyParameter", "SafetyParameterDirectValidation"]
@@ -103,7 +103,7 @@ class ErrorReactionParameter(SafetyParameter):
     def set_to_slave(self) -> None:
         self._parameter.set_to_slave()
 
-    def set_safety_instance(self, target: Optional["SafetyFunctionWithCommand"]) -> None:
+    def set_safety_instance(self, target: Optional["SafetyStoppingFunction"]) -> None:
         if target is None:
             self.set(0)
             return
@@ -117,9 +117,17 @@ class ErrorReactionParameter(SafetyParameter):
             | (instance << self._INSTANCE_SHIFT)
             | command_size
         )
+        enum_values = self.register.enums.values()
+        if value not in enum_values:
+            raise ValueError(
+                f"{target.name} cannot be used as error reaction: "
+                f"value 0x{value:08X} is not a valid option of {self.register.identifier}"
+            )
         self.set(value)
 
-    def get_safety_instance(self, safety_master: "FSoEMasterHandler") -> Optional["SafetyFunction"]:
+    def get_safety_instance(
+        self, safety_master: "FSoEMasterHandler"
+    ) -> Optional["SafetyStoppingFunction"]:
         value = self.get()
         if not isinstance(value, int):
             raise ValueError("Invalid value type for safety instance")
@@ -131,16 +139,14 @@ class ErrorReactionParameter(SafetyParameter):
             (value & self._INSTANCE_MASK) >> self._INSTANCE_SHIFT,
             value & self._COMMAND_SIZE_MASK,
         )
-        for safety_function in safety_master.safety_functions:
-            if not isinstance(safety_function, SafetyFunctionWithCommand):
-                continue
-            command = safety_function.command
+        for safety_stopping_function in safety_master.safety_stopping_function:
+            command = safety_stopping_function.command
             command_register = self._parameter._dictionary.get_register(command.name)
             if not isinstance(command_register, EthercatRegister):
                 continue
             command_idx = command_register.idx
-            if command_idx == register and (safety_function.n_instance or 0) == instance:
-                return safety_function
+            if command_idx == register and (safety_stopping_function.n_instance or 0) == instance:
+                return safety_stopping_function
         return None
 
 

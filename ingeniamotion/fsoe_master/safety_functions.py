@@ -23,7 +23,7 @@ __all__ = [
     "SafeHomingFunction",
     "SafeInputsFunction",
     "SafetyFunction",
-    "SafetyFunctionWithCommand",
+    "SafetyStoppingFunction",
     "SLPFunction",
     "SLSFunction",
     "SOSFunction",
@@ -362,7 +362,7 @@ class SafetyFunction:
 
 
 @dataclass()
-class SafetyFunctionWithCommand(SafetyFunction):
+class SafetyStoppingFunction(SafetyFunction):
     """Base class for Safety Functions with a single command input/output.
 
     Subclasses must redefine ``command`` with a ``safety_field`` providing its UID.
@@ -375,7 +375,7 @@ SFT = TypeVar("SFT", bound="SafetyFunction")
 
 
 @dataclass()
-class STOFunction(SafetyFunctionWithCommand):
+class STOFunction(SafetyStoppingFunction):
     """Safe Torque Off Safety Function."""
 
     name = "Safe Torque Off"
@@ -395,7 +395,7 @@ class STOFunction(SafetyFunctionWithCommand):
 
 
 @dataclass()
-class SS1Function(SafetyFunctionWithCommand):
+class SS1Function(SafetyStoppingFunction):
     """Safe Stop 1 Safety Function."""
 
     name = "Safe Stop 1 instance {i}"
@@ -546,7 +546,7 @@ class SafeInputsFunction(SafetyFunction):
 
 
 @dataclass()
-class SOSFunction(SafetyFunctionWithCommand):
+class SOSFunction(SafetyFunction):
     """Safe Operation Stop Safety Function."""
 
     name = "Safe Operation Stop instance {i}"
@@ -585,7 +585,7 @@ class SOSFunction(SafetyFunctionWithCommand):
 
 
 @dataclass()
-class SS2Function(SafetyFunctionWithCommand):
+class SS2Function(SafetyStoppingFunction):
     """Safe Stop 2 Safety Function."""
 
     name = "Safe Stop 2 instance {i}"
@@ -639,7 +639,7 @@ class SS2Function(SafetyFunctionWithCommand):
 
 
 @dataclass()
-class SOutFunction(SafetyFunctionWithCommand):
+class SOutFunction(SafetyFunction):
     """Safe Output Safety Function."""
 
     name = "Safe Output"
@@ -718,7 +718,7 @@ class SVFunction(SafetyFunction):
 
 
 @dataclass()
-class SafeHomingFunction(SafetyFunctionWithCommand):
+class SafeHomingFunction(SafetyFunction):
     """Safe Homing Safety Function."""
 
     name = "Safe Homing"
@@ -736,7 +736,7 @@ class SafeHomingFunction(SafetyFunctionWithCommand):
 
 
 @dataclass()
-class SLSFunction(SafetyFunctionWithCommand):
+class SLSFunction(SafetyFunction):
     """Safe Limited Speed Safety Function."""
 
     name = "Safe Limited Speed instance {i}"
@@ -764,7 +764,7 @@ class SLSFunction(SafetyFunctionWithCommand):
 
 
 @dataclass()
-class SSRFunction(SafetyFunctionWithCommand):
+class SSRFunction(SafetyFunction):
     """Safe Speed Range Safety Function."""
 
     name = "Safe Speed Range instance {i}"
@@ -795,7 +795,7 @@ class SSRFunction(SafetyFunctionWithCommand):
 
 
 @dataclass()
-class SLPFunction(SafetyFunctionWithCommand):
+class SLPFunction(SafetyFunction):
     """Safe Limited Position Safety Function."""
 
     name = "Safe Limited Position instance {i}"
@@ -848,7 +848,7 @@ class SDIFunction(SafetyFunction):
 
 
 @dataclass()
-class SLIFunction(SafetyFunctionWithCommand):
+class SLIFunction(SafetyFunction):
     """Safe Limited Increment Safety Function."""
 
     name = "Safe Limited Increment instance {i}"

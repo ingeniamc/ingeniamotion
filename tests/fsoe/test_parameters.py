@@ -18,6 +18,7 @@ if FSOE_MASTER_INSTALLED:
     from ingeniamotion.fsoe_master import (
         FSoEMasterHandler,
         SafeInputsFunction,
+        SOutFunction,
         STOFunction,
     )
     from tests.fsoe.conftest import MockHandler
@@ -213,6 +214,34 @@ def test_slp_error_reaction(
         assert slp_instance.error_reaction.get_safety_instance(handler) == ss1_instance
         slp_instance.error_reaction.set_safety_instance(None)
         assert slp_instance.error_reaction.get_safety_instance(handler) is None
+
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe_phase2
+def test_error_reaction_rejects_invalid_safety_function(
+    fsoe_error_monitor: Callable[[FSoEError], None], sample_safe_ph2_xdfv3_dictionary: str
+) -> None:
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_dictionary)
+    try:
+        handler = FSoEMasterHandler(
+            servo=mock_servo,
+            net=MockNetwork(),
+            use_sra=True,
+            report_error_callback=fsoe_error_monitor,
+        )
+
+        process_image = ProcessImage.empty(handler.dictionary)
+        handler.set_process_image(process_image)
+        slp_instance = handler.get_function_instance(SLPFunction, instance=1)
+        sout_instance = handler.get_function_instance(SOutFunction)
+        previous_value = slp_instance.error_reaction.get()
+
+        # Safe Output is not a valid error reaction target (only STO, SS1 and SS2 are)
+        # with pytest.raises(ValueError, match="cannot be used as error reaction"):
+        slp_instance.error_reaction.set_safety_instance(sout_instance)
+        assert slp_instance.error_reaction.get() == previous_value
 
     finally:
         handler.delete()
