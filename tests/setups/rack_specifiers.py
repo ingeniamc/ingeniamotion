@@ -1,3 +1,4 @@
+import summit_drives_ci_configs.config_files as config_files
 from ingenialink.dictionary import Interface
 from summit_testing_framework.configuration.encoder_configurator import (
     EncoderConfiguration,
@@ -19,8 +20,11 @@ from summit_testing_framework.setups.specifiers import (
     VersionConfig,
 )
 
-import summit_drives_ci_configs.config_files as config_files
-from tests.conftest import RANDOM_COMBINATIONS_SLICE_KEY
+from tests.conftest import (
+    RANDOM_COMBINATIONS_SLICE_KEY,
+    SAMPLING_MULTIPLIER,
+    SAMPLING_MULTIPLIER_KEY,
+)
 
 __EXECUTION_POLICY_KEY: str = "execution_policy"
 __TEST_CONFIGS_KEY: str = "test_configs"
@@ -44,6 +48,7 @@ ETH_SETUP = SpecifierContainer({
                 dictionary_type=DictionaryType.XDF_V2,
                 extra_data={
                     __EXECUTION_POLICY_KEY: "never",  # https://novantamotion.atlassian.net/browse/INGM-815
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "ETH_TEST_SESSIONS": PyTestConfig(
                             markers="ethernet",
@@ -67,6 +72,7 @@ ETH_SETUP = SpecifierContainer({
                 dictionary_type=DictionaryType.XDF_V2,
                 extra_data={
                     __EXECUTION_POLICY_KEY: "never",  # https://novantamotion.atlassian.net/browse/INGM-815
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "ETH_TEST_SESSIONS": PyTestConfig(
                             markers="ethernet",
@@ -97,6 +103,7 @@ ETH_SETUP = SpecifierContainer({
                 extra_data={
                     # Disabled pending INGK-982
                     __EXECUTION_POLICY_KEY: "never",
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "ETH_TEST_SESSIONS": PyTestConfig(
                             markers="ethernet",
@@ -121,6 +128,7 @@ ETH_SETUP = SpecifierContainer({
                 extra_data={
                     # Disabled pending INGK-982
                     __EXECUTION_POLICY_KEY: "never",
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "ETH_TEST_SESSIONS": PyTestConfig(
                             markers="ethernet",
@@ -153,6 +161,7 @@ ECAT_SETUP = SpecifierContainer({
                 dictionary_type=DictionaryType.XDF_V2,
                 extra_data={
                     __EXECUTION_POLICY_KEY: "weekends",
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "ECAT_TEST_SESSIONS": PyTestConfig(
                             markers="soem",
@@ -176,6 +185,7 @@ ECAT_SETUP = SpecifierContainer({
                 dictionary_type=DictionaryType.XDF_V2,
                 extra_data={
                     __EXECUTION_POLICY_KEY: "always",
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "ECAT_TEST_SESSIONS": PyTestConfig(
                             markers="soem",
@@ -205,6 +215,7 @@ ECAT_SETUP = SpecifierContainer({
                 dictionary_type=DictionaryType.XDF_V2,
                 extra_data={
                     __EXECUTION_POLICY_KEY: "weekends",
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "ECAT_TEST_SESSIONS": PyTestConfig(
                             markers="soem",
@@ -228,7 +239,8 @@ ECAT_SETUP = SpecifierContainer({
                 dictionary_type=DictionaryType.XDF_V3,
                 extra_data={
                     __EXECUTION_POLICY_KEY: "always",
-                    RANDOM_COMBINATIONS_SLICE_KEY: 0.00005,
+                    RANDOM_COMBINATIONS_SLICE_KEY: 0.1,
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "ECAT_TEST_SESSIONS": PyTestConfig(
                             markers="soem",
@@ -252,6 +264,7 @@ ECAT_DEN_S_NET_E_SETUP = RackServiceConfigSpecifier.from_version_configs(
             dictionary_type=DictionaryType.XDF_V2,
             extra_data={
                 __EXECUTION_POLICY_KEY: "nightly",
+                SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                 __TEST_CONFIGS_KEY: {
                     "ECAT_TEST_SESSIONS": PyTestConfig(
                         markers="fsoe",
@@ -267,7 +280,8 @@ ECAT_DEN_S_NET_E_SETUP = RackServiceConfigSpecifier.from_version_configs(
             dictionary_type=DictionaryType.XDF_V3,
             extra_data={
                 __EXECUTION_POLICY_KEY: "always",
-                RANDOM_COMBINATIONS_SLICE_KEY: 0.00005,
+                RANDOM_COMBINATIONS_SLICE_KEY: 0.1,
+                SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                 __TEST_CONFIGS_KEY: {
                     "ECAT_TEST_SESSIONS": PyTestConfig(
                         markers="fsoe or fsoe_phase2",
@@ -300,6 +314,7 @@ CAN_SETUP = SpecifierContainer({
                 dictionary_type=DictionaryType.XDF_V2,
                 extra_data={
                     __EXECUTION_POLICY_KEY: "never",  # https://novantamotion.atlassian.net/browse/INGM-815
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "CAN_TEST_SESSIONS": PyTestConfig(
                             markers="canopen",
@@ -323,7 +338,8 @@ CAN_SETUP = SpecifierContainer({
                 dictionary_type=DictionaryType.XDF_V2,
                 extra_data={
                     __EXECUTION_POLICY_KEY: "never",  # https://novantamotion.atlassian.net/browse/INGM-815
-                    RANDOM_COMBINATIONS_SLICE_KEY: 0.00005,
+                    RANDOM_COMBINATIONS_SLICE_KEY: 0.1,
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "CAN_TEST_SESSIONS": PyTestConfig(
                             markers="canopen",
@@ -353,7 +369,8 @@ CAN_SETUP = SpecifierContainer({
                 dictionary_type=DictionaryType.XDF_V2,
                 extra_data={
                     __EXECUTION_POLICY_KEY: "always",
-                    RANDOM_COMBINATIONS_SLICE_KEY: 0.00005,
+                    RANDOM_COMBINATIONS_SLICE_KEY: 0.1,
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "CAN_TEST_SESSIONS": PyTestConfig(
                             markers="canopen",
@@ -377,6 +394,7 @@ CAN_SETUP = SpecifierContainer({
                 dictionary_type=DictionaryType.XDF_V2,
                 extra_data={
                     __EXECUTION_POLICY_KEY: "never",
+                    SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                     __TEST_CONFIGS_KEY: {
                         "CAN_TEST_SESSIONS": PyTestConfig(
                             markers="canopen",
@@ -403,7 +421,8 @@ ECAT_MULTISLAVE_SETUP = MultiRackServiceConfigSpecifier.create(
     ],
     extra_data={
         __EXECUTION_POLICY_KEY: "always",
-        RANDOM_COMBINATIONS_SLICE_KEY: 0.00005,
+        RANDOM_COMBINATIONS_SLICE_KEY: 0.1,
+        SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
         __TEST_CONFIGS_KEY: {
             "ECAT_TEST_SESSIONS": PyTestConfig(
                 markers="soem_multislave",
@@ -435,6 +454,7 @@ SIRIUS_SETUP = RackServiceConfigSpecifier.from_version_configs(
             .override_reg("FBK_SSI2_PROTOCOL", 0),
             extra_data={
                 __EXECUTION_POLICY_KEY: "always",
+                SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                 __TEST_CONFIGS_KEY: {
                     "SIRIUS_TEST_SESSIONS": PyTestConfig(
                         markers="soem",
@@ -468,7 +488,8 @@ SIRIUS_SETUP = RackServiceConfigSpecifier.from_version_configs(
             .override_reg("FBK_SSI2_PROTOCOL", 1),
             extra_data={
                 __EXECUTION_POLICY_KEY: "always",
-                RANDOM_COMBINATIONS_SLICE_KEY: 0.00005,
+                RANDOM_COMBINATIONS_SLICE_KEY: 0.1,
+                SAMPLING_MULTIPLIER_KEY: SAMPLING_MULTIPLIER,
                 __TEST_CONFIGS_KEY: {
                     "SIRIUS_TEST_SESSIONS": PyTestConfig(
                         markers="soem",

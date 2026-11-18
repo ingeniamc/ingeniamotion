@@ -375,13 +375,9 @@ def _feedback_transition_pair_indices(
     seed: int,
     setup_specifier,
 ) -> Sequence[int]:
-    """Return the randomized pair slice selected by the active test setup."""
-    configuration_slice = setup_specifier.extra_data.get("random_combinations_slice")
-    sample_size = (
-        FEEDBACK_TRANSITION_SAMPLE_SIZE
-        if configuration_slice is None
-        else max(1, int(pair_count * configuration_slice))
-    )
+    """Return the randomized pair sample selected by the active test setup."""
+    multiplier = setup_specifier.extra_data.get("sampling_multiplier", 1)
+    sample_size = max(1, int(FEEDBACK_TRANSITION_SAMPLE_SIZE * multiplier))
     if sample_size >= pair_count:
         return range(pair_count)
     return random.Random(seed).sample(range(pair_count), sample_size)
@@ -599,10 +595,10 @@ def test_all_feedback_transitions_stay_within_limit_and_reach_target(
 ) -> None:
     """Verify setup-selected ordered feedback transitions are safe and complete.
 
-    The default run samples 10,000 ordered pairs. Set
-    ``random_combinations_slice`` to ``1.0`` in the active Summit setup's
-    ``extra_data`` to run all 204,118,369 ordered pairs. Full mode streams pair
-    indices and therefore does not allocate the complete pair list. Set
+    The default run samples 10,000 ordered pairs. ``sampling_multiplier`` in the
+    active Summit setup's ``extra_data`` (default 1) scales that sample (10 -> 100,000);
+    a sample of 204,118,369 or more runs all ordered pairs. Full mode
+    streams pair indices and therefore does not allocate the complete pair list. Set
     ``random_combinations_seed`` to reproduce a sampled run exactly.
     """
     feedbacks = AxisFeedbacks(object())

@@ -1,4 +1,5 @@
 import logging
+import os
 import time
 from collections.abc import Callable, Generator, Iterator
 from contextlib import contextmanager
@@ -36,6 +37,10 @@ logger = logging.getLogger(__name__)
 
 # Fraction of exhaustive test configurations to run in shorter daytime test sessions.
 RANDOM_COMBINATIONS_SLICE_KEY: str = "random_combinations_slice"
+
+# Multiplier applied to randomized sample sizes; set from the SAMPLING_MULTIPLIER env var.
+SAMPLING_MULTIPLIER_KEY: str = "sampling_multiplier"
+SAMPLING_MULTIPLIER: float = float(os.environ.get("SAMPLING_MULTIPLIER") or 1)
 
 
 def forbids_biss_c_configuration(part_number: str) -> pytest.MarkDecorator:
