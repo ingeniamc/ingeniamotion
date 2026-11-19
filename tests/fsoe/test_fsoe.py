@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 def test_fsoe_master_not_installed() -> None:
     try:
-        import fsoe_master  # ruff: ignore[unused-import, import-outside-top-level]
+        import fsoe_master
     except ModuleNotFoundError:
         pass
     else:
