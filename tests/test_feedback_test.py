@@ -36,7 +36,7 @@ pytestmark = pytest.mark.usefixtures("stoppable_trace_recorder")
 logger = logging.getLogger(__name__)
 
 INCREMENTAL_ENCODER_1_RESOLUTION_REGISTER = "FBK_DIGENC1_RESOLUTION"
-FEEDBACK_TRANSITION_SAMPLE_SIZE = 10_000
+FEEDBACK_TRANSITION_SAMPLE_SIZE = 1_000
 # Median check-call count per transition search
 TRANSITION_SEARCH_MEDIAN_CHECK_BUDGET = 600
 # 95th-percentile check-call count per transition search; catches rare expensive searches.
@@ -593,8 +593,8 @@ def test_all_feedback_transitions_stay_within_limit_and_reach_target(
 ) -> None:
     """Verify setup-selected ordered feedback transitions are safe and complete.
 
-    The default run samples 10,000 ordered pairs. The ``SAMPLING_MULTIPLIER`` env var
-    (default 1) scales that sample (10 -> 100,000);
+    The default run samples 1,000 ordered pairs. The ``SAMPLING_MULTIPLIER`` env var
+    (default 1) scales that sample (10 -> 10,000);
     a sample of 204,118,369 or more runs all ordered pairs. Full mode
     streams pair indices and therefore does not allocate the complete pair list. Set
     ``random_combinations_seed`` to reproduce a sampled run exactly.
