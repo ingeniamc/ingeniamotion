@@ -639,13 +639,16 @@ class FSoEMasterHandler:
         return self.get_function_instance(STOFunction)
 
     @weak_lru()
-    def ss1_function(self) -> SS1Function:
+    def ss1_function(self, instance: int = 1) -> SS1Function:
         """Get the Safe Stop 1 function.
+
+        Args:
+            instance: The index of the SS1 instance to get. Defaults to the first one.
 
         Returns:
             The Safe Stop 1 function instance.
         """
-        return self.get_function_instance(SS1Function)
+        return self.get_function_instance(SS1Function, instance=instance)
 
     @weak_lru()
     def sout_function(self) -> Optional[SOutFunction]:
