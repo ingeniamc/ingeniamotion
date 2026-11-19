@@ -229,14 +229,10 @@ class SafetyFunction:
                 ios[metadata] = cls._get_input_output(handler, metadata.uid, optional)
             elif field_type == FSoEDictionaryItemInput:
                 ios[metadata] = cls._get_input(handler, metadata.uid, optional)
-            elif field_type == SafetyParameter:
-                parameters[metadata] = cls._get_parameter(handler, metadata.uid, optional)
-            elif field_type == ErrorReactionParameter:
-                sp = cls._get_parameter(handler, metadata.uid, optional)
-                if sp is None:
-                    parameters[metadata] = None
-                else:
-                    parameters[metadata] = ErrorReactionParameter(sp)
+            elif issubclass(field_type, SafetyParameter):
+                parameters[metadata] = cls._get_parameter(
+                    handler, metadata.uid, optional, field_type
+                )
 
         name = cls.name.format(i=n_instance) if n_instance else cls.name
 
@@ -339,7 +335,7 @@ class SafetyFunction:
 
     @classmethod
     def _get_parameter(
-        cls, handler: "FSoEMasterHandler", uid: str, optional: bool
+        cls, handler: "FSoEMasterHandler", uid: str, optional: bool, field_type: type
     ) -> Optional[SafetyParameter]:
         """Get the parameter from the handler's safety parameters.
 
@@ -347,6 +343,7 @@ class SafetyFunction:
             handler: The FSoE master handler to use.
             uid: The unique identifier of the safety parameter.
             optional: Whether the parameter is optional or required.
+            field_type: The type of the safety parameter.
 
         Returns:
             SafetyParameter: The required safety parameter.
@@ -357,7 +354,8 @@ class SafetyFunction:
         param = handler.safety_parameters.get(uid, None)
         if not optional and uid not in handler.safety_parameters:
             raise KeyError(f"Safety parameter {uid} not found in the handler's safety parameters")
-
+        if param is not None and field_type == ErrorReactionParameter:
+            return ErrorReactionParameter(param)
         return param
 
 
