@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 
 
 # Multiplier applied to randomized sample sizes; set from the SAMPLING_MULTIPLIER env var.
-SAMPLING_MULTIPLIER: float = float(os.environ.get("SAMPLING_MULTIPLIER") or 1)
+SAMPLING_MULTIPLIER: float = float(os.environ.get("SAMPLING_MULTIPLIER", default=1))
 
 
 def forbids_biss_c_configuration(part_number: str) -> pytest.MarkDecorator:
