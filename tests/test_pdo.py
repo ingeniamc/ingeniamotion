@@ -178,7 +178,9 @@ def test_pdos_watchdog_exception_manual(mc: "MotionController", alias: str) -> N
 
 
 @pytest.mark.soem_multislave
-def test_start_pdos(mc: "MotionController", alias: list[str]) -> None:
+def test_start_pdos(  # ruff: ignore[complex-structure]
+    mc: "MotionController", alias: list[str]
+) -> None:
     rpdo_values = {}
     tpdo_values = {}
     pdo_map_items = {}
