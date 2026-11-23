@@ -307,7 +307,7 @@ def refresh_registers_for_test_rollback(servo: Servo, register_uids: list[str]):
     for register_uid in register_uids:
         try:
             servo.read(register_uid)
-        except ILRegisterNotFoundError:  # ruff: ignore[try-except-in-loop]
+        except ILRegisterNotFoundError:
             logger.warning(
                 f"Register {register_uid} not found during refresh after test execution."
             )
