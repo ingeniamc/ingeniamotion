@@ -3,6 +3,7 @@
 ## [Unreleased]
 ### Add
 - Add support for Python 3.13 and 3.14.
+- Add `BaseTest.was_stopped` to tell whether a wizard test run ended because it was stopped.
 
 ### Removed
 - Drop support for Python 3.9 and 3.10.

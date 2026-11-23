@@ -127,6 +127,7 @@ def test_run_context_swallows_stop_raised_within_context_body(
         raise StopExceptionError
 
     assert test.report is None
+    assert test.was_stopped
 
 
 @pytest.mark.virtual
@@ -147,6 +148,7 @@ def test_run_logs_and_returns_when_stopped_before_first_yield(
         report = test.run()
 
     assert report is None
+    assert test.was_stopped
     assert "Test has been stopped" in caplog.text
 
 

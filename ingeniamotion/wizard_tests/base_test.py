@@ -96,6 +96,8 @@ class BaseTest(ABC, Stoppable, Generic[T]):
         self.servo: str = DEFAULT_SERVO
         self.axis: int = 0
         self.report: Optional[T] = None
+        self.was_stopped: bool = False
+        """Whether the last run ended because the test was stopped."""
         self.logger = ingenialogger.get_logger(__name__)
 
     def suggest_register(self, register: Register, value: REG_VALUE) -> None:
@@ -187,6 +189,7 @@ class BaseTest(ABC, Stoppable, Generic[T]):
             with self.run_context(registers_baseline):
                 pass
         except StopExceptionError:
+            self.was_stopped = True
             self.logger.warning("Test has been stopped")
 
         return self.report
@@ -212,6 +215,7 @@ class BaseTest(ABC, Stoppable, Generic[T]):
             )
         ):
             self.reset_stop()
+            self.was_stopped = False
             try:
                 self.setup()
                 self.check_stop()
@@ -221,6 +225,7 @@ class BaseTest(ABC, Stoppable, Generic[T]):
                     yield
                     self.report = self.generate_report(output)
                 except StopExceptionError:
+                    self.was_stopped = True
                     self.logger.warning("Test has been stopped")
             finally:
                 try:
