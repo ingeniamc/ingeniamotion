@@ -119,7 +119,7 @@ pytest-rerunfailures = "==15.1"
 pytest-console-scripts = "==1.4.1"
 pytest-subtests = "==0.15.0"
 matplotlib = "==3.11.2"
-summit-testing-framework = {version = "0.3.1.post1247+develop.4ab8f4b"}
+summit-testing-framework = {version = "0.3.1.post1257+pr.216.b1"}
 ingenialink = {version = "7.6.3.post84+develop.bed9e12"}
 virtual_drive = "==0.1.2"
 
