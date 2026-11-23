@@ -268,7 +268,7 @@ pipeline {
                     testManager.echoTestGroupsSummary()
                     testManager.collectTestsForDashboard()
                     testManager.resolveSessions()
-                    testManager.calculateSelectionCoverage()
+                    testManager.calculateSelectionCoverage(false)
                     testManager.generateTestDashboard()
                 }
             }
