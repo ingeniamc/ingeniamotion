@@ -12,11 +12,23 @@ from tests.fsoe.conftest import MockNetwork, MockServo
 
 if TYPE_CHECKING:
     from ingeniamotion.motion_controller import MotionController
+
 if FSOE_MASTER_INSTALLED:
+    import ingeniamotion.fsoe_master.safety_functions as safety_functions
     from ingeniamotion.fsoe_master import (
         FSoEMasterHandler,
         SafeInputsFunction,
+        SOutFunction,
         STOFunction,
+    )
+    from ingeniamotion.fsoe_master.process_image import ProcessImage
+    from ingeniamotion.fsoe_master.safety_functions import (
+        SafetyFunctionWithCommand,
+        SLIFunction,
+        SLPFunction,
+        SLSFunction,
+        SS2Function,
+        SSRFunction,
     )
     from tests.fsoe.conftest import MockHandler
 
@@ -188,3 +200,92 @@ def test_write_safe_parameters(
     for key, param in handler.safety_parameters.items():
         test_val = mc.communication.get_register(key)
         assert test_val == expected_value[key], f"Parameter {key} not written correctly"
+
+
+@pytest.mark.fsoe_phase2
+@pytest.mark.parametrize(
+    ("function_type_name", "target_type_name"),
+    [
+        ("SS2Function", "STOFunction"),
+        ("SLSFunction", "STOFunction"),
+        ("SLSFunction", "SS1Function"),
+        ("SSRFunction", "STOFunction"),
+        ("SSRFunction", "SS1Function"),
+        ("SLIFunction", "STOFunction"),
+        ("SLIFunction", "SS1Function"),
+        ("SLPFunction", "STOFunction"),
+        ("SLPFunction", "SS1Function"),
+        ("SLPFunction", "SS2Function"),
+    ],
+)
+def test_error_reaction(
+    fsoe_error_monitor: Callable[[FSoEError], None],
+    sample_safe_ph2_xdfv3_dictionary: str,
+    function_type_name: str,
+    target_type_name: str,
+) -> None:
+    """Test setting and clearing the error reaction of a safety function.
+
+    For every instance of ``function_type``, the error reaction is set to the first
+    instance of ``target_type`` and it is checked that the same instance is read back.
+    Then the error reaction is cleared and it is checked that no instance is returned.
+    """
+    function_type: type[SS2Function | SLSFunction | SSRFunction | SLIFunction | SLPFunction] = (
+        getattr(safety_functions, function_type_name)
+    )
+    target_type: type[SafetyFunctionWithCommand] = getattr(safety_functions, target_type_name)
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_dictionary)
+    try:
+        handler = FSoEMasterHandler(
+            servo=mock_servo,
+            net=MockNetwork(),
+            use_sra=True,
+            report_error_callback=fsoe_error_monitor,
+        )
+
+        process_image = ProcessImage.empty(handler.dictionary)
+        handler.set_process_image(process_image)
+        target_instance = handler.get_function_instance(target_type, instance=1)
+        for function_instance in handler.get_function_instances(function_type):
+            error_reaction = function_instance.error_reaction
+            error_reaction.set_safety_instance(target_instance)
+            assert error_reaction.get_safety_instance(handler) == target_instance
+            error_reaction.set_safety_instance(None)
+            assert error_reaction.get_safety_instance(handler) is None
+
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe_phase2
+def test_error_reaction_rejects_invalid_safety_function(
+    fsoe_error_monitor: Callable[[FSoEError], None], sample_safe_ph2_xdfv3_dictionary: str
+) -> None:
+    """Test that a safety function which cannot act as an error reaction is rejected.
+
+    Assigning a Safe Output (SOUT) instance as the error reaction of an SLP instance
+    must raise a ``ValueError``, and the previously configured error reaction must be
+    left unchanged.
+    """
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_dictionary)
+    try:
+        handler = FSoEMasterHandler(
+            servo=mock_servo,
+            net=MockNetwork(),
+            use_sra=True,
+            report_error_callback=fsoe_error_monitor,
+        )
+
+        process_image = ProcessImage.empty(handler.dictionary)
+        handler.set_process_image(process_image)
+        slp_instance = handler.get_function_instance(SLPFunction, instance=1)
+        sout_instance = handler.get_function_instance(SOutFunction)
+        previous_value = slp_instance.error_reaction.get()
+
+        # Safe Output is not a valid error reaction target (only STO, SS1 and SS2 are)
+        with pytest.raises(ValueError, match="cannot be used as error reaction"):
+            slp_instance.error_reaction.set_safety_instance(sout_instance)
+        assert slp_instance.error_reaction.get() == previous_value
+
+    finally:
+        handler.delete()
