@@ -365,10 +365,10 @@ def test_move_position(mc, alias, position_value, timeline):
     mc.motion.set_operation_mode(OperationMode.PROFILE_POSITION, servo=alias)
     mc.motion.motor_enable(servo=alias)
     actual_position = timeline.signal("actual position", unit="counts")
-    mc.motion.move_to_position(position_value, servo=alias, blocking=False)
-    mc.motion.wait_for_position(
+    mc.motion.move_to_position(
         position_value,
         servo=alias,
+        blocking=True,
         timeout=10,
         on_sample=lambda at, position: actual_position.post(position, at=at),
     )

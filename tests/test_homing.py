@@ -109,10 +109,10 @@ def initial_position(mc: "MotionController", alias: str, timeline) -> int:
 
     try:
         mc.motion.motor_enable(servo=alias)
-        mc.motion.move_to_position(position, servo=alias, blocking=False)
-        mc.motion.wait_for_position(
+        mc.motion.move_to_position(
             position,
             servo=alias,
+            blocking=True,
             timeout=5,
             on_sample=lambda at, value: actual_position.post(value, at=at),
         )

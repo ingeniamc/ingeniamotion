@@ -260,6 +260,7 @@ class Motion:
         error: int = 20,
         timeout: Optional[float] = None,
         interval: Optional[float] = None,
+        on_sample: Optional[Callable[[float, int], None]] = None,
     ) -> None:
         """Set position set point to a target servo and axis, in counts.
 
@@ -278,6 +279,7 @@ class Motion:
                 will wait forever. ``None`` by default.
             interval : If blocking is enabled, interval of time between
                 actual position reads, in seconds. ``None`` by default.
+            on_sample : If blocking is enabled, called with each (time, position) sample.
 
         Raises:
             TypeError: If position is not an int.
@@ -296,7 +298,9 @@ class Motion:
                     axis=axis,
                     drive=self.mc.servo_name(servo),
                 )
-            self.wait_for_position(position, servo, axis, error, timeout, interval)
+            self.wait_for_position(
+                position, servo, axis, error, timeout, interval, on_sample=on_sample
+            )
 
     def set_velocity(
         self,
