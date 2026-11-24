@@ -101,14 +101,21 @@ def _wait_for_homing_stop(mc: "MotionController", alias: str, timeout_s: float) 
 
 
 @pytest.fixture
-def initial_position(mc: "MotionController", alias: str) -> int:
+def initial_position(mc: "MotionController", alias: str, timeline) -> int:
     mc.motion.set_operation_mode(OperationMode.PROFILE_POSITION, servo=alias)
     position_resolution = mc.configuration.get_position_feedback_resolution(servo=alias)
     position = position_resolution // 2
+    actual_position = timeline.signal("initial position actual", unit="counts")
 
     try:
         mc.motion.motor_enable(servo=alias)
-        mc.motion.move_to_position(position, servo=alias, blocking=True, timeout=5)
+        mc.motion.move_to_position(position, servo=alias, blocking=False)
+        mc.motion.wait_for_position(
+            position,
+            servo=alias,
+            timeout=5,
+            on_sample=lambda at, value: actual_position.post(value, at=at),
+        )
     finally:
         _cleanup_homing_motion(mc, alias)
     return position

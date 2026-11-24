@@ -360,11 +360,18 @@ def test_set_position(mc, alias, position_value):
     specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
     skip_reason="https://novantamotion.atlassian.net/browse/INGM-800",
 )
-def test_move_position(mc, alias, position_value):
+def test_move_position(mc, alias, position_value, timeline):
     pos_res = mc.configuration.get_position_feedback_resolution(servo=alias)
     mc.motion.set_operation_mode(OperationMode.PROFILE_POSITION, servo=alias)
     mc.motion.motor_enable(servo=alias)
-    mc.motion.move_to_position(position_value, servo=alias, blocking=True, timeout=10)
+    actual_position = timeline.signal("actual position", unit="counts")
+    mc.motion.move_to_position(position_value, servo=alias, blocking=False)
+    mc.motion.wait_for_position(
+        position_value,
+        servo=alias,
+        timeout=10,
+        on_sample=lambda at, position: actual_position.post(position, at=at),
+    )
     test_position = mean_actual_velocity_position(mc, alias)
     pos_tolerance = pos_res * POSITION_PERCENTAGE_ERROR_ALLOWED / 100
     assert pytest.approx(position_value, abs=pos_tolerance) == test_position

@@ -681,6 +681,7 @@ class Motion:
         error: int = 20,
         timeout: Optional[float] = None,
         interval: Optional[float] = None,
+        on_sample: Optional[Callable[[float, int], None]] = None,
     ) -> None:
         """Wait until actual position is equal to a target position, with an error.
 
@@ -695,6 +696,9 @@ class Motion:
                 ``None`` by default.
             interval : interval of time between actual position reads,
                 in seconds. ``None`` by default.
+            on_sample : called after each position read with the
+                ``time.monotonic()`` timestamp and the actual position.
+                ``None`` by default.
 
         Raises:
             IMTimeoutError: If the target position is not reached in time.
@@ -709,6 +713,8 @@ class Motion:
             if interval:
                 time.sleep(interval)
             curr_position = self.get_actual_position(servo=servo, axis=axis)
+            if on_sample is not None:
+                on_sample(time.monotonic(), curr_position)
             target_reached = abs(position - curr_position) < abs(error)
             if timeout and (init_time + timeout) < time.time():
                 target_reached = True
