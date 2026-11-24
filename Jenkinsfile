@@ -552,12 +552,12 @@ pipeline {
         stage('Publish coverage') {
             agent {
                 docker {
-                    label SW_NODE
-                    image WIN_DOCKER_IMAGE
+                    label 'lin-worker'
+                    image LIN_DOCKER_IMAGE
                 }
             }
             environment {
-                VENV_WORKING_FOLDER = "${WIN_DOCKER_TMP_PATH}"
+                VENV_WORKING_FOLDER = "${LIN_DOCKER_TMP_PATH}"
             }
             steps {
                 script {
