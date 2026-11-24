@@ -317,6 +317,38 @@ def test_sout_activated_by(sample_safe_ph2_xdfv3_dictionary: str):
 
 
 @pytest.mark.fsoe_phase2
+def test_sout_activated_by_error_reaction(sample_safe_ph2_xdfv3_dictionary: str):
+    """Test SOUT activated_by using the ErrorReactionParameter API.
+
+    The activate SOUT parameters of STO and SS1 are set and cleared with
+    ``set_safety_instance``, and it is checked that ``get_safety_instance`` returns
+    the SOUT instance and that the SOUT is activated only while it is referenced.
+    """
+    handler = MockHandler(sample_safe_ph2_xdfv3_dictionary, 0x3B00003)
+    process_image = ProcessImage.empty(handler.dictionary)
+    handler.set_process_image(process_image)
+    sout_instance = handler.get_function_instance(SOutFunction)
+    sto_instance = handler.sto_function()
+    ss1_instance = handler.ss1_function()
+    si_instance = handler.safe_inputs_function()
+    si_instance.map.set(0)
+    sto_instance.activate_sout.set_safety_instance(None)
+    assert sto_instance.activate_sout.get_safety_instance(handler) is None
+    assert sout_instance.activated_by() == []
+    sto_instance.activate_sout.set_safety_instance(sout_instance)
+    assert sto_instance.activate_sout.get_safety_instance(handler) == sout_instance
+    assert sto_instance in sout_instance.activated_by()
+    sto_instance.activate_sout.set_safety_instance(None)
+    assert sout_instance.activated_by() == []
+    ss1_instance.activate_sout.set_safety_instance(sout_instance)
+    assert ss1_instance.activate_sout.get_safety_instance(handler) == sout_instance
+    process_image.insert_safety_function(ss1_instance)
+    assert ss1_instance in sout_instance.activated_by()
+    ss1_instance.activate_sout.set_safety_instance(None)
+    assert sout_instance.activated_by() == []
+
+
+@pytest.mark.fsoe_phase2
 def test_sout_is_motion(sample_safe_ph2_xdfv3_dictionary: str):
     """Test is_motion of SOutFunction."""
     handler = MockHandler(sample_safe_ph2_xdfv3_dictionary, 0x3B00003)
@@ -383,6 +415,118 @@ def test_ss1_activated_by_multiple(sample_safe_ph2_xdfv3_dictionary: str):
     assert slp_1 in list_activated_by
     assert ssr_3 in list_activated_by
     assert sls_8 in list_activated_by
+
+
+@pytest.mark.fsoe_phase2
+def test_ss1_activated_by_ignores_other_instances(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+):
+    """Check that SS1 instance 1 is only activated by SLP reactions targeting SS1 instance 1."""
+    handler = MockHandler(sample_safe_ph2_xdfv3_two_instances_dictionary, 0x3B00003)
+    process_image = ProcessImage.empty(handler.dictionary)
+    handler.set_process_image(process_image)
+    ss1_1_instance = handler.get_function_instance(SS1Function, instance=1)
+    ss1_2_instance = handler.get_function_instance(SS1Function, instance=2)
+    sto_instance = handler.get_function_instance(STOFunction)
+    si_instance = handler.safe_inputs_function()
+    si_instance.map.set(0)
+    slp_1 = handler.safety_functions_by_type()[SLPFunction][0]
+    process_image.insert_safety_function(slp_1)
+
+    # Reactions targeting another SS1 instance must not activate SS1 instance 1
+    slp_1.error_reaction.set_safety_instance(ss1_2_instance)
+    assert ss1_1_instance.activated_by() == []
+    # Reactions of another safety function type must not activate SS1
+    slp_1.error_reaction.set_safety_instance(sto_instance)
+    assert ss1_1_instance.activated_by() == []
+    # Reaction targeting SS1 instance 1 activates it
+    slp_1.error_reaction.set_safety_instance(ss1_1_instance)
+    assert ss1_1_instance.activated_by() == [slp_1]
+
+
+@pytest.mark.fsoe_phase2
+def test_ss1_activated_by_matches_its_instance_number(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+):
+    """Check each SS1 instance is activated only by the reaction whose instance number matches."""
+    handler = MockHandler(sample_safe_ph2_xdfv3_two_instances_dictionary, 0x3B00003)
+    process_image = ProcessImage.empty(handler.dictionary)
+    handler.set_process_image(process_image)
+    ss1_1, ss1_2 = handler.safety_functions_by_type()[SS1Function]
+    si_instance = handler.safe_inputs_function()
+    si_instance.map.set(0)
+    slp_1 = handler.safety_functions_by_type()[SLPFunction][0]
+    process_image.insert_safety_function(slp_1)
+
+    # Reaction targeting SS1 instance 2 activates only SS1 instance 2
+    slp_1.error_reaction.set_safety_instance(ss1_2)
+    assert ss1_2.activated_by() == [slp_1]
+    assert ss1_1.activated_by() == []
+
+    # Reaction targeting SS1 instance 1 activates only SS1 instance 1
+    slp_1.error_reaction.set_safety_instance(ss1_1)
+    assert ss1_1.activated_by() == [slp_1]
+    assert ss1_2.activated_by() == []
+
+
+@pytest.mark.fsoe_phase2
+def test_ss2_activated_by_matches_its_instance_number(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+):
+    """Check each SS2 instance is activated only by the reaction whose instance number matches."""
+    handler = MockHandler(sample_safe_ph2_xdfv3_two_instances_dictionary, 0x3B00003)
+    process_image = ProcessImage.empty(handler.dictionary)
+    handler.set_process_image(process_image)
+    ss2_1, ss2_2 = handler.safety_functions_by_type()[SS2Function]
+    si_instance = handler.safe_inputs_function()
+    si_instance.map.set(0)
+    slp_1 = handler.safety_functions_by_type()[SLPFunction][0]
+    process_image.insert_safety_function(slp_1)
+
+    # Reaction targeting SS2 instance 2 activates only SS2 instance 2
+    slp_1.error_reaction.set_safety_instance(ss2_2)
+    assert ss2_2.activated_by() == [slp_1]
+    assert ss2_1.activated_by() == []
+
+    # Reaction targeting SS2 instance 1 activates only SS2 instance 1
+    slp_1.error_reaction.set_safety_instance(ss2_1)
+    assert ss2_1.activated_by() == [slp_1]
+    assert ss2_2.activated_by() == []
+
+
+@pytest.mark.fsoe_phase2
+def test_safe_inputs_map_activates_only_its_instance(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+):
+    """Check Safe Inputs map SSX_N activates only SS{X} instance N."""
+    handler = MockHandler(sample_safe_ph2_xdfv3_two_instances_dictionary, 0x3B00003)
+    process_image = ProcessImage.empty(handler.dictionary)
+    handler.set_process_image(process_image)
+    ss1_1, ss1_2 = handler.safety_functions_by_type()[SS1Function]
+    ss2_1, ss2_2 = handler.safety_functions_by_type()[SS2Function]
+    si_instance = handler.safe_inputs_function()
+
+    si_instance.map.set(si_instance.SafeInputMap.SS1_2)
+    assert ss1_2.activated_by() == [si_instance]
+    assert ss1_1.activated_by() == []
+    assert ss2_1.activated_by() == []
+    assert ss2_2.activated_by() == []
+
+    si_instance.map.set(si_instance.SafeInputMap.SS2_2)
+    assert ss2_2.activated_by() == [si_instance]
+    assert ss2_1.activated_by() == []
+    assert ss1_1.activated_by() == []
+    assert ss1_2.activated_by() == []
+
+    si_instance.map.set(si_instance.SafeInputMap.SS1_1)
+    assert ss1_1.activated_by() == [si_instance]
+    assert ss1_2.activated_by() == []
+    assert ss2_2.activated_by() == []
+
+    si_instance.map.set(si_instance.SafeInputMap.SS2_1)
+    assert ss2_1.activated_by() == [si_instance]
+    assert ss2_2.activated_by() == []
+    assert ss1_1.activated_by() == []
 
 
 @pytest.mark.fsoe_phase2
