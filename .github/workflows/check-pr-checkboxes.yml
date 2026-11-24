@@ -1,0 +1,16 @@
+name: Check pull request checkboxes
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created, edited, deleted]
+
+permissions:
+  issues: read
+  pull-requests: read
+  statuses: write
+
+jobs:
+  check-checkboxes:
+    uses: CeleraMotion/summit_drives_workflows/.github/workflows/check-pr-checkboxes.yml@v1.4.0
