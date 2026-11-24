@@ -11,7 +11,10 @@ from ingeniamotion.fsoe_master.fsoe import (
     FSoEDictionaryItemInput,
     FSoEDictionaryItemInputOutput,
 )
-from ingeniamotion.fsoe_master.parameters import SafetyParameter
+from ingeniamotion.fsoe_master.parameters import (
+    ErrorReactionParameter,
+    SafetyParameter,
+)
 
 if TYPE_CHECKING:
     from ingeniamotion.fsoe_master.handler import FSoEMasterHandler
@@ -20,6 +23,7 @@ __all__ = [
     "SafeHomingFunction",
     "SafeInputsFunction",
     "SafetyFunction",
+    "SafetyFunctionWithCommand",
     "SLPFunction",
     "SLSFunction",
     "SOSFunction",
@@ -225,8 +229,10 @@ class SafetyFunction:
                 ios[metadata] = cls._get_input_output(handler, metadata.uid, optional)
             elif field_type == FSoEDictionaryItemInput:
                 ios[metadata] = cls._get_input(handler, metadata.uid, optional)
-            elif field_type == SafetyParameter:
-                parameters[metadata] = cls._get_parameter(handler, metadata.uid, optional)
+            elif issubclass(field_type, SafetyParameter):
+                parameters[metadata] = cls._get_parameter(
+                    handler, metadata.uid, optional, field_type
+                )
 
         name = cls.name.format(i=n_instance) if n_instance else cls.name
 
@@ -329,7 +335,7 @@ class SafetyFunction:
 
     @classmethod
     def _get_parameter(
-        cls, handler: "FSoEMasterHandler", uid: str, optional: bool
+        cls, handler: "FSoEMasterHandler", uid: str, optional: bool, field_type: type
     ) -> Optional[SafetyParameter]:
         """Get the parameter from the handler's safety parameters.
 
@@ -337,6 +343,7 @@ class SafetyFunction:
             handler: The FSoE master handler to use.
             uid: The unique identifier of the safety parameter.
             optional: Whether the parameter is optional or required.
+            field_type: The type of the safety parameter.
 
         Returns:
             SafetyParameter: The required safety parameter.
@@ -347,15 +354,23 @@ class SafetyFunction:
         param = handler.safety_parameters.get(uid, None)
         if not optional and uid not in handler.safety_parameters:
             raise KeyError(f"Safety parameter {uid} not found in the handler's safety parameters")
-
+        if param is not None and field_type == ErrorReactionParameter:
+            return ErrorReactionParameter(param)
         return param
+
+
+@dataclass()
+class SafetyFunctionWithCommand(SafetyFunction):
+    """Base class for Safety Functions with a command input/output."""
+
+    command: FSoEDictionaryItemInputOutput
 
 
 SFT = TypeVar("SFT", bound="SafetyFunction")
 
 
 @dataclass()
-class STOFunction(SafetyFunction):
+class STOFunction(SafetyFunctionWithCommand):
     """Safe Torque Off Safety Function."""
 
     name = "Safe Torque Off"
@@ -363,7 +378,7 @@ class STOFunction(SafetyFunction):
     COMMAND_UID = "FSOE_STO"
 
     command: FSoEDictionaryItemInputOutput = safety_field(uid=COMMAND_UID, display_name="Command")
-    activate_sout: Optional[SafetyParameter] = safety_field(
+    activate_sout: Optional[ErrorReactionParameter] = safety_field(
         uid="FSOE_STO_ACTIVATE_SOUT", display_name="Activate SOUT"
     )
 
@@ -375,7 +390,7 @@ class STOFunction(SafetyFunction):
 
 
 @dataclass()
-class SS1Function(SafetyFunction):
+class SS1Function(SafetyFunctionWithCommand):
     """Safe Stop 1 Safety Function."""
 
     name = "Safe Stop 1 instance {i}"
@@ -399,7 +414,7 @@ class SS1Function(SafetyFunction):
     deceleration_limit: Optional[SafetyParameter] = safety_field(
         uid="FSOE_SS1_DEC_LIMIT_{i}", display_name="Deceleration Limit"
     )
-    activate_sout: Optional[SafetyParameter] = safety_field(
+    activate_sout: Optional[ErrorReactionParameter] = safety_field(
         uid="FSOE_SS1_ACTIVATE_SOUT_{i}", display_name="Activate SOUT"
     )
 
@@ -414,7 +429,7 @@ class SS1Function(SafetyFunction):
         sf_list: list[SafetyFunction] = []
         process_image = self.handler.process_image
         si_function: SafeInputsFunction = self.handler.safe_inputs_function()
-        if si_function.map.get() == SafeInputsFunction.SafeInputMap.SS1:
+        if si_function.safe_input_activates(self):
             sf_list.append(si_function)
         sf_list.extend(
             slp_function
@@ -423,7 +438,7 @@ class SS1Function(SafetyFunction):
                 process_image.is_safety_function_mapped(slp_function, strict=True)
                 or slp_function.activated_by() != []
             )
-            and slp_function.error_reaction.get() == SLPFunction.ErrorReaction.SS1
+            and slp_function.error_reaction.get_safety_instance(self.handler) == self
         )
         sf_list.extend(
             ssr_function
@@ -432,7 +447,7 @@ class SS1Function(SafetyFunction):
                 process_image.is_safety_function_mapped(ssr_function, strict=True)
                 or ssr_function.activated_by() != []
             )
-            and ssr_function.error_reaction.get() == SSRFunction.ErrorReaction.SS1
+            and ssr_function.error_reaction.get_safety_instance(self.handler) == self
         )
         sf_list.extend(
             sls_function
@@ -441,7 +456,7 @@ class SS1Function(SafetyFunction):
                 process_image.is_safety_function_mapped(sls_function, strict=True)
                 or sls_function.activated_by() != []
             )
-            and sls_function.error_reaction.get() == SLSFunction.ErrorReaction.SS1
+            and sls_function.error_reaction.get_safety_instance(self.handler) == self
         )
         sf_list.extend(
             sli_function
@@ -450,7 +465,7 @@ class SS1Function(SafetyFunction):
                 process_image.is_safety_function_mapped(sli_function, strict=True)
                 or sli_function.activated_by() != []
             )
-            and sli_function.error_reaction.get() == SLIFunction.ErrorReaction.SS1
+            and sli_function.error_reaction.get_safety_instance(self.handler) == self
         )
         return sf_list
 
@@ -485,15 +500,48 @@ class SafeInputsFunction(SafetyFunction):
         NONE = 0
         STO = 1
         SS1 = 2
+        SS1_1 = 2
         SS2 = 3
+        SS2_1 = 3
         SOUT = 4
+        SS1_2 = 5
+        SS1_3 = 6
+        SS1_4 = 7
+        SS2_2 = 8
+        SS2_3 = 9
+        SS2_4 = 10
 
     def _custom_activate_rules(self) -> bool:
         return self.map.get() != self.SafeInputMap.NONE
 
+    def safe_input_activates(self, function: SafetyFunction) -> bool:
+        """Check if the Safe Input map activates a specific safety function instance.
+
+        Args:
+            function: Safety function instance to check, e.g. SS1 instance 2.
+                Single-instance functions (STO, SOUT) are considered instance 0.
+
+        Returns:
+            True if the map value targets the given function instance, False otherwise.
+        """
+        maps: dict[tuple[type[SafetyFunction], int], SafeInputsFunction.SafeInputMap] = {
+            (STOFunction, 0): self.SafeInputMap.STO,
+            (SOutFunction, 0): self.SafeInputMap.SOUT,
+            (SS1Function, 1): self.SafeInputMap.SS1_1,
+            (SS1Function, 2): self.SafeInputMap.SS1_2,
+            (SS1Function, 3): self.SafeInputMap.SS1_3,
+            (SS1Function, 4): self.SafeInputMap.SS1_4,
+            (SS2Function, 1): self.SafeInputMap.SS2_1,
+            (SS2Function, 2): self.SafeInputMap.SS2_2,
+            (SS2Function, 3): self.SafeInputMap.SS2_3,
+            (SS2Function, 4): self.SafeInputMap.SS2_4,
+        }
+        target = maps.get((type(function), function.n_instance or 0))
+        return target is not None and self.map.get() == target
+
 
 @dataclass()
-class SOSFunction(SafetyFunction):
+class SOSFunction(SafetyFunctionWithCommand):
     """Safe Operation Stop Safety Function."""
 
     name = "Safe Operation Stop instance {i}"
@@ -512,7 +560,13 @@ class SOSFunction(SafetyFunction):
     def activated_by(self) -> list[SafetyFunction]:
         sf_list: list[SafetyFunction] = []
         process_image = self.handler.process_image
-        ss2_instance = self.handler.get_function_instance(SS2Function)
+        try:
+            ss2_instance = self.handler.get_function_instance(SS2Function, instance=self.n_instance)
+        except IndexError as error:
+            raise ValueError(
+                f"{self.name} has no matching SS2 instance {self.n_instance}. "
+                "Each SOS instance must have a corresponding SS2 instance."
+            ) from error
         if (
             process_image.is_safety_function_mapped(ss2_instance, strict=True)
             or ss2_instance.activated_by() != []
@@ -526,7 +580,7 @@ class SOSFunction(SafetyFunction):
 
 
 @dataclass()
-class SS2Function(SafetyFunction):
+class SS2Function(SafetyFunctionWithCommand):
     """Safe Stop 2 Safety Function."""
 
     name = "Safe Stop 2 instance {i}"
@@ -546,7 +600,7 @@ class SS2Function(SafetyFunction):
     time_delay_deceleration_limit: SafetyParameter = safety_field(
         uid="FSOE_SS2_TIME_DELAY_DEC_{i}", display_name="Time Delay Deceleration Limit"
     )
-    error_reaction: SafetyParameter = safety_field(
+    error_reaction: ErrorReactionParameter = safety_field(
         uid="FSOE_SS2_ERROR_REACTION_{i}", display_name="Error Reaction"
     )
 
@@ -556,14 +610,12 @@ class SS2Function(SafetyFunction):
         NONE = 0
         STO = 0x66400001
 
-    __FSOE_SLP_ERROR_REACTION_ACTIVE_VALUE = 0x66700101
-
     @override
     def activated_by(self) -> list[SafetyFunction]:
         sf_list: list[SafetyFunction] = []
         process_image = self.handler.process_image
         si_function: SafeInputsFunction = self.handler.safe_inputs_function()
-        if si_function.map.get() == SafeInputsFunction.SafeInputMap.SS2:
+        if si_function.safe_input_activates(self):
             sf_list.append(si_function)
         sf_list.extend(
             slp_function
@@ -572,7 +624,7 @@ class SS2Function(SafetyFunction):
                 process_image.is_safety_function_mapped(slp_function, strict=True)
                 or slp_function.activated_by() != []
             )
-            and slp_function.error_reaction.get() == SLPFunction.ErrorReaction.SS2
+            and slp_function.error_reaction.get_safety_instance(self.handler) == self
         )
         return sf_list
 
@@ -582,7 +634,7 @@ class SS2Function(SafetyFunction):
 
 
 @dataclass()
-class SOutFunction(SafetyFunction):
+class SOutFunction(SafetyFunctionWithCommand):
     """Safe Output Safety Function."""
 
     name = "Safe Output"
@@ -602,22 +654,25 @@ class SOutFunction(SafetyFunction):
         sto_function: STOFunction = self.handler.sto_function()
         if (
             sto_function.activate_sout is not None
-            and sto_function.activate_sout.get() == STOFunction.ActiveSOUT.ENABLED
+            and sto_function.activate_sout.get_safety_instance(self.handler) == self
         ):
             sf_list.append(sto_function)
         si_function: SafeInputsFunction = self.handler.safe_inputs_function()
-        if si_function.map.get() == SafeInputsFunction.SafeInputMap.SOUT:
+        if si_function.safe_input_activates(self):
             sf_list.append(si_function)
-        ss1_function: SS1Function = self.handler.ss1_function()
-        if (
-            (
+        ss1_functions: list[SS1Function] = self.handler.get_function_instances(SS1Function)
+        sf_list.extend(
+            ss1_function
+            for ss1_function in ss1_functions
+            if (
                 process_image.is_safety_function_mapped(ss1_function)
                 or ss1_function.activated_by() != []
             )
-            and ss1_function.activate_sout is not None
-            and ss1_function.activate_sout.get() == SS1Function.ActiveSOUT.ENABLED
-        ):
-            sf_list.append(ss1_function)
+            and (
+                ss1_function.activate_sout is not None
+                and ss1_function.activate_sout.get_safety_instance(self.handler) == self
+            )
+        )
         return sf_list
 
 
@@ -658,7 +713,7 @@ class SVFunction(SafetyFunction):
 
 
 @dataclass()
-class SafeHomingFunction(SafetyFunction):
+class SafeHomingFunction(SafetyFunctionWithCommand):
     """Safe Homing Safety Function."""
 
     name = "Safe Homing"
@@ -676,7 +731,7 @@ class SafeHomingFunction(SafetyFunction):
 
 
 @dataclass()
-class SLSFunction(SafetyFunction):
+class SLSFunction(SafetyFunctionWithCommand):
     """Safe Limited Speed Safety Function."""
 
     name = "Safe Limited Speed instance {i}"
@@ -687,7 +742,7 @@ class SLSFunction(SafetyFunction):
     velocity_limit: SafetyParameter = safety_field(
         uid="FSOE_SLS_VELOCITY_LIMIT_{i}", display_name="Limit"
     )
-    error_reaction: SafetyParameter = safety_field(
+    error_reaction: ErrorReactionParameter = safety_field(
         uid="FSOE_SLS_ERROR_REACTION_{i}", display_name="Error Reaction"
     )
 
@@ -704,7 +759,7 @@ class SLSFunction(SafetyFunction):
 
 
 @dataclass()
-class SSRFunction(SafetyFunction):
+class SSRFunction(SafetyFunctionWithCommand):
     """Safe Speed Range Safety Function."""
 
     name = "Safe Speed Range instance {i}"
@@ -718,7 +773,7 @@ class SSRFunction(SafetyFunction):
     lower_limit: SafetyParameter = safety_field(
         uid="FSOE_SSR_LOWER_LIMIT_{i}", display_name="Lower Limit"
     )
-    error_reaction: SafetyParameter = safety_field(
+    error_reaction: ErrorReactionParameter = safety_field(
         uid="FSOE_SSR_ERROR_REACTION_{i}", display_name="Error Reaction"
     )
 
@@ -735,7 +790,7 @@ class SSRFunction(SafetyFunction):
 
 
 @dataclass()
-class SLPFunction(SafetyFunction):
+class SLPFunction(SafetyFunctionWithCommand):
     """Safe Limited Position Safety Function."""
 
     name = "Safe Limited Position instance {i}"
@@ -749,12 +804,12 @@ class SLPFunction(SafetyFunction):
     lower_limit: SafetyParameter = safety_field(
         uid="FSOE_SLP_LOWER_LIMIT_{i}", display_name="Lower Limit"
     )
-    error_reaction: SafetyParameter = safety_field(
+    error_reaction: ErrorReactionParameter = safety_field(
         uid="FSOE_SLP_ERROR_REACTION_{i}", display_name="Error Reaction"
     )
 
     class ErrorReaction(IntEnum):
-        """Enum for the Error Reaction parameter in the SLI function."""
+        """Enum for the Error Reaction parameter in the SLP function."""
 
         NONE = 0
         STO = 0x66400001
@@ -788,7 +843,7 @@ class SDIFunction(SafetyFunction):
 
 
 @dataclass()
-class SLIFunction(SafetyFunction):
+class SLIFunction(SafetyFunctionWithCommand):
     """Safe Limited Increment Safety Function."""
 
     name = "Safe Limited Increment instance {i}"
@@ -802,7 +857,7 @@ class SLIFunction(SafetyFunction):
     lower_limit: SafetyParameter = safety_field(
         uid="FSOE_SLI_LOWER_LIMIT_{i}", display_name="Lower Limit"
     )
-    error_reaction: SafetyParameter = safety_field(
+    error_reaction: ErrorReactionParameter = safety_field(
         uid="FSOE_SLI_ERROR_REACTION_{i}", display_name="Error Reaction"
     )
 

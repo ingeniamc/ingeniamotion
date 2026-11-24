@@ -18,6 +18,7 @@ from tests.fsoe.utils.fsoe_emulation import FSoENetwork, FSoESlave
 if FSOE_MASTER_INSTALLED:
     from ingeniamotion.fsoe_master.fsoe import FSoEApplicationParameter
     from ingeniamotion.fsoe_master.handler import FSoEMasterHandler
+    from ingeniamotion.fsoe_master.safety_functions import SS1Function
 
 if TYPE_CHECKING:
     from ingenialink.ethercat.servo import EthercatServo
@@ -159,6 +160,152 @@ def test_create_fsoe_handler_from_invalid_pdo_maps(
         assert len(handler.process_image.inputs) == 1
         assert len(handler.process_image.outputs) == 1
         assert handler.process_image.outputs[0].item.name == "FSOE_STO"
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe
+def test_ss1_activate_deactivate_with_two_ss1_instances(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+) -> None:
+    """Check that two SS1 instances are detected and can be activated and deactivated."""
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
+    handler = FSoEMasterHandler(
+        servo=mock_servo,
+        net=MockNetwork(),
+        use_sra=False,
+        report_error_callback=lambda _: None,
+    )
+    try:
+        ss1_functions = handler.safety_functions_by_type()[SS1Function]
+        assert [func.n_instance for func in ss1_functions] == [1, 2]
+
+        handler.ss1_activate()
+        handler.ss1_deactivate()
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe
+def test_ss1_function_returns_selected_instance(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+) -> None:
+    """Check that ss1_function returns the requested SS1 instance."""
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
+    handler = FSoEMasterHandler(
+        servo=mock_servo,
+        net=MockNetwork(),
+        use_sra=False,
+        report_error_callback=lambda _: None,
+    )
+    try:
+        ss1_1, ss1_2 = handler.get_function_instances(SS1Function)
+
+        assert handler.ss1_function() is ss1_1
+        assert handler.ss1_function(instance=1) is ss1_1
+        assert handler.ss1_function(instance=2) is ss1_2
+
+        with pytest.raises(IndexError):
+            handler.ss1_function(instance=3)
+        with pytest.raises(IndexError):
+            handler.ss1_function(instance=0)
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe
+def test_ss1_activate_deactivate_targets_selected_instance(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Check that the instance argument of ss1_activate/ss1_deactivate targets one instance.
+
+    The command values written to the drive are recorded instead of read back, since
+    writes to the command items are only applied during an active FSoE cycle.
+    """
+
+    class CommandRecorder:
+        def __init__(self, written: list[bool]) -> None:
+            self._written = written
+
+        def set(self, value: bool) -> None:
+            self._written.append(value)
+
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
+    handler = FSoEMasterHandler(
+        servo=mock_servo,
+        net=MockNetwork(),
+        use_sra=False,
+        report_error_callback=lambda _: None,
+    )
+    try:
+        ss1_1, ss1_2 = handler.get_function_instances(SS1Function)
+        written_1: list[bool] = []
+        written_2: list[bool] = []
+        monkeypatch.setattr(ss1_1, "command", CommandRecorder(written_1))
+        monkeypatch.setattr(ss1_2, "command", CommandRecorder(written_2))
+
+        # Command True means deactivated.
+        handler.ss1_deactivate(instance=1)
+        assert written_1 == [True]
+        assert written_2 == []
+
+        handler.ss1_activate(instance=2)
+        assert written_1 == [True]
+        assert written_2 == [False]
+
+        handler.ss1_deactivate(instance=2)
+        assert written_1 == [True]
+        assert written_2 == [False, True]
+
+        handler.ss1_activate(instance=1)
+        assert written_1 == [True, False]
+        assert written_2 == [False, True]
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe
+def test_ss1_deactivate_missing_instance_does_not_touch_fail_safe(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Check that ss1_deactivate raises for a missing instance before changing fail-safe."""
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
+    handler = FSoEMasterHandler(
+        servo=mock_servo,
+        net=MockNetwork(),
+        use_sra=False,
+        report_error_callback=lambda _: None,
+    )
+    try:
+        calls: list[bool] = []
+        monkeypatch.setattr(handler, "set_fail_safe", lambda value: calls.append(value))
+
+        with pytest.raises(IndexError):
+            handler.ss1_deactivate(instance=3)
+        assert calls == []
+    finally:
+        handler.delete()
+
+
+@pytest.mark.fsoe
+def test_activation_checks_with_two_instances(
+    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
+) -> None:
+    """Check that activation and active state queries work on every safety function."""
+    mock_servo = MockServo(sample_safe_ph2_xdfv3_two_instances_dictionary)
+    handler = FSoEMasterHandler(
+        servo=mock_servo,
+        net=MockNetwork(),
+        use_sra=False,
+        report_error_callback=lambda _: None,
+    )
+    try:
+        for safety_function in handler.safety_functions:
+            # No assertions on the results: the test only checks that the calls do not raise.
+            safety_function.activated_by()
+            safety_function.is_active()
     finally:
         handler.delete()
 
