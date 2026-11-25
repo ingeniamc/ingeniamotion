@@ -219,7 +219,7 @@ class SafetyFunction:
                 ios[metadata] = cls._get_input_output(handler, metadata.uid, optional)
             elif field_type == FSoEDictionaryItemInput:
                 ios[metadata] = cls._get_input(handler, metadata.uid, optional)
-            elif issubclass(field_type, SafetyParameter):
+            elif isinstance(field_type, type) and issubclass(field_type, SafetyParameter):
                 parameters[metadata] = cls._get_parameter(
                     handler, metadata.uid, optional, field_type
                 )
