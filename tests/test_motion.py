@@ -18,6 +18,7 @@ from tests.conftest import (
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
+    from summit_testing_framework.timeline.signals import Tracing
 
     from ingeniamotion.motion_controller import MotionController
 
@@ -360,7 +361,7 @@ def test_set_position(mc, alias, position_value):
     specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
     skip_reason="https://novantamotion.atlassian.net/browse/INGM-800",
 )
-def test_move_position(mc, alias, position_value, timeline):
+def test_move_position(mc, alias, position_value, timeline: "Tracing"):
     pos_res = mc.configuration.get_position_feedback_resolution(servo=alias)
     mc.motion.set_operation_mode(OperationMode.PROFILE_POSITION, servo=alias)
     mc.motion.motor_enable(servo=alias)

@@ -11,6 +11,7 @@ from tests.conftest import mean_actual_velocity_position, refresh_registers_for_
 if TYPE_CHECKING:
     from ingenialink.servo import Servo
     from pytest_mock import MockFixture
+    from summit_testing_framework.timeline.signals import Tracing
 
     from ingeniamotion.motion_controller import MotionController
 
@@ -101,7 +102,7 @@ def _wait_for_homing_stop(mc: "MotionController", alias: str, timeout_s: float) 
 
 
 @pytest.fixture
-def initial_position(mc: "MotionController", alias: str, timeline) -> int:
+def initial_position(mc: "MotionController", alias: str, timeline: "Tracing") -> int:
     mc.motion.set_operation_mode(OperationMode.PROFILE_POSITION, servo=alias)
     position_resolution = mc.configuration.get_position_feedback_resolution(servo=alias)
     position = position_resolution // 2
