@@ -1,0 +1,32 @@
+name: Sync public mirror
+
+# One-way push of master, develop and tags to the public mirror. Pushes are
+# fast-forward only and no other mirror refs are touched, so mirror-only
+# content survives. A diverged mirror branch fails the push and this run.
+on:
+  push:
+    branches:
+      - master
+      - develop
+      - CIT-947-create-an-automatic-workflow-to-sync-the-public-mirror
+    tags:
+      - '*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-public-mirror
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # Copies of this file mirrored publicly must not run there (no secret).
+    if: github.repository == 'CeleraMotion/ingeniamotion'
+    uses: CeleraMotion/summit_drives_workflows/.github/workflows/sync-public-mirror.yml@5e4042aa509ca4a14aa599cf7d0fbd1da6e75ad6
+    with:
+      mirror-repository: ingeniamc/ingeniamotion
+      branches: CIT-947-create-an-automatic-workflow-to-sync-the-public-mirror
+      sync-tags: false
+    secrets:
+      mirror_token: ${{ secrets.INGENIAMC_PUBLIC_MIRROR_TOKEN }}
