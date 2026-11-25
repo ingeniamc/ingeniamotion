@@ -368,7 +368,7 @@ def _multi_instance_uid_templates() -> set[str]:
     while pending:
         function_type = pending.pop()
         pending.extend(function_type.__subclasses__())
-        if "{i}" not in getattr(function_type, "name", ""):
+        if "{i}" not in getattr(function_type, "name_template", ""):
             continue
         for field in dataclasses.fields(function_type):
             uid = field.metadata.get("uid")
