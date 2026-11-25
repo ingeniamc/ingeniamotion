@@ -86,5 +86,8 @@ tests/outputs/
 # Pipenv and venv
 /.venv*
 
+# Mypy cache
+.mypy_cache/
+
 # Wireshark files
 *.*pcap

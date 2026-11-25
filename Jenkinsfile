@@ -160,13 +160,22 @@ properties([
         )
     ),
     pipelineTriggers([parameterizedCron(CRON_SETTINGS)]),
-    parameters(pipelineParams)
+    parameters(pipelineParams + [
+        string(
+            name: 'SAMPLING_MULTIPLIER',
+            defaultValue: '1',
+            description: 'Multiplier applied to randomized sample sizes in tests that support it'
+        )
+    ])
 ])
 
 pipeline {
     agent none
     options {
         timestamps()
+    }
+    environment {
+        SAMPLING_MULTIPLIER = "${params.SAMPLING_MULTIPLIER}"
     }
     stages {
         stage('Inspect pipeline parameters') {

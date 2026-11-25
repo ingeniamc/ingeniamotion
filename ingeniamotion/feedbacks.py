@@ -1,6 +1,9 @@
+import heapq
+import itertools
 from abc import ABC, abstractmethod
 from collections.abc import Iterator, Mapping
 from functools import cached_property
+from types import MappingProxyType
 from typing import TYPE_CHECKING, ClassVar, Final, Optional
 
 import ingenialogger
@@ -341,7 +344,10 @@ class FeedbackSlot:
 
 
 class FeedbacksConfiguration:
-    """Encoder assigned to each feedback slot of an axis."""
+    """Encoder assigned to each feedback slot of an axis.
+
+    Instances are immutable; the cached properties depend on this.
+    """
 
     def __init__(self, encoders: Mapping[FeedbackSlot, Encoder]) -> None:
         """Constructor.
@@ -349,7 +355,25 @@ class FeedbacksConfiguration:
         Args:
             encoders: Encoder assigned to each feedback slot.
         """
-        self.__encoders = dict(encoders)
+        self.__encoders = MappingProxyType(dict(encoders))
+
+    def __eq__(self, other: object) -> bool:
+        """Compare configurations by the encoder assigned to each slot.
+
+        Returns:
+            Whether both configurations assign the same encoders to the same slots.
+        """
+        if not isinstance(other, FeedbacksConfiguration):
+            return NotImplemented
+        return self.__encoders == other.__encoders
+
+    def __hash__(self) -> int:
+        """Hash the configuration by its slot-to-encoder assignments.
+
+        Returns:
+            A hash consistent with :meth:`__eq__`.
+        """
+        return hash(frozenset(self.__encoders.items()))
 
     @classmethod
     def from_axis_feedbacks(cls, axis_feedbacks: "AxisFeedbacks") -> "FeedbacksConfiguration":
@@ -432,9 +456,17 @@ class FeedbacksConfiguration:
         """
         return FeedbacksConfiguration({**self.__encoders, **changes})
 
+    @cached_property
     def active_sensors(self) -> frozenset[SensorType]:
-        """Return the distinct sensor types assigned across all slots."""
+        """Distinct sensor types assigned across all slots."""
         return frozenset(encoder.SENSOR_TYPE for encoder in self.__encoders.values())
+
+    def describe(self) -> str:
+        """Return each slot's register and sensor type, in assignment order."""
+        return ", ".join(
+            f"{slot.register_uid}={encoder.SENSOR_TYPE.name}"
+            for slot, encoder in self.__encoders.items()
+        )
 
     def can_execute_transition(self, slot: FeedbackSlot, encoder: Encoder) -> bool:
         """Return whether the drive accepts assigning an encoder to a slot.
@@ -457,7 +489,7 @@ class FeedbacksConfiguration:
         """
         # Ensure the requested slot belongs to this configuration.
         self.encoder_at(slot)
-        active_sensors = self.active_sensors()
+        active_sensors = self.active_sensors
         return (
             len(active_sensors) < MAX_SIMULTANEOUS_FEEDBACKS
             or encoder.SENSOR_TYPE in active_sensors
@@ -473,63 +505,89 @@ class FeedbacksConfiguration:
         """
         return tuple(dict.fromkeys(self.__encoders.values()))
 
+    def mismatched_slots(self, target: "FeedbacksConfiguration") -> int:
+        """Count the slots whose encoder differs from the target's.
 
-def _find_feedback_order(  # ruff: ignore[complex-structure]
-    target_config: FeedbacksConfiguration,
+        Args:
+            target: Configuration to compare against.
+
+        Returns:
+            Number of slots assigned a different encoder than in ``target``.
+        """
+        return sum(self.encoder_at(slot) != target.encoder_at(slot) for slot in self.__encoders)
+
+
+# A write that moves one slot to one encoder.
+_SlotWrite = tuple[FeedbackSlot, Encoder]
+
+
+def _find_feedback_order(
+    slots: tuple[FeedbackSlot, ...],
     current_config: FeedbacksConfiguration,
-    pending: tuple[FeedbackSlot, ...],
-) -> Optional[list[tuple[FeedbackSlot, Encoder]]]:
-    """Find a safe order for reaching the target configuration.
+    target_config: FeedbacksConfiguration,
+) -> Optional[list[_SlotWrite]]:
+    """Find a shortest sequence of drive-accepted writes from current to target.
 
-    The drive supports at most four distinct active feedback sensors across
-    five selector slots. The search first tries direct target writes that do
-    not introduce a new fifth sensor. If no direct write is possible, it
-    temporarily parks a pending slot on an encoder already active elsewhere,
-    reducing the number of distinct sensors and making room for the target.
-    The returned order includes these temporary parking writes.
+    A* search with the number of mismatched slots as heuristic. Each write
+    changes one slot, so the heuristic never overestimates and the first
+    target popped uses the fewest writes.
 
     Args:
-        target_config: Target feedback configuration.
-        current_config: Feedback configuration reached so far.
-        pending: Slots that still need to reach their target.
+        slots: Feedback slots in selector order.
+        current_config: Configuration to start from.
+        target_config: Configuration to reach.
 
     Returns:
-        Slot and encoder pairs in safe write order, or ``None`` if no safe
-        order exists from this state.
+        Slot and encoder pairs in write order, or ``None`` if the target is unreachable.
     """
-    if not pending:
+    if current_config == target_config:
         return []
+    # Only sensors in use now or in the goal are worth moving; others are never needed.
+    encoders = tuple(
+        dict.fromkeys((
+            *current_config.active_encoders_in_order(),
+            *target_config.active_encoders_in_order(),
+        ))
+    )
 
-    # First, try to apply a pending target directly. This is safe when the
-    # target encoder is already active or there is still room for a new sensor.
-    for slot in pending:
-        target_encoder = target_config.encoder_at(slot)
-        if not current_config.can_execute_transition(slot, target_encoder):
-            continue
-        # Candidate configuration with the target encoder assigned to this slot.
-        candidate_state = current_config.with_encoder_at(slot, target_encoder)
-        remaining = tuple(s for s in pending if s != slot)
-        suffix = _find_feedback_order(target_config, candidate_state, remaining)
-        if suffix is not None:
-            return [(slot, target_encoder), *suffix]
-
-    # If every direct write is blocked, temporarily park a pending slot on an
-    # encoder already in use. This removes a distinct sensor and makes room for
-    # one of the target encoders in a later recursive step.
-    for slot in pending:
-        for parking_encoder in current_config.active_encoders_in_order():
-            if current_config.encoder_at(slot) == parking_encoder:
-                continue
-            if not current_config.can_execute_transition(slot, parking_encoder):
-                continue
-            # Candidate configuration with this slot temporarily assigned to an
-            # encoder that is already active in another slot.
-            candidate_state = current_config.with_encoder_at(slot, parking_encoder)
-            if len(candidate_state.active_sensors()) >= len(current_config.active_sensors()):
-                continue
-            suffix = _find_feedback_order(target_config, candidate_state, pending)
-            if suffix is not None:
-                return [(slot, parking_encoder), *suffix]
+    # Remembers the list of swaps that leads to each setup, so we can return it at the end.
+    write_paths: dict[FeedbacksConfiguration, list[_SlotWrite]] = {current_config: []}
+    # Ties are broken by insertion order because configurations are not orderable.
+    counter = itertools.count()
+    # Heap items are (f, counter, config), where f = path length + heuristic: the estimated
+    # total cost of the configuration. The counter breaks ties in insertion order, so
+    # configurations with equal f pop deterministically.
+    # config is the FeedbacksConfiguration this item represents. The initial heap holds
+    # the start configuration with its heuristic cost and the first counter value.
+    heap = [(current_config.mismatched_slots(target_config), next(counter), current_config)]
+    while heap:
+        # Take the setup that looks closest to the goal next.
+        _, _, source_config = heapq.heappop(heap)
+        if source_config == target_config:
+            # If the popped configuration matches the target, the shortest path has been found.
+            return write_paths[source_config]
+        source_path = write_paths[source_config]
+        # Iterate over all slots and candidate encoders to generate possible next configurations.
+        for slot in slots:
+            for encoder in encoders:
+                # The drive decides whether this single write is accepted.
+                if not source_config.can_execute_transition(slot, encoder):
+                    continue
+                # Construct the next configuration by applying the candidate encoder
+                # to the current slot. This is a potential next state in the search.
+                next_config = source_config.with_encoder_at(slot, encoder)
+                next_path = [*source_path, (slot, encoder)]
+                known = write_paths.get(next_config)
+                # Already reached this setup with as few or fewer swaps; no need to revisit.
+                if known is not None and len(known) <= len(next_path):
+                    continue
+                # If this path is better than any previously recorded path to next_config,
+                # record it and push it onto the heap for further exploration.
+                write_paths[next_config] = next_path
+                priority = len(next_path) + next_config.mismatched_slots(target_config)
+                # Queue the new setup so it gets explored later.
+                heapq.heappush(heap, (priority, next(counter), next_config))
+    # Every reachable setup was tried and the goal was never hit.
     return None
 
 
@@ -676,12 +734,12 @@ class AxisFeedbacks:
             ValueError: If the target cannot be reached without exceeding the drive
                 feedback limit.
         """
-        pending = tuple(
-            slot for slot in self._slots if current.encoder_at(slot) != target.encoder_at(slot)
-        )
-        order = _find_feedback_order(target, current, pending)
+        order = _find_feedback_order(self._slots, current, target)
         if order is None:
-            raise ValueError("Feedback configurations cannot be transitioned safely.")
+            raise ValueError(
+                "Feedback configurations cannot be transitioned safely. "
+                f"current: {current.describe()}; target: {target.describe()}"
+            )
         yield from order
 
 
