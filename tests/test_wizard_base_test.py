@@ -7,6 +7,7 @@ from ingenialink.register import Register
 
 from ingeniamotion.enums import SeverityLevel
 from ingeniamotion.wizard_tests.base_test import BaseTest, ReportBase
+from ingeniamotion.wizard_tests.stoppable import StopExceptionError
 
 
 class MinimalWizardTest(BaseTest[dict[str, Any]]):
@@ -50,6 +51,24 @@ def test_run_uses_supplied_baseline_without_reading_hardware(mocker) -> None:
     wizard_test.run(registers_baseline=baseline)
 
     from_hardware.assert_not_called()
+
+
+def test_run_tracks_stop_state_and_resets_it_on_next_run(mocker) -> None:
+    """A stopped run is marked and a subsequent completed run clears the flag."""
+    drive = MagicMock()
+    motion_controller = MagicMock()
+    motion_controller._get_drive.return_value = drive
+    wizard_test = MinimalWizardTest()
+    wizard_test.mc = motion_controller
+    mocker.patch.object(wizard_test, "loop", side_effect=[StopExceptionError(), None])
+
+    assert wizard_test.run() is None
+    assert wizard_test.was_stopped
+
+    report = wizard_test.run()
+
+    assert report is not None
+    assert not wizard_test.was_stopped
 
 
 def test_suggest_register_returns_register_instance_with_value() -> None:

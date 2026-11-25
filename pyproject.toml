@@ -51,6 +51,7 @@ priority = "supplemental"
 requires = [
     "setuptools==75.6.0", 
     "setuptools_scm[toml]>=8", 
+    "tomli<2.5; python_version < '3.10'",
     "wheel==0.42.0",
     "setuptools_scm_policies @ http://pypi.novanta.com/packages/setuptools_scm_policies-0.2.0-py3-none-any.whl"
 ]
@@ -74,7 +75,7 @@ ingeniamotion = ["py.typed"]
 [tool.poetry.group.dev]
 optional = true
 [tool.poetry.group.dev.dependencies]
-poethepoet = {extras = ["poetry-plugin"], version = "^0.49.0"}
+poethepoet = {version = "^0.49.0"}
 
 # Dependencies for build wheel tasks
 [tool.poetry.group.build]
@@ -115,12 +116,12 @@ pytest-env = "==1.1.5"
 pytest-cov = "==7.1.0"
 pytest-mock = "==3.15.1"
 pytest-repeat = "==0.9.4"
-pytest-rerunfailures = "==15.1"
+pytest-rerunfailures = "==16.7"
 pytest-console-scripts = "==1.4.1"
 pytest-subtests = "==0.15.0"
 matplotlib = "==3.11.2"
-summit-testing-framework = {version = "0.3.1.post1247+develop.4ab8f4b"}
-ingenialink = {version = "7.6.3.post84+develop.bed9e12"}
+summit-testing-framework = {version = "0.3.1.post1257+pr.216.b1"}
+ingenialink = {version = "7.6.3.post259+pr.947.b26"}
 virtual_drive = "==0.1.2"
 
 # -----------------------------------------------------------------------
