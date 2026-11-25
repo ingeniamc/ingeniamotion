@@ -5,6 +5,7 @@
 - Add support for Python 3.13 and 3.14.
 - Allow `capture.pdo.start_pdos()` to limit PDO exchange to selected servo aliases with the `servos` argument.
 - Integrate FSoE handlers with selected PDO participation, starting the exchange once per network for servos with registered handlers.
+- Add `BaseTest.was_stopped` to tell whether a wizard test run ended because it was stopped.
 
 ### Removed
 - Drop support for Python 3.9 and 3.10.
