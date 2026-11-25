@@ -1,0 +1,14 @@
+name: Release to develop sync
+
+on:
+  push:
+    branches:
+      - "release/**"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-pr:
+    uses: CeleraMotion/summit_drives_workflows/.github/workflows/release-develop-sync.yml@v1.4.0
