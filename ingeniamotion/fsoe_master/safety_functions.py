@@ -2,7 +2,7 @@ import dataclasses
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import TYPE_CHECKING, Optional, TypeVar, Union, get_args, get_origin
+from typing import TYPE_CHECKING, ClassVar, Optional, TypeVar, Union, get_args, get_origin
 
 from typing_extensions import override
 
@@ -73,24 +73,6 @@ def safety_field(uid: str, display_name: str):  # type: ignore[no-untyped-def]
     return dataclasses.field(metadata={"uid": uid, "display_name": display_name})
 
 
-def is_optional(field_type: type) -> tuple[bool, type]:
-    """Check if a field type is Optional and get the internal type.
-
-    Returns:
-        A tuple with a boolean indicating if the field is Optional,
-        and the internal type if it is Optional, or the original type if not.
-    """
-    is_optional = get_origin(field_type) is Optional or (
-        get_origin(field_type) is Union and type(None) in get_args(field_type)
-    )
-
-    if not is_optional:
-        return False, field_type
-
-    internal_type = next(x for x in get_args(field_type) if x is not None)
-    return True, internal_type
-
-
 @dataclass()
 class SafetyFunction:
     """Base class for Safety Functions.
@@ -102,8 +84,11 @@ class SafetyFunction:
     """Number of instances of the safety function, if applicable."""
 
     name: str
-    """Name of the safety function.
-    In the class var it may include an instance index, e.g. `Safe Stop {i}`."""
+    """Name of the safety function."""
+
+    name_template: ClassVar[str]
+    """Name template of the safety function, defined in each subclass.
+    It may include an instance index, e.g. `Safe Stop {i}`."""
 
     ios: dict[SafetyFieldMetadata, FSoEDictionaryItem]
     parameters: dict[SafetyFieldMetadata, SafetyParameter]
@@ -223,18 +208,25 @@ class SafetyFunction:
 
             metadata = SafetyFieldMetadata(**metadata_dict, attr_name=field.name)
 
-            optional, field_type = is_optional(field.type)
+            type_args = get_args(field.type)
+            optional = get_origin(field.type) is Union and type(None) in type_args
+            field_type = next(
+                (type_arg for type_arg in type_args if type_arg is not type(None)),
+                field.type,
+            )
 
             if field_type == FSoEDictionaryItemInputOutput:
                 ios[metadata] = cls._get_input_output(handler, metadata.uid, optional)
             elif field_type == FSoEDictionaryItemInput:
                 ios[metadata] = cls._get_input(handler, metadata.uid, optional)
-            elif issubclass(field_type, SafetyParameter):
+            elif isinstance(field_type, type) and issubclass(field_type, SafetyParameter):
                 parameters[metadata] = cls._get_parameter(
                     handler, metadata.uid, optional, field_type
                 )
 
-        name = cls.name.format(i=n_instance) if n_instance else cls.name
+        name = (
+            cls.name_template.format(i=n_instance) if n_instance is not None else cls.name_template
+        )
 
         yield cls(
             n_instance=n_instance,
@@ -373,7 +365,7 @@ SFT = TypeVar("SFT", bound="SafetyFunction")
 class STOFunction(SafetyFunctionWithCommand):
     """Safe Torque Off Safety Function."""
 
-    name = "Safe Torque Off"
+    name_template = "Safe Torque Off"
 
     COMMAND_UID = "FSOE_STO"
 
@@ -393,7 +385,7 @@ class STOFunction(SafetyFunctionWithCommand):
 class SS1Function(SafetyFunctionWithCommand):
     """Safe Stop 1 Safety Function."""
 
-    name = "Safe Stop 1 instance {i}"
+    name_template = "Safe Stop 1 instance {i}"
 
     COMMAND_UID = "FSOE_SS1_{i}"
 
@@ -488,7 +480,7 @@ class SS1Function(SafetyFunctionWithCommand):
 class SafeInputsFunction(SafetyFunction):
     """Safe Inputs Safety Function."""
 
-    name = "Safe Inputs"
+    name_template = "Safe Inputs"
 
     SAFE_INPUTS_UID = "FSOE_SAFE_INPUTS_VALUE"
     value: FSoEDictionaryItemInput = safety_field(uid=SAFE_INPUTS_UID, display_name="Value")
@@ -544,7 +536,7 @@ class SafeInputsFunction(SafetyFunction):
 class SOSFunction(SafetyFunctionWithCommand):
     """Safe Operation Stop Safety Function."""
 
-    name = "Safe Operation Stop instance {i}"
+    name_template = "Safe Operation Stop instance {i}"
 
     command: FSoEDictionaryItemInputOutput = safety_field(
         uid="FSOE_SOS_{i}", display_name="Command"
@@ -583,7 +575,7 @@ class SOSFunction(SafetyFunctionWithCommand):
 class SS2Function(SafetyFunctionWithCommand):
     """Safe Stop 2 Safety Function."""
 
-    name = "Safe Stop 2 instance {i}"
+    name_template = "Safe Stop 2 instance {i}"
 
     command: FSoEDictionaryItemInputOutput = safety_field(
         uid="FSOE_SS2_{i}", display_name="Command"
@@ -637,7 +629,7 @@ class SS2Function(SafetyFunctionWithCommand):
 class SOutFunction(SafetyFunctionWithCommand):
     """Safe Output Safety Function."""
 
-    name = "Safe Output"
+    name_template = "Safe Output"
 
     command: FSoEDictionaryItemInputOutput = safety_field(uid="FSOE_SOUT", display_name="Command")
     brake_time_delay: SafetyParameter = safety_field(
@@ -680,7 +672,7 @@ class SOutFunction(SafetyFunctionWithCommand):
 class SPFunction(SafetyFunction):
     """Safe Position Safety Function."""
 
-    name = "Safe Position"
+    name_template = "Safe Position"
 
     value: FSoEDictionaryItemInput = safety_field(uid="FSOE_SAFE_POSITION", display_name="Value")
     tolerance: SafetyParameter = safety_field(
@@ -703,7 +695,7 @@ class SPFunction(SafetyFunction):
 class SVFunction(SafetyFunction):
     """Safe Velocity Safety Function."""
 
-    name = "Safe Velocity"
+    name_template = "Safe Velocity"
 
     value: FSoEDictionaryItemInput = safety_field("FSOE_SAFE_VELOCITY", display_name="Value")
 
@@ -716,7 +708,7 @@ class SVFunction(SafetyFunction):
 class SafeHomingFunction(SafetyFunctionWithCommand):
     """Safe Homing Safety Function."""
 
-    name = "Safe Homing"
+    name_template = "Safe Homing"
 
     command: FSoEDictionaryItemInputOutput = safety_field(
         uid="FSOE_SAFE_HOMING", display_name="Command"
@@ -734,7 +726,7 @@ class SafeHomingFunction(SafetyFunctionWithCommand):
 class SLSFunction(SafetyFunctionWithCommand):
     """Safe Limited Speed Safety Function."""
 
-    name = "Safe Limited Speed instance {i}"
+    name_template = "Safe Limited Speed instance {i}"
 
     command: FSoEDictionaryItemInputOutput = safety_field(
         uid="FSOE_SLS_CMD_{i}", display_name="Command"
@@ -762,7 +754,7 @@ class SLSFunction(SafetyFunctionWithCommand):
 class SSRFunction(SafetyFunctionWithCommand):
     """Safe Speed Range Safety Function."""
 
-    name = "Safe Speed Range instance {i}"
+    name_template = "Safe Speed Range instance {i}"
 
     command: FSoEDictionaryItemInputOutput = safety_field(
         uid="FSOE_SSR_COMMAND_{i}", display_name="Command"
@@ -793,7 +785,7 @@ class SSRFunction(SafetyFunctionWithCommand):
 class SLPFunction(SafetyFunctionWithCommand):
     """Safe Limited Position Safety Function."""
 
-    name = "Safe Limited Position instance {i}"
+    name_template = "Safe Limited Position instance {i}"
 
     command: FSoEDictionaryItemInputOutput = safety_field(
         uid="FSOE_SLP_COMMAND_{i}", display_name="Command"
@@ -825,7 +817,7 @@ class SLPFunction(SafetyFunctionWithCommand):
 class SDIFunction(SafetyFunction):
     """Safe Direction Safety Function."""
 
-    name = "Safe Direction"
+    name_template = "Safe Direction"
 
     command_positive: FSoEDictionaryItemInputOutput = safety_field(
         uid="FSOE_SDI_P", display_name="Command Positive"
@@ -846,7 +838,7 @@ class SDIFunction(SafetyFunction):
 class SLIFunction(SafetyFunctionWithCommand):
     """Safe Limited Increment Safety Function."""
 
-    name = "Safe Limited Increment instance {i}"
+    name_template = "Safe Limited Increment instance {i}"
 
     command: FSoEDictionaryItemInputOutput = safety_field(
         uid="FSOE_SLI_COMMAND_{i}", display_name="Command"
