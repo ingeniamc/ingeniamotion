@@ -23,7 +23,7 @@ if FSOE_MASTER_INSTALLED:
 if TYPE_CHECKING:
     from ingenialink.ethercat.servo import EthercatServo
     from pytest_mock import MockerFixture
-    from summit_testing_framework.pytest_helpers.pytest_output_handler import PytestOutputHandler
+    from summit_testing_framework.session.output_handler import PytestOutputHandler
 
     from ingeniamotion.motion_controller import MotionController
 

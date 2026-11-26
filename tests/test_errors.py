@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from ingenialink.exceptions import ILError
-from summit_testing_framework.connection.reconnect_utils import power_cycle_and_restore
+from summit_testing_framework.servo.recovery import power_cycle_and_restore
 
 from ingeniamotion.errors import (
     COCO_ERROR_QUEUE,
@@ -22,7 +22,7 @@ from ingeniamotion.exceptions import IMErrorQueueNotExistsError
 
 if TYPE_CHECKING:
     from ingenialink.servo import Servo
-    from summit_testing_framework.connection.reconnect_utils import ConnectionWrapper
+    from summit_testing_framework.servo.connection import ConnectionWrapper
     from summit_testing_framework.setups.environment_control import (
         ManualUserEnvironmentController,
     )
@@ -319,7 +319,6 @@ class TestErrors:
         assert power_cycle_and_restore(
             environment=environment,
             connection_wrapper=connection_wrapper,
-            wait_for_drives=False,
             reconnect_drives=True,
             reconnect_timeout=20,
         ), "Power cycle and drive reconnection failed"
@@ -364,7 +363,6 @@ class TestErrors:
         assert power_cycle_and_restore(
             environment=environment,
             connection_wrapper=connection_wrapper,
-            wait_for_drives=False,
             reconnect_drives=True,
             reconnect_timeout=20,
         ), "Power cycle and drive reconnection failed"

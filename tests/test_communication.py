@@ -39,7 +39,7 @@ from tests.dictionaries import SDCP_EXAMPLE_DICT
 from tests.fsoe.conftest import MockNetwork
 
 if TYPE_CHECKING:
-    from summit_testing_framework.setup_fixtures import MotionControllerWrapper
+    from summit_testing_framework.motion_controller.wrapper import MotionControllerWrapper
 
 TEST_ENSEMBLE_FW_FILE = "tests/resources/example_ensemble_fw.zfu"
 

@@ -11,12 +11,12 @@ import pytest
 from ingenialink import Servo
 from ingenialink.dictionary import Interface
 from ingenialink.exceptions import ILRegisterNotFoundError
-from summit_testing_framework import dynamic_loader
 from summit_testing_framework.configuration.conditions import RegisterCondition, all_of, any_of
 from summit_testing_framework.configuration.feedback_constants import (
     FeedbackSelectorRegisters,
     FeedbackSensorType,
 )
+from summit_testing_framework.module_loading import register_local_package
 from summit_testing_framework.pytest_selection.pytest_adapter import apply_marker_results_to_items
 from summit_testing_framework.setups.specifiers import (
     DictionaryType,
@@ -24,6 +24,10 @@ from summit_testing_framework.setups.specifiers import (
 )
 
 from tests.dictionaries import SAMPLE_SAFE_PH1_XDFV3_DICTIONARY
+
+_REPOSITORY_ROOT = Path(__file__).parents[1]
+for _package_name in ("tests", "examples"):
+    register_local_package(_REPOSITORY_ROOT / _package_name)
 
 if TYPE_CHECKING:
     from summit_testing_framework.profilers.stoppable_gaps import StoppableProfilerConfig
@@ -92,19 +96,8 @@ def forbids_biss_c_configuration(part_number: str) -> pytest.MarkDecorator:
 
 
 pytest_plugins = [
-    "summit_testing_framework.pytest_addoptions",
-    "summit_testing_framework.pytest_markers",
-    "summit_testing_framework.setup_fixtures",
-    "summit_testing_framework.profilers.stoppable_gaps",
-    "summit_testing_framework.timeline.plugin",
+    "summit_testing_framework",
 ]
-
-# Pytest runs with importlib import mode, which means that it will run the tests with the installed
-# version of the package. Therefore, modules that are not included in the package cannot be imported
-# in the tests.
-# The issue is solved by dynamically importing them before the tests start. All modules that should
-# be imported and ARE NOT part of the package should be specified here
-_DYNAMIC_MODULES_IMPORT = ["tests", "examples"]
 
 
 class SuppressSpecificLogs(logging.Filter):
@@ -115,19 +108,6 @@ class SuppressSpecificLogs(logging.Filter):
             "Emergency message received from slave" not in message
             and "Error code 0x0000" not in message
         )
-
-
-def pytest_sessionstart(session):
-    """Loads the modules that are not part of the package if import mode is importlib.
-
-    Args:
-        session: session.
-    """
-    if session.config.option.importmode != "importlib":
-        return
-    ingeniamotion_base_path = Path(__file__).parents[1]
-    for module_name in _DYNAMIC_MODULES_IMPORT:
-        dynamic_loader((ingeniamotion_base_path / module_name).resolve())
 
 
 @pytest.hookimpl(tryfirst=True)

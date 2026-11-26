@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import pytest
 from ingenialink.dictionary import Interface
 from ingenialink.servo import DictionaryFactory
-from summit_testing_framework.connection.reconnect_utils import power_cycle_and_restore
+from summit_testing_framework.servo.recovery import power_cycle_and_restore
 from summit_testing_framework.setups.specifiers import PartNumber
 
 from ingeniamotion.fsoe import FSOE_MASTER_INSTALLED, FSoEState
@@ -17,7 +17,7 @@ except ImportError:
 
 if TYPE_CHECKING:
     from ingenialink.ethercat.servo import EthercatServo
-    from summit_testing_framework.connection.reconnect_utils import ConnectionWrapper
+    from summit_testing_framework.servo.connection import ConnectionWrapper
     from summit_testing_framework.setups.descriptors import DriveHwSetup
     from summit_testing_framework.setups.environment_control import (
         ManualUserEnvironmentController,
@@ -79,7 +79,6 @@ def test_no_errors(
     power_cycle_and_restore(
         environment=environment,
         connection_wrapper=connection_wrapper,
-        wait_for_drives=False,
         reconnect_drives=True,
         reconnect_timeout=30,
     )
@@ -105,7 +104,6 @@ def test_get_last_error_overtemp_error(
     power_cycle_and_restore(
         environment=environment,
         connection_wrapper=connection_wrapper,
-        wait_for_drives=False,
         reconnect_drives=True,
         reconnect_timeout=30,
     )
@@ -141,7 +139,6 @@ def test_get_last_error_invalid_map(
     power_cycle_and_restore(
         environment=environment,
         connection_wrapper=connection_wrapper,
-        wait_for_drives=False,
         reconnect_drives=True,
         reconnect_timeout=30,
     )
@@ -182,7 +179,7 @@ def test_get_last_error_invalid_map(
         # Stop the master
         mc.fsoe.stop_master(stop_pdos=True)
         # Power cycle to clear the errors generated
-        environment.power_cycle(wait_for_drives=False, reconnect_drives=True, reconnect_timeout=30)
+        environment.power_cycle(reconnect_drives=True, reconnect_timeout=30)
 
 
 @pytest.mark.fsoe_phase2
