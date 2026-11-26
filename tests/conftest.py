@@ -206,7 +206,7 @@ def axis(motion_node: "MotionNode") -> "Axis":
 
 
 @contextmanager
-def restored_feedback_configuration(axis: "Axis") -> Iterator[None]:
+def restored_feedback_configuration(axis: "Axis") -> Generator[None, None, None]:
     """Restore the feedback configuration read on entry when the block exits."""
     initial = axis.feedbacks.get_configuration()
     try:
