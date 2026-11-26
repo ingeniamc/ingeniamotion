@@ -260,6 +260,7 @@ class Motion:
         error: int = 20,
         timeout: Optional[float] = None,
         interval: Optional[float] = None,
+        on_sample: Optional[Callable[[float, int], None]] = None,
     ) -> None:
         """Set position set point to a target servo and axis, in counts.
 
@@ -278,6 +279,7 @@ class Motion:
                 will wait forever. ``None`` by default.
             interval : If blocking is enabled, interval of time between
                 actual position reads, in seconds. ``None`` by default.
+            on_sample : If blocking is enabled, called with each (time, position) sample.
 
         Raises:
             TypeError: If position is not an int.
@@ -296,7 +298,9 @@ class Motion:
                     axis=axis,
                     drive=self.mc.servo_name(servo),
                 )
-            self.wait_for_position(position, servo, axis, error, timeout, interval)
+            self.wait_for_position(
+                position, servo, axis, error, timeout, interval, on_sample=on_sample
+            )
 
     def set_velocity(
         self,
@@ -681,6 +685,7 @@ class Motion:
         error: int = 20,
         timeout: Optional[float] = None,
         interval: Optional[float] = None,
+        on_sample: Optional[Callable[[float, int], None]] = None,
     ) -> None:
         """Wait until actual position is equal to a target position, with an error.
 
@@ -695,6 +700,9 @@ class Motion:
                 ``None`` by default.
             interval : interval of time between actual position reads,
                 in seconds. ``None`` by default.
+            on_sample : called after each position read with the
+                ``time.monotonic()`` timestamp and the actual position.
+                ``None`` by default.
 
         Raises:
             IMTimeoutError: If the target position is not reached in time.
@@ -709,6 +717,8 @@ class Motion:
             if interval:
                 time.sleep(interval)
             curr_position = self.get_actual_position(servo=servo, axis=axis)
+            if on_sample is not None:
+                on_sample(time.monotonic(), curr_position)
             target_reached = abs(position - curr_position) < abs(error)
             if timeout and (init_time + timeout) < time.time():
                 target_reached = True

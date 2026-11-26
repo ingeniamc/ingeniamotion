@@ -96,6 +96,7 @@ pytest_plugins = [
     "summit_testing_framework.pytest_markers",
     "summit_testing_framework.setup_fixtures",
     "summit_testing_framework.profilers.stoppable_gaps",
+    "summit_testing_framework.timeline.plugin",
 ]
 
 # Pytest runs with importlib import mode, which means that it will run the tests with the installed
