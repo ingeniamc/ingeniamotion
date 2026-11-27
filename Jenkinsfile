@@ -466,6 +466,13 @@ pipeline {
                         label ECAT_NODE
                     }
                     stages {
+                        stage('Clean workspace') {
+                            steps {
+                                script {
+                                    cleanUntracked(excludePatterns: ['.venv*'])
+                                }
+                            }
+                        }
                         stage('Create virtual environments') {
                             steps {
                                 script {
@@ -499,6 +506,13 @@ pipeline {
                         label SIRIUS_NODE
                     }
                     stages {
+                        stage('Clean workspace') {
+                            steps {
+                                script {
+                                    cleanUntracked(excludePatterns: ['.venv*'])
+                                }
+                            }
+                        }
                         stage('Create virtual environments') {
                             steps {
                                 script {
@@ -535,6 +549,13 @@ pipeline {
                         label CAN_NODE
                     }
                     stages {
+                        stage('Clean workspace') {
+                            steps {
+                                script {
+                                    cleanUntracked(excludePatterns: ['.venv*'])
+                                }
+                            }
+                        }
                         stage('Create virtual environments') {
                             steps {
                                 script {
