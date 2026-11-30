@@ -1,8 +1,7 @@
 import contextlib
 import functools
-import weakref
 from collections.abc import Callable, Generator, Mapping, Sequence
-from typing import Any, Optional, TypeVar, cast
+from typing import Any, Generic, Optional, TypeVar, cast
 
 
 class _ExceptionGroupWrapper:
@@ -57,32 +56,108 @@ class ExceptionGroupContextError(ExceptionGroup[Exception]):
 _T = TypeVar("_T")
 
 
+class _WeakLRUDescriptor(Generic[_T]):
+    """Descriptor that creates an independent LRU cache per instance."""
+
+    def __init__(
+        self,
+        func: Callable[..., _T],
+        maxsize: Optional[int],
+        typed: bool,
+    ) -> None:
+        # Original undecorated method
+        self._func = func
+
+        # Configuration passed directly to functools.lru_cache
+        self._maxsize = maxsize
+        self._typed = typed
+
+        # Name used to store the cached method in the instance
+        # Set later by __set_name__
+        self._cache_attribute: Optional[str] = None
+
+        # Preserve the original method's name, documentation, and other metadata
+        functools.update_wrapper(self, func)  # type: ignore[arg-type]
+
+    def __set_name__(self, owner: type[Any], name: str) -> None:
+        """Receive the attribute name when the owner class is created.
+
+        For example:
+
+            class Owner:
+                @weak_lru()
+                def cached_value(self): ...
+
+        Python calls:
+
+            descriptor.__set_name__(Owner, "cached_value")
+        """
+        # Use a separate instance attribute for each decorated method
+        self._cache_attribute = f"__weak_lru_cache_{name}"
+
+    def __get__(
+        self,
+        instance: Any,
+        owner: Optional[type[Any]] = None,
+    ) -> Any:
+        """Return the cached method associated with an instance.
+
+        Raises:
+            RuntimeError: if the descriptor was not initialized
+        """
+        if instance is None:
+            # Accessed through the class, for example Owner.cached_value
+            return self
+
+        if self._cache_attribute is None:
+            # Should not happen during normal use because Python calls
+            # __set_name__ when the class is created
+            raise RuntimeError("weak_lru descriptor has not been initialized")
+
+        try:
+            # Reuse the cache already created for this instance
+            return instance.__dict__[self._cache_attribute]
+        except KeyError:
+            # No cache exists for this instance yet
+            pass
+
+        # Bind the original method to this instance
+        bound_method = self._func.__get__(instance, owner)
+
+        # Create an independent LRU cache for this instance
+        cached_method = functools.lru_cache(
+            maxsize=self._maxsize,
+            typed=self._typed,
+        )(bound_method)
+
+        # Keep the cached method on the instance instead of the class
+        instance.__dict__[self._cache_attribute] = cached_method
+
+        return cached_method
+
+
 def weak_lru(
-    maxsize: Optional[int] = 128, typed: bool = False
+    maxsize: Optional[int] = 128,
+    typed: bool = False,
 ) -> Callable[[Callable[..., _T]], Callable[..., _T]]:
-    """Decorator that allows safe use of lru_cache in class methods.
+    """Cache method results using an independent LRU cache per instance.
+
+    The cache is owned by the instance rather than by the decorated class.
+    Consequently, cached values that reference the instance do not keep it
+    reachable through a class-level cache.
 
     Args:
-        maxsize: maximum size. Defaults to 128.
-        typed: typed. Defaults to False.
+        maxsize: Maximum number of entries retained by each instance.
+            If None, the cache can grow without bound.
+        typed: If True, arguments of different types are cached separately.
 
     Returns:
-        wrapped method.
+        A decorated method with a per-instance LRU cache.
     """
 
     def decorator(func: Callable[..., _T]) -> Callable[..., _T]:
-        ref = weakref.ref
-
-        @functools.lru_cache(maxsize, typed)
-        def _func(_self: Any, /, *args: Any, **kwargs: Any) -> _T:
-            return func(_self(), *args, **kwargs)
-
-        @functools.wraps(func)
-        def wrapper(self: Any, /, *args: Any, **kwargs: Any) -> _T:
-            return _func(ref(self), *args, **kwargs)
-
-        wrapper.cache_clear = _func.cache_clear  # type: ignore[attr-defined]
-        return cast("Callable[..., _T]", wrapper)
+        descriptor = _WeakLRUDescriptor(func, maxsize, typed)
+        return cast("Callable[..., _T]", descriptor)
 
     return decorator
 
