@@ -9,6 +9,7 @@ from ingeniamotion.feedbacks import (
     FeedbacksConfiguration,
     FeedbackSlot,
 )
+from tests.conftest import restored_feedback_configuration
 
 COMMUTATION_FEEDBACK_REGISTER = "COMMU_ANGLE_SENSOR"
 REFERENCE_FEEDBACK_REGISTER = "COMMU_ANGLE_REF_SENSOR"
@@ -843,11 +844,12 @@ def test_set_configuration_reaches_target_without_exceeding_limit(axis: "Axis") 
         state = state.with_encoder_at(slot, encoder)
         assert len(state.active_sensors) <= MAX_SIMULTANEOUS_FEEDBACKS
 
-    for slot, sensor in zip(feedbacks._slots, current_sensors):
-        axis.write(slot.register_uid, sensor)
-    feedbacks.set_configuration(target, current=current)
+    with restored_feedback_configuration(axis):
+        for slot, sensor in zip(feedbacks._slots, current_sensors):
+            axis.write(slot.register_uid, sensor)
+        feedbacks.set_configuration(target, current=current)
 
-    assert tuple(axis.read(slot.register_uid) for slot in feedbacks._slots) == target_sensors
+        assert tuple(axis.read(slot.register_uid) for slot in feedbacks._slots) == target_sensors
 
 
 @pytest.mark.virtual
