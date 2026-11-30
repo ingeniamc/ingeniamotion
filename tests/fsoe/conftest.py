@@ -47,7 +47,7 @@ if TYPE_CHECKING:
     from ingenialink.emcy import EmergencyMessage
     from ingenialink.ethercat.dictionary import EthercatDictionary
     from ingenialink.register import Register
-    from summit_testing_framework.pytest_helpers.pytest_output_handler import PytestOutputHandler
+    from summit_testing_framework.session.output_handler import PytestOutputHandler
 
     from ingeniamotion.fsoe_master import FSoEDictionary
     from ingeniamotion.motion_controller import MotionController

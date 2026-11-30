@@ -39,7 +39,7 @@ from ingeniamotion.pdo import PDONetworkManager, PDOPoller
 from ingeniamotion.wizard_tests.dynamic_forced_phasing import DynamicForcedPhasingReport
 
 if TYPE_CHECKING:
-    from summit_testing_framework.setup_fixtures import MotionControllerWrapper
+    from summit_testing_framework.motion_controller.wrapper import MotionControllerWrapper
 
 
 @pytest.mark.ethernet

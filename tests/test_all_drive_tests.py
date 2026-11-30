@@ -10,7 +10,7 @@ import pytest
 from ingenialink import exceptions
 from ingenialink.drive_context_manager import DriveRegistersValue
 from ingenialink.servo import Servo
-from summit_testing_framework.connection.reconnect_utils import ConnectionWrapper
+from summit_testing_framework.servo.connection import ConnectionWrapper
 from summit_testing_framework.setups.descriptors import DriveHwSetup
 
 from ingeniamotion.enums import PhasingMode, SensorType, SeverityLevel
