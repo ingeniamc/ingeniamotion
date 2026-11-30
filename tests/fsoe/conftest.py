@@ -15,8 +15,8 @@ from ingenialink.dictionary import CanOpenObject, Interface
 from ingenialink.enums.register import RegCyclicType
 from ingenialink.ethercat.network import EthercatNetwork
 from ingenialink.ethercat.register import EthercatRegister
-from ingenialink.ethercat.servo import EthercatServo
 from ingenialink.network import Network
+from ingenialink.pdo import PDOServo
 from ingenialink.pdo_network_manager import PDONetworkManager as ILPDONetworkManager
 from ingenialink.servo import DictionaryFactory, Servo
 from ingenialink.utils._utils import convert_dtype_to_bytes
@@ -46,6 +46,7 @@ if FSOE_MASTER_INSTALLED:
 if TYPE_CHECKING:
     from ingenialink.emcy import EmergencyMessage
     from ingenialink.ethercat.dictionary import EthercatDictionary
+    from ingenialink.ethercat.servo import EthercatServo
     from ingenialink.register import Register
     from summit_testing_framework.session.output_handler import PytestOutputHandler
 
@@ -604,8 +605,9 @@ class MockServo(Servo):
 
         return bytes(value)
 
-    read_rpdo_map_from_slave = EthercatServo.read_rpdo_map_from_slave
-    read_tpdo_map_from_slave = EthercatServo.read_tpdo_map_from_slave
+    _read_pdo_map_from_slave = PDOServo._read_pdo_map_from_slave
+    read_rpdo_map_from_slave = PDOServo.read_rpdo_map_from_slave
+    read_tpdo_map_from_slave = PDOServo.read_tpdo_map_from_slave
 
 
 if FSOE_MASTER_INSTALLED:
