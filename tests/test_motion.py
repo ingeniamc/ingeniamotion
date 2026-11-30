@@ -616,6 +616,14 @@ def test_wait_for_function_timeout(mc, alias, function):
 @pytest.mark.soem
 @pytest.mark.canopen
 @pytest.mark.parametrize("op_mode", [OperationMode.VOLTAGE, OperationMode.CURRENT])
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-843",
+)
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-843",
+)
 def test_set_internal_generator_configuration(
     mc: "MotionController", alias: str, op_mode: "OperationMode"
 ) -> None:
