@@ -25,7 +25,5 @@ jobs:
     uses: CeleraMotion/summit_drives_workflows/.github/workflows/sync-public-mirror.yml@5e4042aa509ca4a14aa599cf7d0fbd1da6e75ad6
     with:
       mirror-repository: ingeniamc/ingeniamotion
-      branches: master,develop
-      sync-tags: false
     secrets:
       mirror_token: ${{ secrets.INGENIAMC_PUBLIC_MIRROR_TOKEN }}
