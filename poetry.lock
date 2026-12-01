@@ -1394,14 +1394,14 @@ reference = "novanta"
 
 [[package]]
 name = "ingenialink"
-version = "7.6.3.post301+pr.1030.b6"
+version = "7.6.3.post259+pr.947.b26"
 description = "IngeniaLink Communications Library"
 optional = false
 python-versions = ">=3.11"
 groups = ["main", "tests"]
 files = [
-    {file = "ingenialink-7.6.3.post301+pr.1030.b6-py3-none-any.whl", hash = "sha256:f6781bcd317b9fda2cd7c356d8851924806df2f11342ff1b99bc1d930a3e3747"},
-    {file = "ingenialink-7.6.3.post301+pr.1030.b6.tar.gz", hash = "sha256:d60100727ddf5f8a431a9bae10ec99b8eac76883113341b6a4c7dacf7b49725a"},
+    {file = "ingenialink-7.6.3.post259+pr.947.b26-py3-none-any.whl", hash = "sha256:496fbb8e136b540e4f312eddbcd1d4941327139c1ec620ce0b4e20a780934daf"},
+    {file = "ingenialink-7.6.3.post259+pr.947.b26.tar.gz", hash = "sha256:e957e7e2250226cf02df999a6252e7b8104b492f89397e6731c6ea33033c2c80"},
 ]
 
 [package.dependencies]
@@ -1413,7 +1413,7 @@ ingenialogger = ">=0.2.1"
 multiping = "1.1.2"
 numpy = ">=1.26.0"
 ping3 = "5.1.5"
-pysoem = ">=1.1.14,<1.2.0"
+pysoem = "1.1.14"
 python-can = "4.6.1"
 
 [package.source]
@@ -3326,14 +3326,14 @@ testing = ["covdefaults (>=2.3)", "coverage (>=7.6.1)", "pytest-mock (>=3.14)"]
 
 [[package]]
 name = "pytest-mock"
-version = "3.15.1"
+version = "3.17.0"
 description = "Thin-wrapper around the mock package for easier use with pytest"
 optional = false
-python-versions = ">=3.9"
+python-versions = ">=3.10"
 groups = ["tests"]
 files = [
-    {file = "pytest_mock-3.15.1-py3-none-any.whl", hash = "sha256:0a25e2eb88fe5168d535041d09a4529a188176ae608a6d249ee65abc0949630d"},
-    {file = "pytest_mock-3.15.1.tar.gz", hash = "sha256:1849a238f6f396da19762269de72cb1814ab44416fa73a8686deac10b0d87a0f"},
+    {file = "pytest_mock-3.17.0-py3-none-any.whl", hash = "sha256:1b82aa4b37137248bd687055e109723debeb07b489de1565297dc9589c5f2d6b"},
+    {file = "pytest_mock-3.17.0.tar.gz", hash = "sha256:e36576e0985e01027e999891e7a966c67822d40c89ef1b4c8b6e22737e3590b4"},
 ]
 
 [package.dependencies]
@@ -4793,4 +4793,4 @@ fsoe = ["fsoe_master"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "ab08cb86cee065ddb7bd549d09437de1e69428cd1d0edbb44696cd130c4c5b70"
+content-hash = "4280bf7e85005a5f0b35bd77ed142e653188eeed52128229825c9fc5819ee7d9"
