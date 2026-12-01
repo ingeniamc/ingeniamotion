@@ -121,7 +121,7 @@ pytest-console-scripts = "==1.4.1"
 pytest-subtests = "==0.15.0"
 matplotlib = "==3.11.2"
 summit-testing-framework = {version = "0.3.1.post1307+develop.6ea1d2c"}
-ingenialink = {version = "7.6.3.post368+pr.1030.b13"}
+ingenialink = {version = "7.6.3.post370+pr.1030.b14"}
 virtual_drive = "==0.1.2"
 
 # -----------------------------------------------------------------------
