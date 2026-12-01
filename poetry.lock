@@ -4378,13 +4378,13 @@ test = ["pytest"]
 
 [[package]]
 name = "summit-testing-framework"
-version = "0.3.1.post1300+pr.219.b14"
+version = "0.3.1.post1305+pr.224.b3"
 description = "Testing framework for Novanta drives"
 optional = false
 python-versions = ">=3.11"
 groups = ["tests"]
 files = [
-    {file = "summit_testing_framework-0.3.1.post1300+pr.219.b14-py3-none-any.whl", hash = "sha256:c88b2aab3e342423da5e89179ef96c2d72be5165096aefe94ef4aabb633e96e5"},
+    {file = "summit_testing_framework-0.3.1.post1305+pr.224.b3-py3-none-any.whl", hash = "sha256:4a0bb1ff6b9c54e6107402d46aa83e95e699d960e9cb45b0a2105dede43d0f89"},
 ]
 
 [package.dependencies]
@@ -4793,4 +4793,4 @@ fsoe = ["fsoe_master"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "e1bca7d016b597e027c0f5e42c6a8bf6e06cce97f38cd0a72ffbe9ccee678514"
+content-hash = "333a9851e3e0086a69f0298d842a4a5d6e3e5d9a97753fb7923837496c193863"
