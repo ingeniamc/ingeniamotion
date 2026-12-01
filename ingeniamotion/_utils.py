@@ -107,8 +107,8 @@ class _WeakLRUDescriptor(Generic[_T]):
             RuntimeError: if the descriptor was not initialized
         """
         if instance is None:
-            # Accessed through the class, for example Owner.cached_value
-            return self
+            # Plain function keeps the original signature introspectable.
+            return self._func
 
         if self._cache_attribute is None:
             # Should not happen during normal use because Python calls
