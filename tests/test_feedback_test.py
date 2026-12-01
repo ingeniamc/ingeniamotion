@@ -132,12 +132,14 @@ def test_generate_output_different_cases(
     assert result == expected_output
 
 
-class FeedbackSelectorTracker:
+class FeedbackSelectorGuard:
     """Record the drive feedback selectors after every register access.
 
     Subscribing to the servo register updates makes every intermediate state visible,
     so a sequence of writes that momentarily exceeds the drive feedback limit can be
     detected even if the initial and final states are valid.
+
+    On exit, the feedback configuration read on entry is restored.
     """
 
     def __init__(self, mc: MotionController, servo: Servo, alias: str, axis: int) -> None:
@@ -147,7 +149,7 @@ class FeedbackSelectorTracker:
         self._state = FeedbacksConfiguration.from_axis_feedbacks(self._feedbacks)
         self.history = [self._state]
 
-    def __enter__(self) -> "FeedbackSelectorTracker":
+    def __enter__(self) -> "FeedbackSelectorGuard":
         self._servo.register_update_subscribe(self._on_register_update)
         logger.info("Feedback selector tracking started: %s", self._state)
         return self
@@ -158,7 +160,10 @@ class FeedbackSelectorTracker:
         exc_value: Optional[BaseException],
         traceback: Optional[TracebackType],
     ) -> None:
-        self._servo.register_update_unsubscribe(self._on_register_update)
+        try:
+            self._feedbacks.set_configuration(self.initial_state)
+        finally:
+            self._servo.register_update_unsubscribe(self._on_register_update)
         exception_name = exc_type.__name__ if exc_type is not None else "none"
         logger.info(
             "Feedback selector tracking stopped (exception=%s):\n%s",
@@ -671,7 +676,7 @@ def test_feedback_test_respects_the_drive_feedback_limit_across_configurations(
         )
         with subtests.test(msg=msg):
             feedback_test = DigitalIncremental1Test(mc, alias, axis)
-            with FeedbackSelectorTracker(mc, servo, alias, axis) as tracker:
+            with FeedbackSelectorGuard(mc, servo, alias, axis) as tracker:
                 feedbacks.set_configuration(configuration)
                 assert _configuration_sensor_types(tracker.final_state, feedbacks) == (
                     _configuration_sensor_types(configuration, feedbacks)
@@ -684,5 +689,5 @@ def test_feedback_test_respects_the_drive_feedback_limit_across_configurations(
                 f"{tracker.format_history()}"
             )
             assert _configuration_sensor_types(tracker.final_state, feedbacks) == (
-                _configuration_sensor_types(configuration, feedbacks)
+                _configuration_sensor_types(tracker.initial_state, feedbacks)
             )
