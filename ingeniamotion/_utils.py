@@ -62,6 +62,7 @@ class _WeakLRUDescriptor(Generic[_T]):
     def __init__(
         self,
         func: Callable[..., _T],
+        # *,
         maxsize: Optional[int],
         typed: bool,
     ) -> None:
@@ -158,6 +159,39 @@ def weak_lru(
     def decorator(func: Callable[..., _T]) -> Callable[..., _T]:
         descriptor = _WeakLRUDescriptor(func, maxsize, typed)
         return cast("Callable[..., _T]", descriptor)
+
+    return decorator
+
+
+class _WeakLRUProperty(property):
+    def __init__(
+        self,
+        func: Callable[..., _T],
+        *,
+        maxsize: Optional[int],
+        typed: bool,
+    ) -> None:
+        # Original undecorated method
+        self._func = func
+        self._descriptor = _WeakLRUDescriptor(func, maxsize=maxsize, typed=typed)
+
+    def __set_name__(self, owner: type[Any], name: str) -> None:
+        super().__set_name__(owner, name)  # type: ignore[misc]
+        self._descriptor.__set_name__(owner, name)
+
+    def __get__(self, instance: Any, owner: Optional[type[Any]] = None) -> Any:
+        if instance is None:
+            return self
+        return self._descriptor.__get__(instance, owner)()
+
+
+def weak_lru_property(
+    *,
+    maxsize: Optional[int] = 128,
+    typed: bool = False,
+) -> Callable[[Callable[..., _T]], _WeakLRUProperty]:
+    def decorator(func: Callable[..., _T]) -> _WeakLRUProperty:
+        return _WeakLRUProperty(func, maxsize=maxsize, typed=typed)
 
     return decorator
 

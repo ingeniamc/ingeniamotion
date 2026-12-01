@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from ingeniamotion._utils import map_exceptions, weak_lru
+from ingeniamotion._utils import map_exceptions, weak_lru, weak_lru_property
 from ingeniamotion.exceptions import IMErrorQueueNotExistsError, IMStatusWordError
 
 
@@ -17,6 +17,11 @@ class ExpensiveCalculator:
     def compute(self, x):
         self.calls += 1
         return x * self.factor
+
+    @weak_lru_property()
+    def prop(self):
+        self.calls += 1
+        return self.factor * 2
 
 
 def test_weak_lru_cache():
@@ -169,6 +174,97 @@ def test_weak_lru_cache_does_not_retain_instance():
     calculator_ref = weakref.ref(calculator)
 
     assert calculator.compute(5) == 50
+
+    del calculator
+    gc.collect()
+
+    assert calculator_ref() is None
+
+
+def test_weak_lru_property():
+    """Test that weak_lru_property returns the value and caches it per instance."""
+    a = ExpensiveCalculator(10)
+    assert a.prop == 20
+    assert a.prop == 20
+    assert a.calls == 1
+
+
+def test_weak_lru_property_is_independent_per_instance() -> None:
+    """Test that weak_lru_property caches the value independently for each instance."""
+    first_calculator = ExpensiveCalculator(10)
+    second_calculator = ExpensiveCalculator(20)
+
+    assert first_calculator.prop == 20
+    assert second_calculator.prop == 40
+
+    assert first_calculator.prop == 20
+    assert second_calculator.prop == 40
+
+    assert first_calculator.calls == 1
+    assert second_calculator.calls == 1
+
+
+def test_weak_lru_property_accessed_through_class_returns_property() -> None:
+    """Test that accessing weak_lru_property through the class returns the property object."""
+    assert isinstance(ExpensiveCalculator.prop, property)
+
+
+def test_weak_lru_property_rejects_assignment() -> None:
+    """Test that assigning to a weak_lru_property raises AttributeError."""
+    calculator = ExpensiveCalculator(10)
+
+    with pytest.raises(AttributeError):
+        calculator.prop = 5
+
+
+def test_weak_lru_property_maxsize_zero_disables_caching() -> None:
+    """Test that weak_lru_property with maxsize=0 recomputes the value on every access."""
+
+    class Calculator:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        @weak_lru_property(maxsize=0)
+        def value(self) -> int:
+            self.calls += 1
+            return self.calls
+
+    calculator = Calculator()
+
+    assert calculator.value == 1
+    assert calculator.value == 2
+    assert calculator.calls == 2
+
+
+def test_weak_lru_property_does_not_cache_exceptions() -> None:
+    """Test that an exception raised by weak_lru_property is not cached."""
+
+    class Calculator:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        @weak_lru_property()
+        def value(self) -> int:
+            self.calls += 1
+            if self.calls == 1:
+                raise ValueError("first access fails")
+            return 7
+
+    calculator = Calculator()
+
+    with pytest.raises(ValueError):
+        _ = calculator.value
+
+    assert calculator.value == 7
+    assert calculator.calls == 2
+
+
+def test_weak_lru_property_does_not_keep_instance_alive() -> None:
+    """A weakly cached property should not keep its instance alive after use."""
+    calculator = ExpensiveCalculator(10)
+    calculator_ref = weakref.ref(calculator)
+
+    assert calculator.prop == 20
 
     del calculator
     gc.collect()
