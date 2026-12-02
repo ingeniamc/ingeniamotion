@@ -389,6 +389,11 @@ pipeline {
                                 archiveArtifacts artifacts: "dist/*"
                             }
                         }
+                        stage('Publish Novanta PyPi') {
+                            steps {
+                                publishNovantaPyPi('dist/*')
+                            }
+                        }
                         stage('Verification and Documentation') {
                             steps {
                                 script {
@@ -429,11 +434,6 @@ pipeline {
                                     checks['failFast'] = false
                                     parallel checks
                                 }
-                            }
-                        }
-                        stage('Publish Novanta PyPi') {
-                            steps {
-                                publishNovantaPyPi('dist/*')
                             }
                         }
                         stage('Publish PyPi') {
