@@ -1394,14 +1394,14 @@ reference = "novanta"
 
 [[package]]
 name = "ingenialink"
-version = "7.6.3.post370+pr.1030.b14"
+version = "7.6.3.post373+pr.1030.b16"
 description = "IngeniaLink Communications Library"
 optional = false
 python-versions = ">=3.11"
 groups = ["main", "tests"]
 files = [
-    {file = "ingenialink-7.6.3.post370+pr.1030.b14-py3-none-any.whl", hash = "sha256:886657229883928a76d4200d95b6fd574b329189a6047c91a8fa97412f42820a"},
-    {file = "ingenialink-7.6.3.post370+pr.1030.b14.tar.gz", hash = "sha256:9696b4e6b3dea1b10dfab5df96a057019e7f28e944ea45cc8cc51f5e1b96e8c5"},
+    {file = "ingenialink-7.6.3.post373+pr.1030.b16-py3-none-any.whl", hash = "sha256:ccba33df540a5397849b28217dcb3c9faa10dbe8ad9d89cfe245211fd74c698d"},
+    {file = "ingenialink-7.6.3.post373+pr.1030.b16.tar.gz", hash = "sha256:fed92ad7b1dd68118c15560b3dfc01b8cc1c7c1455afe19c0b2fed44fe3a4b11"},
 ]
 
 [package.dependencies]
@@ -4793,4 +4793,4 @@ fsoe = ["fsoe_master"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "19312ca2db623c936a3b507e578dfc0fa592e9d515b8fbacb8abc165d714778c"
+content-hash = "56b955cbe6219a68c3c61326ea589740b3477c3fe19da54a66d6ecd8cb78fdce"
