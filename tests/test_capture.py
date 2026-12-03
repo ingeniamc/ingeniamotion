@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 from ingenialink.dictionary import Interface
 from ingenialink.exceptions import ILError, ILRegisterNotFoundError
+from ingenialogger import get_logger
 
 from ingeniamotion.capture import MotionNodeCapture
 from ingeniamotion.enums import (
@@ -24,6 +25,11 @@ if TYPE_CHECKING:
     from pytest_mock import MockerFixture
 
     from ingeniamotion.motion_node import MotionNode
+
+logger = get_logger(__name__)
+
+# Maximum time to wait for a monitoring trigger before failing instead of hanging.
+MONITORING_READ_TIMEOUT_S = 60
 
 
 def reset_monitoring_cache(motion_node: "MotionNode") -> None:
@@ -178,6 +184,13 @@ def test_create_monitoring_edge_trigger(
         trigger_value=trigger_value,
         servo=alias,
     )
+    logger.info(
+        "Monitoring configured: mode=%s, config=%s, trigger_value=%s, total_time=%.3f s",
+        trigger_mode.name,
+        trigger_config.name,
+        trigger_value,
+        total_time,
+    )
     mc.motion.move_to_position(int(values_list[0] * samples), alias)
     mc.motion.motor_enable(alias)
     mc.capture.enable_monitoring_disturbance(servo=alias)
@@ -190,11 +203,16 @@ def test_create_monitoring_edge_trigger(
         while init + i * quarter_total_time > time.time():
             pass
         value = int(values_list[i] * samples)
+        logger.info("Moving to position %d (step %d of 3)", value, i)
         mc.motion.move_to_position(value, alias)
         expected_signal[i * quarter_num_samples : (i + 1) * quarter_num_samples] = value
 
-    data = monitoring.read_monitoring_data()
-    assert len(data[0]) == len(expected_signal)
+    logger.info("Reading monitoring data (timeout=%s s)", MONITORING_READ_TIMEOUT_S)
+    data = monitoring.read_monitoring_data(timeout=MONITORING_READ_TIMEOUT_S)
+    logger.info("Read %d samples", len(data[0]))
+    assert len(data[0]) == len(expected_signal), (
+        f"Monitoring trigger was not reached within {MONITORING_READ_TIMEOUT_S} s"
+    )
     assert __compare_signals(expected_signal, data[0])
 
 
@@ -257,8 +275,10 @@ def test_create_monitoring_trigger_delay(
         expected_signal[:-trigger_delay_samples] = 0
     else:
         expected_signal[-trigger_delay_samples:] = value
-    data = monitoring.read_monitoring_data()
-    assert len(data[0]) == len(expected_signal)
+    data = monitoring.read_monitoring_data(timeout=MONITORING_READ_TIMEOUT_S)
+    assert len(data[0]) == len(expected_signal), (
+        f"Monitoring trigger was not reached within {MONITORING_READ_TIMEOUT_S} s"
+    )
     assert __compare_signals(expected_signal, data[0])
 
 

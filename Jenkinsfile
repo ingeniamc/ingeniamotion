@@ -1,4 +1,4 @@
-@Library('cicd-lib@4bc6d597d700d427b65e29b58fae14aba4ac6af5') _
+@Library('cicd-lib@4dbf825') _
 
 import python.VirtualEnvironment
 import python.VEnvManager
@@ -402,42 +402,45 @@ pipeline {
                                 publishPyPi('dist/*')
                             }
                         }
-                        stage('Make a static type analysis') {
+                        stage('Verification and Documentation') {
                             steps {
                                 script {
-                                    venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
-                                        venv.run("poetry run poe type")
+                                    def checks = [:]
+                                    checks['Type analysis'] = {
+                                        stage('Make a static type analysis') {
+                                            venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
+                                                venv.run("poetry run poe type")
+                                            }
+                                        }
                                     }
-                                }
-                            }
-                        }
-                        stage('Check formatting') {
-                            steps {
-                                script {
-                                    venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
-                                        venv.run("poetry run poe format")
+                                    checks['Formatting'] = {
+                                        stage('Check formatting') {
+                                            venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
+                                                venv.run("poetry run poe format")
+                                            }
+                                        }
                                     }
-                                }
-                            }
-                        }
-                        stage('Run Linux Docker tests') {
-                            when {
-                                expression { LINUX_DOCKER_TESTS.anyShouldRun() }
-                            }
-                            steps {
-                                script {
-                                    LINUX_DOCKER_TESTS.runTestStages()
-                                }
-                            }
-                        }
-                        stage('Generate documentation') {
-                            steps {
-                                script {
-                                    venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
-                                        venv.run("poetry run poe docs")
+                                    checks['Linux tests'] = {
+                                        stage('Run Linux Docker tests') {
+                                            if (LINUX_DOCKER_TESTS.anyShouldRun()) {
+                                                LINUX_DOCKER_TESTS.runTestStages()
+                                            } else {
+                                                org.jenkinsci.plugins.pipeline.modeldefinition.Utils
+                                                    .markStageSkippedForConditional('Run Linux Docker tests')
+                                            }
+                                        }
                                     }
-                                    venvManager.copyFromWorkingFolder("_docs/")
-                                    archiveArtifacts artifacts: '_docs/**'
+                                    checks['Documentation'] = {
+                                        stage('Generate documentation') {
+                                            venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
+                                                venv.run("poetry run poe docs")
+                                            }
+                                            venvManager.copyFromWorkingFolder("_docs/")
+                                            archiveArtifacts artifacts: '_docs/**'
+                                        }
+                                    }
+                                    checks['failFast'] = false
+                                    parallel checks
                                 }
                             }
                         }
