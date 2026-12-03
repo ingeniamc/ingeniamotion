@@ -760,6 +760,9 @@ def test_map_safety_input_output_random(
     fw_ranges=[(None, "2.9.1")],
     skip_reason="https://novantamotion.atlassian.net/browse/COMOCOAPP-597",
 )
+@pytest.mark.selection_coverage_exception(
+    issue="https://novantamotion.atlassian.net/browse/INGM-760"
+)
 def test_map_all_safety_functions(
     mc_with_fsoe_with_sra_and_feedback_scenario: tuple[MotionController, "FSoEMasterHandler"],
     timeout_for_data_sra: float,

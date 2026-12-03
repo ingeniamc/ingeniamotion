@@ -361,6 +361,10 @@ def test_set_position(mc, alias, position_value):
     specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
     skip_reason="https://novantamotion.atlassian.net/browse/INGM-800",
 )
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-800",
+)
 def test_move_position(mc, alias, position_value, timeline: "Tracing"):
     pos_res = mc.configuration.get_position_feedback_resolution(servo=alias)
     mc.motion.set_operation_mode(OperationMode.PROFILE_POSITION, servo=alias)
@@ -507,6 +511,10 @@ def test_ramp_step_callback(ramp_method):
     specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
     skip_reason="https://novantamotion.atlassian.net/browse/INGM-814",
 )
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-814",
+)
 def test_get_actual_position(mc: "MotionController", alias: str, position_value: int) -> None:
     position_resolution = mc.configuration.get_position_feedback_resolution(servo=alias)
     mc.motion.set_operation_mode(OperationMode.PROFILE_POSITION, servo=alias)
@@ -553,6 +561,10 @@ def test_get_actual_position(mc: "MotionController", alias: str, position_value:
 )
 @pytest.mark.not_valid_for_specifier(
     specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-802",
+)
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
     skip_reason="https://novantamotion.atlassian.net/browse/INGM-802",
 )
 def test_get_actual_velocity(servo, mc, alias, velocity_value):
@@ -616,6 +628,14 @@ def test_wait_for_function_timeout(mc, alias, function):
 @pytest.mark.soem
 @pytest.mark.canopen
 @pytest.mark.parametrize("op_mode", [OperationMode.VOLTAGE, OperationMode.CURRENT])
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-843",
+)
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-843",
+)
 def test_set_internal_generator_configuration(
     mc: "MotionController", alias: str, op_mode: "OperationMode"
 ) -> None:
@@ -635,6 +655,10 @@ def test_set_internal_generator_configuration(
 )
 @pytest.mark.not_valid_for_specifier(
     specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-808",
+)
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
     skip_reason="https://novantamotion.atlassian.net/browse/INGM-808",
 )
 def test_internal_generator_saw_tooth_move(
@@ -668,6 +692,10 @@ def test_internal_generator_saw_tooth_move(
 @pytest.mark.parametrize("direction", [-1, 1])
 @pytest.mark.not_valid_for_specifier(
     specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-812",
+)
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
     skip_reason="https://novantamotion.atlassian.net/browse/INGM-812",
 )
 def test_internal_generator_constant_move(
