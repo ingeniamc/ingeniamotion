@@ -19,11 +19,6 @@ class _WeakLRUMethod(Protocol[_ResultT_co]):
     def cache_info(self) -> Any: ...
 
 
-def _cache_attribute_name(owner: type, name: str) -> str:
-    # Owner-qualified so a subclass override does not share the parent's cache slot.
-    return f"__weak_lru_cache_{owner.__qualname__}_{name}"
-
-
 class _WeakLRUDescriptor(staticmethod):  # type: ignore[type-arg]
     """Gives each instance its own LRU cache for the decorated method.
 
@@ -39,7 +34,8 @@ class _WeakLRUDescriptor(staticmethod):  # type: ignore[type-arg]
         self._cache_attribute = ""
 
     def __set_name__(self, owner: type, name: str) -> None:
-        self._cache_attribute = _cache_attribute_name(owner, name)
+        # Owner-qualified so a subclass override does not share the parent's cache slot.
+        self._cache_attribute = f"__weak_lru_cache_{owner.__qualname__}_{name}"
 
     def __get__(self, instance: Any, _owner: Optional[type] = None) -> Any:
         # Plain function on class access keeps the original signature introspectable.
