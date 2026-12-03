@@ -2,8 +2,8 @@ import contextlib
 from collections.abc import Callable, Generator, Mapping, Sequence
 from typing import cast
 
-from ingeniamotion.weak_lru import weak_lru as weak_lru
-from ingeniamotion.weak_lru import weak_lru_property as weak_lru_property
+from ingeniamotion._weak_lru import weak_lru as weak_lru
+from ingeniamotion._weak_lru import weak_lru_property as weak_lru_property
 
 
 class _ExceptionGroupWrapper:

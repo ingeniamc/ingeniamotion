@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel
 
-from ingeniamotion.weak_lru import weak_lru, weak_lru_property
+from ingeniamotion._weak_lru import weak_lru, weak_lru_property
 
 
 class _Counter:
