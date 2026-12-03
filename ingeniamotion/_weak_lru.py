@@ -1,4 +1,4 @@
-"""Per-instance LRU cache decorators. Shared copy: edit here and run sync_weak_lru.ps1."""
+"""Per-instance LRU cache decorators."""
 
 import functools
 from collections.abc import Callable
