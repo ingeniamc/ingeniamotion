@@ -3358,22 +3358,6 @@ files = [
 pytest = "*"
 
 [[package]]
-name = "pytest-rerunfailures"
-version = "16.7"
-description = "pytest plugin to re-run tests to eliminate flaky failures"
-optional = false
-python-versions = ">=3.10"
-groups = ["tests"]
-files = [
-    {file = "pytest_rerunfailures-16.7-py3-none-any.whl", hash = "sha256:edf1886209c2b7dafe35b5bf1708d6ec40ccf6c6b357f0f02807efcec0204c99"},
-    {file = "pytest_rerunfailures-16.7.tar.gz", hash = "sha256:6956ddfb65ca1d07e7e3d99e2c5359d82300f4cb062e6049563bd2c106f72d5c"},
-]
-
-[package.dependencies]
-packaging = ">=17.1"
-pytest = ">=8.2,<8.2.2 || >8.2.2"
-
-[[package]]
 name = "pytest-subtests"
 version = "0.15.0"
 description = "unittest subTest() support and subtests fixture"
@@ -4793,4 +4777,4 @@ fsoe = ["fsoe_master"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "0061c38d4a14fa4651af932915367ac9c21dce1301c9745751a2f5dd6faa9caa"
+content-hash = "db31564c1f2905544a1aa916b8a25d0209189beddc9790c951169ce05c64c7a5"
