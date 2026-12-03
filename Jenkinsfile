@@ -394,6 +394,14 @@ pipeline {
                                 publishNovantaPyPi('dist/*')
                             }
                         }
+                        stage('Publish PyPi') {
+                            when {
+                                branch 'master'
+                            }
+                            steps {
+                                publishPyPi('dist/*')
+                            }
+                        }
                         stage('Verification and Documentation') {
                             steps {
                                 script {
@@ -434,14 +442,6 @@ pipeline {
                                     checks['failFast'] = false
                                     parallel checks
                                 }
-                            }
-                        }
-                        stage('Publish PyPi') {
-                            when {
-                                branch 'master'
-                            }
-                            steps {
-                                publishPyPi('dist/*')
                             }
                         }
                         stage('Publish documentation') {
