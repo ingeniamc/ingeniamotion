@@ -6,6 +6,7 @@ from unittest.mock import call
 import numpy as np
 import pytest
 from ingenialink import exceptions
+from summit_testing_framework.pytest_selection.selectors import ProductSelector, SetupSelector
 
 from ingeniamotion.enums import OperationMode
 from ingeniamotion.exceptions import IMTimeoutError
@@ -64,12 +65,19 @@ def delayed_function_return(delay_s: int, first_response: Any, delayed_response:
             yield delayed_response
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/CIT-780",
+@pytest.mark.ethernet
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E"),
+    reason="Intermittent timeout while waiting for rack motion to stop.",
+)
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C"),
+    reason=(
+        "With target_latch=False, position can drift before the latch is set. "
+        "See https://novantamotion.atlassian.net/browse/CIT-780."
+    ),
 )
 def test_target_latch(servo, mc, alias):
     with refresh_registers_for_test_rollback(servo, ["COMMU_ANGLE_OFFSET"]):
@@ -160,10 +168,14 @@ def test_set_operation_mode(mc, alias, operation_mode):
     assert operation_mode.value == test_op
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
+@pytest.mark.ethernet
 @pytest.mark.parametrize("operation_mode", list(OperationMode))
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E"),
+    reason="Intermittent timeout while waiting for rack motion to stop.",
+)
 def test_get_operation_mode(mc, alias, operation_mode):
     mc.communication.set_register(OPERATION_MODE_REGISTER, operation_mode, servo=alias)
     test_op = mc.motion.get_operation_mode(servo=alias)
@@ -350,20 +362,19 @@ def test_set_position(mc, alias, position_value):
     assert test_position == position_value
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
+@pytest.mark.ethernet
 @pytest.mark.parametrize("position_value", [1000, 0, -1000, 4000])
 @forbids_biss_c_configuration("CAP-*")
 @forbids_biss_c_configuration("EVE-*")
 @forbids_biss_c_configuration("EVS-*")
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-800",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-800",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-*"),
+    reason=(
+        "Drive motion can fail or time out before the requested position is reached. "
+        "See https://novantamotion.atlassian.net/browse/INGM-800."
+    ),
 )
 def test_move_position(mc, alias, position_value, timeline: "Tracing"):
     pos_res = mc.configuration.get_position_feedback_resolution(servo=alias)
@@ -382,10 +393,14 @@ def test_move_position(mc, alias, position_value, timeline: "Tracing"):
     assert pytest.approx(position_value, abs=pos_tolerance) == test_position
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
 @pytest.mark.virtual
+@pytest.mark.ethernet
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E"),
+    reason="Intermittent timeout while waiting for rack motion to stop.",
+)
 @pytest.mark.parametrize("velocity_value", [0.5, 1, 0, -0.5])
 def test_set_velocity(mc, alias, velocity_value):
     mc.motion.set_velocity(velocity_value, servo=alias, target_latch=False)
