@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   reminders:
-    uses: CeleraMotion/summit_drives_workflows/.github/workflows/remind-pr-reviewers.yml@v1.4.0
+    uses: CeleraMotion/summit_drives_workflows/.github/workflows/remind-pr-reviewers.yml@b9da6787ed698feadf0fbdc7446e9424ec4dc376
     with:
       dry-run: false
       business_days: 3

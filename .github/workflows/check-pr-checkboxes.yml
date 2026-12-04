@@ -5,6 +5,8 @@ on:
     types: [opened, edited, synchronize, reopened, ready_for_review]
   issue_comment:
     types: [created, edited, deleted]
+  pull_request_review_comment:
+    types: [created, edited, deleted]
 
 permissions:
   issues: read
@@ -13,4 +15,4 @@ permissions:
 
 jobs:
   check-checkboxes:
-    uses: CeleraMotion/summit_drives_workflows/.github/workflows/check-pr-checkboxes.yml@v1.4.0
+    uses: CeleraMotion/summit_drives_workflows/.github/workflows/check-pr-checkboxes.yml@b9da6787ed698feadf0fbdc7446e9424ec4dc376
