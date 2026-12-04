@@ -1,4 +1,4 @@
-@Library('cicd-lib@dbc65b7b68455cecdcaa6df32e7fcbe95c8fd0d4') _
+@Library('cicd-lib@3bb0c3f') _
 
 import python.VirtualEnvironment
 import python.VEnvManager
@@ -146,7 +146,7 @@ def pipelineParams = PyTestParams.pytestParams(this, currentBuild, [
         default: PyTestParams.BooleanParameterDefault.TRUE_ONLY_ON_DEVELOP_BRANCH,
     ],
     ignoreFlakyConfig: [
-        default: PyTestParams.BooleanParameterDefault.TRUE_ONLY_ON_PULL_REQUEST,
+        default: PyTestParams.BooleanParameterDefault.TRUE_ONLY_ON_NON_DEVELOP_MASTER_BRANCH,
     ],
     checkStateScopeConfig: [
         default: 'session',
