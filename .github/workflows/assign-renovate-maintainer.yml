@@ -21,6 +21,6 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.pull_request.user.login == 'ingeniajenkins'
-    uses: CeleraMotion/summit_drives_workflows/.github/workflows/assign-pr-maintainer.yml@b9da6787ed698feadf0fbdc7446e9424ec4dc376
+    uses: CeleraMotion/summit_drives_workflows/.github/workflows/assign-pr-maintainer.yml@43332724df7b0b91f6f8adc413d85a50727c0caf
     with:
       pr-number: ${{ github.event.pull_request.number || inputs.pr_number }}

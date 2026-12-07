@@ -13,4 +13,4 @@ permissions:
 
 jobs:
   sync-pr:
-    uses: CeleraMotion/summit_drives_workflows/.github/workflows/release-develop-sync.yml@b9da6787ed698feadf0fbdc7446e9424ec4dc376
+    uses: CeleraMotion/summit_drives_workflows/.github/workflows/release-develop-sync.yml@43332724df7b0b91f6f8adc413d85a50727c0caf
