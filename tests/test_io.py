@@ -6,6 +6,7 @@ from summit_testing_framework.setups import (
 
 from ingeniamotion.enums import GPI, GPO, DigitalVoltageLevel, GPIOPolarity
 from ingeniamotion.exceptions import IMError
+from tests.conftest import wait_for
 
 
 @pytest.mark.virtual
@@ -72,6 +73,11 @@ def test_get_gpi_voltage_level(mc, alias, environment, setup_specifier):
     environment.set_gpi(number=4, value=True)
     mc.communication.set_register("IO_IN_POLARITY", 0, servo=alias)
 
+    # Suspected settling delay after set_gpi (CIT-787)
+    wait_for(
+        lambda: mc.communication.get_register("IO_IN_VALUE", servo=alias) == 0b1010,
+        message="IO_IN_VALUE did not reach 0b1010 after set_gpi",
+    )
     assert mc.communication.get_register("IO_IN_VALUE", servo=alias) == 0b1010
 
     assert mc.io.get_gpi_voltage_level(GPI.GPI1, servo=alias) == DigitalVoltageLevel.LOW
