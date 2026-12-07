@@ -185,6 +185,16 @@ def axis(motion_node: "MotionNode") -> "Axis":
     return motion_node.get_axis(1)
 
 
+@contextmanager
+def restored_feedback_configuration(axis: "Axis") -> Generator[None, None, None]:
+    """Restore the feedback configuration read on entry when the block exits."""
+    initial = axis.feedbacks.get_configuration()
+    try:
+        yield
+    finally:
+        axis.feedbacks.set_configuration(initial)
+
+
 # https://novantamotion.atlassian.net/browse/CIT-401
 def timeout_loop(
     timeout_sec: float, other: Optional[Exception | Callable[[], Exception]] = None

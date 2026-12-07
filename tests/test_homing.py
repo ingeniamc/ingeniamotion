@@ -155,6 +155,10 @@ def test_set_homing_timeout(mc: "MotionController", alias: str, homing_timeout: 
     specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
     skip_reason="https://novantamotion.atlassian.net/browse/INGM-815",
 )
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-842",
+)
 def test_homing_on_current_position(
     servo: "Servo", mc: "MotionController", alias: str, homing_offset: int
 ) -> None:
@@ -177,6 +181,14 @@ def test_homing_on_current_position(
 @pytest.mark.canopen
 @pytest.mark.usefixtures("initial_position")
 @pytest.mark.parametrize("direction", [1, 0])
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-839",
+)
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-839",
+)
 def test_homing_on_switch_limit(
     servo: "Servo", mc: "MotionController", alias: str, direction: int
 ) -> None:
@@ -229,6 +241,14 @@ def test_homing_on_switch_limit(
 @pytest.mark.soem
 @pytest.mark.canopen
 @pytest.mark.usefixtures("initial_position")
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-840",
+)
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-840",
+)
 def test_homing_on_switch_limit_timeout(servo: "Servo", mc: "MotionController", alias: str) -> None:
     with refresh_registers_for_test_rollback(
         servo,
@@ -439,6 +459,14 @@ def test_homing_on_index_pulse(
 @pytest.mark.canopen
 @pytest.mark.usefixtures("initial_position")
 @pytest.mark.parametrize("direction", [1, 0])
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-841",
+)
+@pytest.mark.not_valid_for_specifier(
+    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
+    skip_reason="https://novantamotion.atlassian.net/browse/INGM-841",
+)
 def test_homing_on_switch_limit_and_index_pulse(
     servo: "Servo", mc: "MotionController", alias: str, direction: int
 ) -> None:

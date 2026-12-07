@@ -372,6 +372,9 @@ class TestFeedbackScenario0:
         fw_ranges=[(None, "2.9.1")],
         skip_reason="https://novantamotion.atlassian.net/browse/COMOCOAPP-597",
     )
+    @pytest.mark.selection_coverage_exception(
+        issue="https://novantamotion.atlassian.net/browse/INGM-760"
+    )
     def test_safe_input_mapped_to_ss2_not_allowed(
         self,
         configured_handler: tuple["MotionController", "FSoEMasterHandler"],
