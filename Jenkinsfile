@@ -145,7 +145,7 @@ def pipelineParams = PyTestParams.pytestParams(this, currentBuild, [
     profilersConfig: [
         default: PyTestParams.BooleanParameterDefault.TRUE_ONLY_ON_DEVELOP_BRANCH,
     ],
-    ignoreFlakyConfig: [
+    flakyFailuresNonBlockingConfig: [
         default: PyTestParams.BooleanParameterDefault.TRUE_ONLY_ON_NON_DEVELOP_MASTER_BRANCH,
     ],
     checkStateScopeConfig: [
@@ -229,7 +229,9 @@ pipeline {
                         logLevel: PyTestParams.readValue(params, 'pytestLoggingLevel'),
                         useTimeline: PyTestParams.readValue(params, 'timeline', env, currentBuild),
                         useProfilers: PyTestParams.readValue(params, 'profilers', env, currentBuild),
-                        ignoreFlaky: PyTestParams.readValue(params, 'ignoreFlaky', env, currentBuild)
+                        flakyFailuresNonBlocking: PyTestParams.readValue(
+                            params, 'flakyFailuresNonBlocking', env, currentBuild
+                        )
                     )
                     def wiresharkLogging = PyTestParams.readValue(params, 'wiresharkLogging', env, currentBuild)
 
