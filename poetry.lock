@@ -1270,15 +1270,15 @@ woff = ["brotli (>=1.2.1) ; platform_python_implementation == \"CPython\"", "bro
 
 [[package]]
 name = "fsoe-master"
-version = "0.2.1.post37+develop.f22e268"
+version = "0.2.1.post48+develop.277b4d2"
 description = "FSoE Master Library"
 optional = true
-python-versions = ">=3.9"
+python-versions = ">=3.11"
 groups = ["main"]
 markers = "extra == \"fsoe\""
 files = [
-    {file = "fsoe_master-0.2.1.post37+develop.f22e268-cp39-abi3-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:e0aa026a67fb728a8f739e8976af23e8b85d7cfcbea9321f8a20104e4c3c8a5b"},
-    {file = "fsoe_master-0.2.1.post37+develop.f22e268-cp39-abi3-win_amd64.whl", hash = "sha256:47d9cefc67e68ba9fa27108034401b515b160652ae11c616744f99ba06cad840"},
+    {file = "fsoe_master-0.2.1.post48+develop.277b4d2-cp311-abi3-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:62b4aa820d8c801e3b7f6765e27ca9d77ca89de7b49bc402b52d19281192cea9"},
+    {file = "fsoe_master-0.2.1.post48+develop.277b4d2-cp311-abi3-win_amd64.whl", hash = "sha256:6bd9fc4009e6176b02b65d6244fb98c7b42a346fe7b198a1d1d29b5b887d5bac"},
 ]
 
 [package.source]
@@ -4793,4 +4793,4 @@ fsoe = ["fsoe_master"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "8e3269354acaa099432c90d56a1c682c54d9b896f655e1c10aac4411c0be7f53"
+content-hash = "ea90e502f0928ed1e3ea99c68a84eda40c6e8a3ac0852c36a8b21e9d9629ff91"
