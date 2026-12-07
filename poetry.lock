@@ -3358,22 +3358,6 @@ files = [
 pytest = "*"
 
 [[package]]
-name = "pytest-rerunfailures"
-version = "16.7"
-description = "pytest plugin to re-run tests to eliminate flaky failures"
-optional = false
-python-versions = ">=3.10"
-groups = ["tests"]
-files = [
-    {file = "pytest_rerunfailures-16.7-py3-none-any.whl", hash = "sha256:edf1886209c2b7dafe35b5bf1708d6ec40ccf6c6b357f0f02807efcec0204c99"},
-    {file = "pytest_rerunfailures-16.7.tar.gz", hash = "sha256:6956ddfb65ca1d07e7e3d99e2c5359d82300f4cb062e6049563bd2c106f72d5c"},
-]
-
-[package.dependencies]
-packaging = ">=17.1"
-pytest = ">=8.2,<8.2.2 || >8.2.2"
-
-[[package]]
 name = "pytest-subtests"
 version = "0.15.0"
 description = "unittest subTest() support and subtests fixture"
@@ -4378,13 +4362,13 @@ test = ["pytest"]
 
 [[package]]
 name = "summit-testing-framework"
-version = "0.3.1.post1310+develop.e2e5016"
+version = "0.3.1.post1358+pr.225.b22"
 description = "Testing framework for Novanta drives"
 optional = false
 python-versions = ">=3.11"
 groups = ["tests"]
 files = [
-    {file = "summit_testing_framework-0.3.1.post1310+develop.e2e5016-py3-none-any.whl", hash = "sha256:e86e8c431d51316096ba756d5d53245224a5c1cb1c343a949472502315f7691a"},
+    {file = "summit_testing_framework-0.3.1.post1358+pr.225.b22-py3-none-any.whl", hash = "sha256:cf0efc0c22846e33d8a7970482d595a33597365d5721ca1b18e414682aef0eba"},
 ]
 
 [package.dependencies]
@@ -4793,4 +4777,4 @@ fsoe = ["fsoe_master"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "ea90e502f0928ed1e3ea99c68a84eda40c6e8a3ac0852c36a8b21e9d9629ff91"
+content-hash = "a5a4643861250cb43fd342ce3191e74658587090a9bbcbc116acc70c547d7da3"

@@ -1,4 +1,4 @@
-@Library('cicd-lib@4dbf825') _
+@Library('cicd-lib@f25b875801211defa3047830bdb6da93ec08814a') _
 
 import python.VirtualEnvironment
 import python.VEnvManager
@@ -145,6 +145,9 @@ def pipelineParams = PyTestParams.pytestParams(this, currentBuild, [
     profilersConfig: [
         default: PyTestParams.BooleanParameterDefault.TRUE_ONLY_ON_DEVELOP_BRANCH,
     ],
+    flakyFailuresNonBlockingConfig: [
+        default: PyTestParams.BooleanParameterDefault.TRUE_ONLY_ON_NON_DEVELOP_MASTER_BRANCH,
+    ],
     checkStateScopeConfig: [
         default: 'session',
     ],
@@ -225,7 +228,10 @@ pipeline {
                         testSelectionRepeatCount: PyTestParams.readValue(params, 'pytestRepeatCounts'),
                         logLevel: PyTestParams.readValue(params, 'pytestLoggingLevel'),
                         useTimeline: PyTestParams.readValue(params, 'timeline', env, currentBuild),
-                        useProfilers: PyTestParams.readValue(params, 'profilers', env, currentBuild)
+                        useProfilers: PyTestParams.readValue(params, 'profilers', env, currentBuild),
+                        flakyFailuresNonBlocking: PyTestParams.readValue(
+                            params, 'flakyFailuresNonBlocking', env, currentBuild
+                        )
                     )
                     def wiresharkLogging = PyTestParams.readValue(params, 'wiresharkLogging', env, currentBuild)
 

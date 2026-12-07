@@ -3,6 +3,7 @@ import time
 from typing import TYPE_CHECKING, Optional
 
 import pytest
+from summit_testing_framework.pytest_selection.selectors import ProductSelector
 
 from ingeniamotion.enums import HomingMode, OperationMode, SensorType
 from ingeniamotion.homing import Homing
@@ -151,13 +152,13 @@ def test_set_homing_timeout(mc: "MotionController", alias: str, homing_timeout: 
 @pytest.mark.canopen
 @pytest.mark.parametrize("homing_offset", [0, 1000])
 @pytest.mark.usefixtures("initial_position")
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-815",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-842",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-*"),
+    reason=(
+        "Intermittent homing timeout before target position is reached. "
+        "See https://novantamotion.atlassian.net/browse/INGM-815 and "
+        "https://novantamotion.atlassian.net/browse/INGM-842."
+    ),
 )
 def test_homing_on_current_position(
     servo: "Servo", mc: "MotionController", alias: str, homing_offset: int
@@ -181,13 +182,12 @@ def test_homing_on_current_position(
 @pytest.mark.canopen
 @pytest.mark.usefixtures("initial_position")
 @pytest.mark.parametrize("direction", [1, 0])
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-839",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-839",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-*"),
+    reason=(
+        "Homing motion intermittently times out before the target position is reached. "
+        "See https://novantamotion.atlassian.net/browse/INGM-839."
+    ),
 )
 def test_homing_on_switch_limit(
     servo: "Servo", mc: "MotionController", alias: str, direction: int
@@ -241,13 +241,12 @@ def test_homing_on_switch_limit(
 @pytest.mark.soem
 @pytest.mark.canopen
 @pytest.mark.usefixtures("initial_position")
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-840",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-840",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-*"),
+    reason=(
+        "Homing motion intermittently times out before the target position is reached. "
+        "See https://novantamotion.atlassian.net/browse/INGM-840."
+    ),
 )
 def test_homing_on_switch_limit_timeout(servo: "Servo", mc: "MotionController", alias: str) -> None:
     with refresh_registers_for_test_rollback(
@@ -459,13 +458,12 @@ def test_homing_on_index_pulse(
 @pytest.mark.canopen
 @pytest.mark.usefixtures("initial_position")
 @pytest.mark.parametrize("direction", [1, 0])
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-841",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-841",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-*"),
+    reason=(
+        "Homing motion intermittently times out before the target position is reached. "
+        "See https://novantamotion.atlassian.net/browse/INGM-841."
+    ),
 )
 def test_homing_on_switch_limit_and_index_pulse(
     servo: "Servo", mc: "MotionController", alias: str, direction: int

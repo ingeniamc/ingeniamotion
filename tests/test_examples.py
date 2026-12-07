@@ -7,6 +7,7 @@ from ingenialink import CanBaudrate, CanDevice
 from ingenialink.ethercat.network import EthercatNetwork
 from ingenialink.exceptions import ILFirmwareLoadError
 from ingenialink.pdo import PDOMap, RPDOMap, TPDOMap
+from summit_testing_framework.pytest_selection.selectors import SetupSelector
 from summit_testing_framework.setups.descriptors import (
     DriveCanOpenSetup,
     DriveEcatSetup,
@@ -373,9 +374,11 @@ def test_safety_torque_off_example(
 
 
 @pytest.mark.fsoe_phase2
-@pytest.mark.flaky(
-    reruns=1, reruns_delay=1
-)  # https://novantamotion.atlassian.net/browse/SACOAPP-255
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.ECAT_DEN_S_NET_E_SETUP"),
+    reason="Intermittent safety mapping example failure. "
+    "See https://novantamotion.atlassian.net/browse/SACOAPP-255.",
+)
 def test_safety_mapping_example(
     setup_descriptor: DriveEcatSetup,
     mc_with_reconnect_force_restore: "MotionControllerWrapper",
