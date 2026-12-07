@@ -240,6 +240,30 @@ def timeout_loop(
         iteration += 1
 
 
+def wait_for(
+    predicate: Callable[[], bool],
+    timeout_sec: float = 5.0,
+    poll_interval_sec: float = 0.1,
+    message: str = "Condition not met within timeout",
+) -> None:
+    """Poll a predicate until it returns True.
+
+    Args:
+        predicate: Callable returning True when the condition is met.
+        timeout_sec: Maximum seconds to wait.
+        poll_interval_sec: Seconds between predicate calls.
+        message: Assertion message raised on timeout.
+
+    Raises:
+        AssertionError: If the predicate does not return True before the timeout.
+    """
+    deadline = time.monotonic() + timeout_sec
+    while not predicate():
+        if time.monotonic() > deadline:
+            raise AssertionError(message)
+        time.sleep(poll_interval_sec)
+
+
 @pytest.fixture(scope="session")
 def stoppable_profiler_config() -> "StoppableProfilerConfig":
     """Provide the stoppable profiler configuration for ingeniamotion.
