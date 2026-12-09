@@ -674,7 +674,7 @@ class TestsPDONetworksTracker:
             self.servos = []
 
             self._pdo_manager = TestsPDONetworksTracker.MockILPDONetworkManager(self)
-            self._EthercatNetwork__exceptions_in_thread = 0
+            self._exceptions_in_thread = 0
             self._pdo_manager.subscribe_to_exceptions(self._pdo_thread_exception_handler)
             self._pdo_thread_status_observers = []
 

@@ -297,7 +297,7 @@ def test_start_master_without_configuring_pdos(
     mc.capture.pdo.start_pdos(refresh_rate=refresh_rate, servo=alias)
     time.sleep(2 * refresh_rate)
     assert len(exceptions) == 1
-    assert "Please, check that the safe PDOs are correctly mapped" in str(exceptions[0])
+    assert "Please, check that the PDO maps are correctly configured" in str(exceptions[0])
 
     mc.fsoe.stop_master(stop_pdos=True)
 
