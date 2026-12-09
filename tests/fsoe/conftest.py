@@ -604,7 +604,6 @@ class MockServo(Servo):
 
         return bytes(value)
 
-    _read_pdo_map_from_slave = EthercatServo._read_pdo_map_from_slave
     read_rpdo_map_from_slave = EthercatServo.read_rpdo_map_from_slave
     read_tpdo_map_from_slave = EthercatServo.read_tpdo_map_from_slave
 

@@ -1,4 +1,5 @@
 import pytest
+from summit_testing_framework.pytest_selection.selectors import SetupSelector
 from summit_testing_framework.setups import (
     MultiRackServiceConfigSpecifier,
     RackServiceConfigSpecifier,
@@ -60,6 +61,10 @@ def test_set_get_gpi_polarity(mc, alias, gpi_id, polarity):
 @pytest.mark.not_valid_for_specifier(
     specifier="tests.setups.rack_specifiers.SIRIUS_SETUP",
     skip_reason="https://novantamotion.atlassian.net/browse/CIT-880",
+)
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E"),
+    reason="Intermittent timeout while waiting for rack motion to stop.",
 )
 def test_get_gpi_voltage_level(mc, alias, environment, setup_specifier):
     if not isinstance(

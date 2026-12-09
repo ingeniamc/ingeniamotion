@@ -1,4 +1,4 @@
-@Library('cicd-lib@c73896f') _
+@Library('cicd-lib@f25b875801211defa3047830bdb6da93ec08814a') _
 
 import python.VirtualEnvironment
 import python.VEnvManager
@@ -145,6 +145,9 @@ def pipelineParams = PyTestParams.pytestParams(this, currentBuild, [
     profilersConfig: [
         default: PyTestParams.BooleanParameterDefault.TRUE_ONLY_ON_DEVELOP_BRANCH,
     ],
+    flakyFailuresNonBlockingConfig: [
+        default: PyTestParams.BooleanParameterDefault.TRUE_ONLY_ON_NON_DEVELOP_MASTER_BRANCH,
+    ],
     checkStateScopeConfig: [
         default: 'session',
     ],
@@ -225,7 +228,10 @@ pipeline {
                         testSelectionRepeatCount: PyTestParams.readValue(params, 'pytestRepeatCounts'),
                         logLevel: PyTestParams.readValue(params, 'pytestLoggingLevel'),
                         useTimeline: PyTestParams.readValue(params, 'timeline', env, currentBuild),
-                        useProfilers: PyTestParams.readValue(params, 'profilers', env, currentBuild)
+                        useProfilers: PyTestParams.readValue(params, 'profilers', env, currentBuild),
+                        flakyFailuresNonBlocking: PyTestParams.readValue(
+                            params, 'flakyFailuresNonBlocking', env, currentBuild
+                        )
                     )
                     def wiresharkLogging = PyTestParams.readValue(params, 'wiresharkLogging', env, currentBuild)
 
@@ -277,7 +283,7 @@ pipeline {
                     testManager.echoTestGroupsSummary()
                     testManager.collectTestsForDashboard()
                     testManager.resolveSessions()
-                    testManager.calculateSelectionCoverage(false) // https://novantamotion.atlassian.net/browse/CIT-977
+                    testManager.calculateSelectionCoverage()
                     testManager.generateTestDashboard()
                 }
             }
@@ -402,42 +408,45 @@ pipeline {
                                 publishPyPi('dist/*')
                             }
                         }
-                        stage('Make a static type analysis') {
+                        stage('Verification and Documentation') {
                             steps {
                                 script {
-                                    venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
-                                        venv.run("poetry run poe type")
+                                    def checks = [:]
+                                    checks['Type analysis'] = {
+                                        stage('Make a static type analysis') {
+                                            venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
+                                                venv.run("poetry run poe type")
+                                            }
+                                        }
                                     }
-                                }
-                            }
-                        }
-                        stage('Check formatting') {
-                            steps {
-                                script {
-                                    venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
-                                        venv.run("poetry run poe format")
+                                    checks['Formatting'] = {
+                                        stage('Check formatting') {
+                                            venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
+                                                venv.run("poetry run poe format")
+                                            }
+                                        }
                                     }
-                                }
-                            }
-                        }
-                        stage('Run Linux Docker tests') {
-                            when {
-                                expression { LINUX_DOCKER_TESTS.anyShouldRun() }
-                            }
-                            steps {
-                                script {
-                                    LINUX_DOCKER_TESTS.runTestStages()
-                                }
-                            }
-                        }
-                        stage('Generate documentation') {
-                            steps {
-                                script {
-                                    venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
-                                        venv.run("poetry run poe docs")
+                                    checks['Linux tests'] = {
+                                        stage('Run Linux Docker tests') {
+                                            if (LINUX_DOCKER_TESTS.anyShouldRun()) {
+                                                LINUX_DOCKER_TESTS.runTestStages()
+                                            } else {
+                                                org.jenkinsci.plugins.pipeline.modeldefinition.Utils
+                                                    .markStageSkippedForConditional('Run Linux Docker tests')
+                                            }
+                                        }
                                     }
-                                    venvManager.copyFromWorkingFolder("_docs/")
-                                    archiveArtifacts artifacts: '_docs/**'
+                                    checks['Documentation'] = {
+                                        stage('Generate documentation') {
+                                            venvManager.withPython(DEFAULT_PYTHON_VERSION) { venv ->
+                                                venv.run("poetry run poe docs")
+                                            }
+                                            venvManager.copyFromWorkingFolder("_docs/")
+                                            archiveArtifacts artifacts: '_docs/**'
+                                        }
+                                    }
+                                    checks['failFast'] = false
+                                    parallel checks
                                 }
                             }
                         }

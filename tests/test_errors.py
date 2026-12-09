@@ -464,7 +464,9 @@ class TestErrors:
     @pytest.mark.ethernet
     @pytest.mark.soem
     @pytest.mark.canopen
-    @pytest.mark.not_valid_for_product(part_number="EVE-*")
+    @pytest.mark.not_valid_for_product(
+        part_number="EVE-*", skip_reason="Everest has no system warnings"
+    )
     def test_error_queue_get_error_by_index_system_warning(
         self, servo: "Servo", generate_drive_warning: int
     ) -> None:
