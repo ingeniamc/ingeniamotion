@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Optional
 from ingenialink import Register
 from ingenialink.dictionary import Dictionary, DictionaryError
 
-from ingeniamotion._utils import weak_lru
+from ingeniamotion._utils import weak_lru, weak_lru_property
 from ingeniamotion.exceptions import (
     IMError,
     IMErrorQueueNotExistsError,
@@ -262,12 +262,14 @@ class ServoErrorQueue:
         """
         return self.__read_int_reg(self.__total_error_reg)
 
-    @property
-    @weak_lru()
+    @weak_lru_property()
     def max_number_of_errors_in_buffer(self) -> int:
         """The maximum number of errors in the buffer from the servo's error queue.
 
         If more errors occur. oldest ones are discarded.
+
+        Returns:
+            int: Maximum number of errors kept in the buffer.
         """
         return self.descriptor.max_index_request + 1
 
