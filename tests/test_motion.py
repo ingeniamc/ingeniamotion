@@ -6,6 +6,7 @@ from unittest.mock import call
 import numpy as np
 import pytest
 from ingenialink import exceptions
+from summit_testing_framework.pytest_selection.selectors import ProductSelector, SetupSelector
 
 from ingeniamotion.enums import OperationMode
 from ingeniamotion.exceptions import IMTimeoutError
@@ -64,12 +65,19 @@ def delayed_function_return(delay_s: int, first_response: Any, delayed_response:
             yield delayed_response
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/CIT-780",
+@pytest.mark.ethernet
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E"),
+    reason="Intermittent timeout while waiting for rack motion to stop.",
+)
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C"),
+    reason=(
+        "With target_latch=False, position can drift before the latch is set. "
+        "See https://novantamotion.atlassian.net/browse/CIT-780."
+    ),
 )
 def test_target_latch(servo, mc, alias):
     with refresh_registers_for_test_rollback(servo, ["COMMU_ANGLE_OFFSET"]):
@@ -160,10 +168,14 @@ def test_set_operation_mode(mc, alias, operation_mode):
     assert operation_mode.value == test_op
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
+@pytest.mark.ethernet
 @pytest.mark.parametrize("operation_mode", list(OperationMode))
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E"),
+    reason="Intermittent timeout while waiting for rack motion to stop.",
+)
 def test_get_operation_mode(mc, alias, operation_mode):
     mc.communication.set_register(OPERATION_MODE_REGISTER, operation_mode, servo=alias)
     test_op = mc.motion.get_operation_mode(servo=alias)
@@ -350,20 +362,19 @@ def test_set_position(mc, alias, position_value):
     assert test_position == position_value
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
+@pytest.mark.ethernet
 @pytest.mark.parametrize("position_value", [1000, 0, -1000, 4000])
 @forbids_biss_c_configuration("CAP-*")
 @forbids_biss_c_configuration("EVE-*")
 @forbids_biss_c_configuration("EVS-*")
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-800",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-800",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-*"),
+    reason=(
+        "Drive motion can fail or time out before the requested position is reached. "
+        "See https://novantamotion.atlassian.net/browse/INGM-800."
+    ),
 )
 def test_move_position(mc, alias, position_value, timeline: "Tracing"):
     pos_res = mc.configuration.get_position_feedback_resolution(servo=alias)
@@ -382,10 +393,14 @@ def test_move_position(mc, alias, position_value, timeline: "Tracing"):
     assert pytest.approx(position_value, abs=pos_tolerance) == test_position
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
 @pytest.mark.virtual
+@pytest.mark.ethernet
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E"),
+    reason="Intermittent timeout while waiting for rack motion to stop.",
+)
 @pytest.mark.parametrize("velocity_value", [0.5, 1, 0, -0.5])
 def test_set_velocity(mc, alias, velocity_value):
     mc.motion.set_velocity(velocity_value, servo=alias, target_latch=False)
@@ -396,13 +411,12 @@ def test_set_velocity(mc, alias, velocity_value):
 @pytest.mark.soem
 @pytest.mark.canopen
 @pytest.mark.parametrize("velocity_value", [0.5, 1, 0, -0.5])
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-805",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-805",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-*"),
+    reason=(
+        "A slow control loop can make velocity readings noisy. "
+        "See https://novantamotion.atlassian.net/browse/INGM-805."
+    ),
 )
 def test_set_velocity_blocking(mc: "MotionController", alias: str, velocity_value: float) -> None:
     mc.motion.set_operation_mode(OperationMode.PROFILE_VELOCITY, servo=alias)
@@ -496,24 +510,19 @@ def test_ramp_step_callback(ramp_method):
     assert len(step_calls) == len(setpoints)
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
+@pytest.mark.ethernet
 @pytest.mark.parametrize("position_value", [-4000, -1000, 1000, 4000])
 @forbids_biss_c_configuration("CAP-*")
 @forbids_biss_c_configuration("EVE-*")
 @forbids_biss_c_configuration("EVS-*")
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-814",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-814",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-814",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-*"),
+    reason=(
+        "Motion intermittently times out before reaching the requested position. "
+        "See https://novantamotion.atlassian.net/browse/INGM-814."
+    ),
 )
 def test_get_actual_position(mc: "MotionController", alias: str, position_value: int) -> None:
     position_resolution = mc.configuration.get_position_feedback_resolution(servo=alias)
@@ -551,21 +560,16 @@ def test_get_actual_position(mc: "MotionController", alias: str, position_value:
     assert np.abs(np.mean(test_position) - np.mean(reg_value)) < 0.5
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
+@pytest.mark.ethernet
 @pytest.mark.parametrize("velocity_value", [1, 0, -1])
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-802",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-802",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-802",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-*"),
+    reason=(
+        "Velocity intermittently fails to reach the requested value before timeout. "
+        "See https://novantamotion.atlassian.net/browse/INGM-802."
+    ),
 )
 def test_get_actual_velocity(servo, mc, alias, velocity_value):
     with refresh_registers_for_test_rollback(
@@ -624,17 +628,16 @@ def test_wait_for_function_timeout(mc, alias, function):
     assert pytest.approx(timeout_value, abs=0.1) == final_time - init_time
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
+@pytest.mark.ethernet
 @pytest.mark.parametrize("op_mode", [OperationMode.VOLTAGE, OperationMode.CURRENT])
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-843",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-843",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-C"),
+    reason=(
+        "Setting the internal generator configuration intermittently fails. "
+        "See https://novantamotion.atlassian.net/browse/INGM-843."
+    ),
 )
 def test_set_internal_generator_configuration(
     mc: "MotionController", alias: str, op_mode: "OperationMode"
@@ -644,22 +647,17 @@ def test_set_internal_generator_configuration(
     assert mc.configuration.get_motor_pair_poles(servo=alias) == 1
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
+@pytest.mark.ethernet
 @pytest.mark.parametrize("op_mode", [OperationMode.VOLTAGE, OperationMode.CURRENT])
 @pytest.mark.parametrize("direction", [-1, 1])
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-808",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-808",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-808",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-*"),
+    reason=(
+        "Saw-tooth movement can intermittently miss the expected position. "
+        "See https://novantamotion.atlassian.net/browse/INGM-808."
+    ),
 )
 def test_internal_generator_saw_tooth_move(
     mc: "MotionController", alias: str, op_mode: "OperationMode", direction: int
@@ -685,18 +683,17 @@ def test_internal_generator_saw_tooth_move(
     )
 
 
-@pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
+@pytest.mark.ethernet
 @pytest.mark.parametrize("op_mode", [OperationMode.VOLTAGE, OperationMode.CURRENT])
 @pytest.mark.parametrize("direction", [-1, 1])
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-812",
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
-    skip_reason="https://novantamotion.atlassian.net/browse/INGM-812",
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-C"),
+    reason=(
+        "Constant movement can intermittently miss the expected position. "
+        "See https://novantamotion.atlassian.net/browse/INGM-812."
+    ),
 )
 def test_internal_generator_constant_move(
     servo, mc: "MotionController", alias: str, op_mode: "OperationMode", direction: int

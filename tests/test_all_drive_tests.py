@@ -10,6 +10,11 @@ import pytest
 from ingenialink import exceptions
 from ingenialink.drive_context_manager import DriveRegistersValue
 from ingenialink.servo import Servo
+from summit_testing_framework.configuration.conditions import RegisterCondition, all_of
+from summit_testing_framework.configuration.feedback_constants import (
+    FeedbackSelectorRegisters,
+    FeedbackSensorType,
+)
 from summit_testing_framework.servo.connection import ConnectionWrapper
 from summit_testing_framework.setups.descriptors import DriveHwSetup
 
@@ -669,23 +674,17 @@ def test_current_ramp_up(
 @pytest.mark.soem
 @pytest.mark.canopen
 @pytest.mark.ethernet
-# Replace it with https://novantamotion.atlassian.net/browse/CIT-812
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ECAT_SETUP@EVE-XCR-E",
-    skip_reason=(
-        "Dynamic phasing can be used only if commutation and reference feedback "
-        "sensor have the same absolute encoder set"
+@pytest.mark.requires_configuration(
+    condition=all_of(
+        RegisterCondition(
+            reg_uid=FeedbackSelectorRegisters.COMMUTATION.value,
+            reg_value=FeedbackSensorType.ABS1,
+        ),
+        RegisterCondition(
+            reg_uid=FeedbackSelectorRegisters.REFERENCE.value,
+            reg_value=FeedbackSensorType.ABS1,
+        ),
     ),
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C",
-    skip_reason=(
-        "Dynamic phasing can be used only if commutation and reference feedback "
-        "sensor have the same absolute encoder set"
-    ),
-)
-@pytest.mark.not_valid_for_specifier(
-    specifier="tests.setups.rack_specifiers.ETH_SETUP@EVE-XCR-C",
     skip_reason=(
         "Dynamic phasing can be used only if commutation and reference feedback "
         "sensor have the same absolute encoder set"

@@ -1,9 +1,10 @@
 name: Release to develop sync
 
 on:
-  push:
-    branches:
-      - "release/**"
+  schedule:
+    # Every 2 days at 06:00 UTC. Day-of-month resets at month boundaries.
+    - cron: "0 6 */2 * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,4 +13,4 @@ permissions:
 
 jobs:
   sync-pr:
-    uses: CeleraMotion/summit_drives_workflows/.github/workflows/release-develop-sync.yml@v1.4.0
+    uses: CeleraMotion/summit_drives_workflows/.github/workflows/release-develop-sync.yml@43332724df7b0b91f6f8adc413d85a50727c0caf

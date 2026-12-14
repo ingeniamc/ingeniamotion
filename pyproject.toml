@@ -33,7 +33,7 @@ Documentation = "https://distext.ingeniamc.com/doc/ingeniamotion/latest/"
 Source = "https://github.com/ingeniamc/ingeniamotion"
 
 [project.optional-dependencies]
-fsoe = ["fsoe_master==0.2.1.dev56+release.0.2.62f3985"]
+fsoe = ["fsoe_master==0.2.1.post48+develop.277b4d2"]
 
 [tool.poetry]
 version = "0.0.0"  # placeholder. Actual version is managed by setuptools_scm.
@@ -116,11 +116,10 @@ pytest-env = "==1.1.5"
 pytest-cov = "==7.1.0"
 pytest-mock = "==3.17.0"
 pytest-repeat = "==0.9.4"
-pytest-rerunfailures = "==16.7"
 pytest-console-scripts = "==1.4.1"
 pytest-subtests = "==0.15.0"
 matplotlib = "==3.11.2"
-summit-testing-framework = {version = "0.3.1.post1310+develop.e2e5016"}
+summit-testing-framework = {version = "0.3.1.post1358+pr.225.b22"}
 ingenialink = {version = "7.6.3.post259+pr.947.b26"}
 virtual_drive = "==0.1.2"
 

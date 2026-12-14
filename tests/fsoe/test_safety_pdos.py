@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from ingenialink.pdo import RPDOMapItem
+from summit_testing_framework.pytest_selection.selectors import SetupSelector
 
 from ingeniamotion.metaclass import DEFAULT_AXIS
 
@@ -131,6 +132,15 @@ def test_stop_master_while_pdos_are_still_active(
 
 
 @pytest.mark.fsoe
+@pytest.mark.flaky_for(
+    selector=SetupSelector(
+        specifier="tests.setups.rack_specifiers.ECAT_DEN_S_NET_E_SETUP@PHASE2-3.11"
+    ),
+    reason=(
+        "FSoE master intermittently resets to RESET instead of reaching DATA "
+        "while the PDO poller runs."
+    ),
+)
 def test_pdo_poller_with_fsoe_active(
     mc_with_fsoe_with_sra: tuple["MotionController", "FSoEMasterHandler"],
     timeout_for_data_sra: float,

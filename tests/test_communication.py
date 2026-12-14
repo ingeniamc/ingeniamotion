@@ -21,6 +21,7 @@ from ingenialink.exceptions import ILError
 from ingenialink.network import SlaveInfo
 from ingenialink.servo import ServoState
 from ingenialink.utils.event import create_event
+from summit_testing_framework.pytest_selection.selectors import ProductSelector
 from summit_testing_framework.setups.descriptors import (
     DriveCanOpenSetup,
     DriveEcatSetup,
@@ -809,8 +810,12 @@ def test_subscribe_register_updates(mc: "MotionController", alias: str) -> None:
 
 @pytest.mark.canopen
 @pytest.mark.soem
-@pytest.mark.not_valid_for_product(
-    part_number="EVE-XCR-E", skip_reason="https://novantamotion.atlassian.net/browse/DRIVSUS-392"
+@pytest.mark.flaky_for(
+    selector=ProductSelector(part_number="EVE-XCR-E"),
+    reason=(
+        "Intermittent unexpected EMCY codes instead of 0x3231. "
+        "See https://novantamotion.atlassian.net/browse/DRIVSUS-392."
+    ),
 )
 def test_emcy_callback(mc: "MotionController", alias: str) -> None:
     emcy_test = EmcyTest()
