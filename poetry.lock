@@ -1270,15 +1270,15 @@ woff = ["brotli (>=1.2.1) ; platform_python_implementation == \"CPython\"", "bro
 
 [[package]]
 name = "fsoe-master"
-version = "0.2.1.post48+develop.277b4d2"
+version = "0.2.1.post53+develop.4039d0f"
 description = "FSoE Master Library"
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
 markers = "extra == \"fsoe\""
 files = [
-    {file = "fsoe_master-0.2.1.post48+develop.277b4d2-cp311-abi3-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:62b4aa820d8c801e3b7f6765e27ca9d77ca89de7b49bc402b52d19281192cea9"},
-    {file = "fsoe_master-0.2.1.post48+develop.277b4d2-cp311-abi3-win_amd64.whl", hash = "sha256:6bd9fc4009e6176b02b65d6244fb98c7b42a346fe7b198a1d1d29b5b887d5bac"},
+    {file = "fsoe_master-0.2.1.post53+develop.4039d0f-cp311-abi3-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:805c74969f11cf56e1aac82d10beffbce62f95453fe4f9d9db129289800d79bb"},
+    {file = "fsoe_master-0.2.1.post53+develop.4039d0f-cp311-abi3-win_amd64.whl", hash = "sha256:ad66e8d4ed84ece55f6d50504dd61f2e76d6ffb5bd34e9244bf6a400b0e4e4fb"},
 ]
 
 [package.source]
@@ -4362,13 +4362,13 @@ test = ["pytest"]
 
 [[package]]
 name = "summit-testing-framework"
-version = "0.3.1.post1358+pr.225.b22"
+version = "0.3.1.post1378+develop.2e57b3a"
 description = "Testing framework for Novanta drives"
 optional = false
 python-versions = ">=3.11"
 groups = ["tests"]
 files = [
-    {file = "summit_testing_framework-0.3.1.post1358+pr.225.b22-py3-none-any.whl", hash = "sha256:cf0efc0c22846e33d8a7970482d595a33597365d5721ca1b18e414682aef0eba"},
+    {file = "summit_testing_framework-0.3.1.post1378+develop.2e57b3a-py3-none-any.whl", hash = "sha256:afa63404f100b8e7bbacedff3afc41feee9bf614e475cc2622ebc5d18df3b450"},
 ]
 
 [package.dependencies]
@@ -4382,7 +4382,7 @@ pytest-env = ">=1.1.5"
 python-dotenv = ">=1.0.0,<2.0.0"
 rpyc = "6.0.0"
 typing_extensions = ">=4.16.0"
-virtual_drive = ">=0.1.1"
+virtual_drive = ">=0.1.2"
 viztracer = ">=1.0.0"
 
 [package.extras]
@@ -4777,4 +4777,4 @@ fsoe = ["fsoe_master"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11"
-content-hash = "a5a4643861250cb43fd342ce3191e74658587090a9bbcbc116acc70c547d7da3"
+content-hash = "8d6a423eb604e25653873dd2375957d86a6267468ee068b03d405e355b8b3462"
