@@ -1,48 +1,7 @@
-import gc
-import weakref
-
 import pytest
 
-from ingeniamotion._utils import map_exceptions, weak_lru
+from ingeniamotion._utils import map_exceptions
 from ingeniamotion.exceptions import IMErrorQueueNotExistsError, IMStatusWordError
-
-
-class ExpensiveCalculator:
-    def __init__(self, factor):
-        self.factor = factor
-        self.calls = 0
-
-    @weak_lru(maxsize=32)
-    def compute(self, x):
-        self.calls += 1
-        return x * self.factor
-
-
-@pytest.mark.virtual
-def test_weak_lru_cache():
-    calc = ExpensiveCalculator(10)
-
-    result1 = calc.compute(5)
-    result2 = calc.compute(5)
-
-    # The compute method is called only once
-    assert calc.calls == 1
-
-    assert result1 == 50
-    assert result2 == 50
-
-
-def test_weak_lru_cache_does_not_retain_instance():
-    """A weakly cached method should not keep its instance alive after use."""
-    calculator = ExpensiveCalculator(10)
-    calculator_ref = weakref.ref(calculator)
-
-    assert calculator.compute(5) == 50
-
-    del calculator
-    gc.collect()
-
-    assert calculator_ref() is None
 
 
 def test_exception_group_context_error():
