@@ -35,7 +35,7 @@ class Phasing(BaseTest[ReportBase]):
     MAX_CURRENT_REGISTER = "CL_CUR_REF_MAX"
     # Motor-side current limit. Must be the motor register, not the drive I2T peak
     # (DRV_PROT_I2T_PEAK_VALUE), otherwise the phasing current is sized for the drive.
-    PEAK_CURRENT_REGISTER = "MOT_RATED_CURRENT"
+    RATED_CURRENT_REGISTER = "MOT_RATED_CURRENT"
     PHASING_ACCURACY_REGISTER = "COMMU_PHASING_ACCURACY"
     PHASING_TIMEOUT_REGISTER = "COMMU_PHASING_TIMEOUT"
     MAX_CURRENT_ON_PHASING_SEQUENCE_REGISTER = "COMMU_PHASING_MAX_CURRENT"
@@ -100,12 +100,12 @@ class Phasing(BaseTest[ReportBase]):
         )
         if not isinstance(max_current_drive, float):
             raise TypeError("Max. current of the drive has to be a float")
-        max_current_motor_peak = self.mc.communication.get_register(
-            self.PEAK_CURRENT_REGISTER, servo=self.servo, axis=self.axis
+        motor_rated_current = self.mc.communication.get_register(
+            self.RATED_CURRENT_REGISTER, servo=self.servo, axis=self.axis
         )
-        if not isinstance(max_current_motor_peak, float):
+        if not isinstance(motor_rated_current, float):
             raise TypeError("Rated current has to be a float")
-        max_test_current = min(max_current_drive, max_current_motor_peak)
+        max_test_current = min(max_current_drive, motor_rated_current)
 
         if self.default_phasing_current:
             pos_vel_ratio = self.mc.configuration.get_pos_to_vel_ratio(
