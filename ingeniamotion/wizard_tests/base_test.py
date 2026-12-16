@@ -234,11 +234,7 @@ class BaseTest(ABC, Stoppable, Generic[T]):
                 try:
                     self.teardown()
                 finally:
-                    try:
-                        self._restore_configuration(context)
-                    finally:
-                        # Clear at run end so a stop requested before the run starts is honored.
-                        self.reset_stop()
+                    self._restore_configuration(context)
 
     def _restore_configuration(self, context: DriveContextManager) -> None:
         """Restore configuration that requires an ordered transition."""

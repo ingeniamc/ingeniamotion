@@ -159,8 +159,7 @@ def test_run_honors_stop_requested_before_run_starts(
     """A stop requested after the test is created but before ``run`` starts must not be lost.
 
     A caller (e.g. a UI) can request the stop while the worker thread has not yet
-    entered ``run_context``. Clearing the stop queue on entry discards that request
-    and the test runs to completion.
+    entered ``run_context``. That request must be kept until the run consumes it.
     """
     test = _make_test(ConcreteBaseTest, mc, alias, axis)
     test.reset_stop()
@@ -170,6 +169,30 @@ def test_run_honors_stop_requested_before_run_starts(
 
     assert report is None
     assert test.was_stopped
+
+
+@pytest.mark.virtual
+def test_stop_requested_after_run_does_not_leak_into_next_run(
+    mc: "MotionController", alias: str, axis: "Axis"
+) -> None:
+    """A stop requested after a run has finished must not stop the next run.
+
+    A caller can call ``stop()`` once its own wait has elapsed, which may be after
+    the test already completed. That request must not stop a different test.
+    """
+    first_test = _make_test(ConcreteBaseTest, mc, alias, axis)
+    first_test.reset_stop()
+    try:
+        first_test.run()
+        first_test.stop()
+
+        next_test = _make_test(ConcreteBaseTest, mc, alias, axis)
+        report = next_test.run()
+
+        assert not next_test.was_stopped
+        assert report is not None
+    finally:
+        first_test.reset_stop()
 
 
 @pytest.mark.virtual
