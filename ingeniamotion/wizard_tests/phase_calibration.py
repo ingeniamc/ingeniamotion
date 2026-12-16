@@ -33,8 +33,7 @@ class Phasing(BaseTest[ReportBase]):
     PHASING_ACCURACY_DEFAULT = 3600
 
     MAX_CURRENT_REGISTER = "CL_CUR_REF_MAX"
-    # Motor-side current limit. Must be the motor register, not the drive I2T peak
-    # (DRV_PROT_I2T_PEAK_VALUE), otherwise the phasing current is sized for the drive.
+    PEAK_CURRENT_REGISTER = "DRV_PROT_I2T_PEAK_VALUE"
     RATED_CURRENT_REGISTER = "MOT_RATED_CURRENT"
     PHASING_ACCURACY_REGISTER = "COMMU_PHASING_ACCURACY"
     PHASING_TIMEOUT_REGISTER = "COMMU_PHASING_TIMEOUT"
@@ -93,6 +92,17 @@ class Phasing(BaseTest[ReportBase]):
         self.pha_timeout: float = 0.0
         self.pha_accuracy: float = 0.0
 
+    def __get_default_phasing_current(self) -> float:
+        rated_current = self.mc.communication.get_register(
+            self.RATED_CURRENT_REGISTER, servo=self.servo, axis=self.axis
+        )
+        if not isinstance(rated_current, float):
+            raise TypeError("Rated current has to be a float")
+        pos_vel_ratio = self.mc.configuration.get_pos_to_vel_ratio(servo=self.servo, axis=self.axis)
+        if pos_vel_ratio == 1:
+            return self.PHASING_CURRENT_PERCENTAGE * rated_current
+        return self.PHASING_CURRENT_PERCENTAGE_GEAR * rated_current
+
     @BaseTest.stoppable
     def __check_input_data(self) -> None:
         max_current_drive = self.mc.communication.get_register(
@@ -100,21 +110,15 @@ class Phasing(BaseTest[ReportBase]):
         )
         if not isinstance(max_current_drive, float):
             raise TypeError("Max. current of the drive has to be a float")
-        motor_rated_current = self.mc.communication.get_register(
-            self.RATED_CURRENT_REGISTER, servo=self.servo, axis=self.axis
+        peak_current = self.mc.communication.get_register(
+            self.PEAK_CURRENT_REGISTER, servo=self.servo, axis=self.axis
         )
-        if not isinstance(motor_rated_current, float):
-            raise TypeError("Rated current has to be a float")
-        max_test_current = min(max_current_drive, motor_rated_current)
+        if not isinstance(peak_current, float):
+            raise TypeError("Peak current has to be a float")
+        max_test_current = min(max_current_drive, peak_current)
 
         if self.default_phasing_current:
-            pos_vel_ratio = self.mc.configuration.get_pos_to_vel_ratio(
-                servo=self.servo, axis=self.axis
-            )
-            if pos_vel_ratio == 1:
-                self.pha_current = self.PHASING_CURRENT_PERCENTAGE * max_test_current
-            else:
-                self.pha_current = self.PHASING_CURRENT_PERCENTAGE_GEAR * max_test_current
+            self.pha_current = self.__get_default_phasing_current()
             self.mc.communication.set_register(
                 self.MAX_CURRENT_ON_PHASING_SEQUENCE_REGISTER,
                 value=self.pha_current,
