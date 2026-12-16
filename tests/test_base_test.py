@@ -153,6 +153,26 @@ def test_run_logs_and_returns_when_stopped_before_first_yield(
 
 
 @pytest.mark.virtual
+def test_run_honors_stop_requested_before_run_starts(
+    mc: "MotionController", alias: str, axis: "Axis"
+) -> None:
+    """A stop requested after the test is created but before ``run`` starts must not be lost.
+
+    A caller (e.g. a UI) can request the stop while the worker thread has not yet
+    entered ``run_context``. Clearing the stop queue on entry discards that request
+    and the test runs to completion.
+    """
+    test = _make_test(ConcreteBaseTest, mc, alias, axis)
+    test.reset_stop()
+
+    test.stop()
+    report = test.run()
+
+    assert report is None
+    assert test.was_stopped
+
+
+@pytest.mark.virtual
 def test_run_context_raises_when_stopped_before_first_yield(
     mc: "MotionController", alias: str, axis: "Axis"
 ) -> None:
