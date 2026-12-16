@@ -1,6 +1,6 @@
 import time
 from enum import IntEnum
-from typing import TYPE_CHECKING, Final, Optional
+from typing import TYPE_CHECKING, ClassVar, Final, Optional
 
 import ingenialogger
 from typing_extensions import override
@@ -24,6 +24,12 @@ class PhasingCheck(BaseTest[ReportBase]):
     PHASING_ACCURACY_REGISTER = "COMMU_PHASING_ACCURACY"
     PHASING_TIMEOUT_REGISTER = "COMMU_PHASING_TIMEOUT"
     MAX_CURRENT_ON_PHASING_SEQUENCE_REGISTER = "COMMU_PHASING_MAX_CURRENT"
+
+    # Non-forced phasing latches the commutation angle in the drive; restoring would reset it.
+    ACCEPTED_CHANGED_REGISTERS: ClassVar[tuple[str, ...]] = (
+        "COMMU_ANGLE_OFFSET",
+        "COMMU_ANGLE_REF_OFFSET",
+    )
 
     class ResultType(IntEnum):
         """Test result."""

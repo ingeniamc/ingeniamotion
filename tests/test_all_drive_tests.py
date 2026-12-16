@@ -390,7 +390,10 @@ def test_phasing_check(
     results = mc.tests.phasing_check(servo=alias)
     assert results["result_severity"] == SeverityLevel.SUCCESS
     assert_returns_to_initial_value(
-        servo, registers_baseline, do_not_restore_registers=do_not_restore_registers
+        servo,
+        registers_baseline,
+        accepted_changed_registers=PhasingCheck.ACCEPTED_CHANGED_REGISTERS,
+        do_not_restore_registers=do_not_restore_registers,
     )
 
 
@@ -410,7 +413,10 @@ def test_phasing_check_error(
         mc.tests.phasing_check(servo=alias)
 
     assert_returns_to_initial_value(
-        servo, initial_values, do_not_restore_registers=do_not_restore_registers
+        servo,
+        initial_values,
+        accepted_changed_registers=PhasingCheck.ACCEPTED_CHANGED_REGISTERS,
+        do_not_restore_registers=do_not_restore_registers,
     )
 
 
