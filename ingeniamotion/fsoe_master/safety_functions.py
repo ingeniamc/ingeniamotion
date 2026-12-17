@@ -492,16 +492,8 @@ class SafeInputsFunction(SafetyFunction):
         NONE = 0
         STO = 1
         SS1 = 2
-        SS1_1 = 2
         SS2 = 3
-        SS2_1 = 3
         SOUT = 4
-        SS1_2 = 5
-        SS1_3 = 6
-        SS1_4 = 7
-        SS2_2 = 8
-        SS2_3 = 9
-        SS2_4 = 10
 
     def _custom_activate_rules(self) -> bool:
         return self.map.get() != self.SafeInputMap.NONE
