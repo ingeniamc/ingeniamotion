@@ -511,14 +511,8 @@ class SafeInputsFunction(SafetyFunction):
         maps: dict[tuple[type[SafetyFunction], int], SafeInputsFunction.SafeInputMap] = {
             (STOFunction, 0): self.SafeInputMap.STO,
             (SOutFunction, 0): self.SafeInputMap.SOUT,
-            (SS1Function, 1): self.SafeInputMap.SS1_1,
-            (SS1Function, 2): self.SafeInputMap.SS1_2,
-            (SS1Function, 3): self.SafeInputMap.SS1_3,
-            (SS1Function, 4): self.SafeInputMap.SS1_4,
-            (SS2Function, 1): self.SafeInputMap.SS2_1,
-            (SS2Function, 2): self.SafeInputMap.SS2_2,
-            (SS2Function, 3): self.SafeInputMap.SS2_3,
-            (SS2Function, 4): self.SafeInputMap.SS2_4,
+            (SS1Function, 1): self.SafeInputMap.SS1,
+            (SS2Function, 1): self.SafeInputMap.SS2,
         }
         target = maps.get((type(function), function.n_instance or 0))
         return target is not None and self.map.get() == target
