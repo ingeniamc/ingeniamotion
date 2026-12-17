@@ -1,7 +1,8 @@
 import logging
 import random
 import time
-from collections.abc import Collection
+from collections.abc import Collection, Generator
+from contextlib import contextmanager
 from enum import Enum
 from threading import Thread
 from typing import TYPE_CHECKING
@@ -15,6 +16,7 @@ from summit_testing_framework.configuration.feedback_constants import (
     FeedbackSelectorRegisters,
     FeedbackSensorType,
 )
+from summit_testing_framework.pytest_selection.selectors import SetupSelector
 from summit_testing_framework.servo.connection import ConnectionWrapper
 from summit_testing_framework.setups.descriptors import DriveHwSetup
 
@@ -46,6 +48,7 @@ pytestmark = pytest.mark.usefixtures("stoppable_trace_recorder")
 
 if TYPE_CHECKING:
     from summit_testing_framework.setups.environment_control import DriveEnvironmentController
+    from summit_testing_framework.timeline.signals import Tracing
 
     from ingeniamotion.motion_controller import MotionController
     from ingeniamotion.wizard_tests.feedbacks_tests.feedback_test import FeedbacksTest
@@ -58,6 +61,14 @@ MAXIMUM_CONTINUOUS_CURRENT_DRIVE_PROTECTION = "DRV_PROT_MAN_MAX_CONT_CURRENT_VAL
 # a test (e.g. the CANopen pre-defined error field 0x1003) and cannot be restored to a prior
 # value (writable only to 0, to clear). Always ignored by the restore assertion.
 DIAGNOSTIC_ERROR_REGISTERS = ("CIA301_COMMS_ERROR_FIELD",)
+# Read-only registers: polling them does not feed the drive context manager sessions.
+PHASING_TIMELINE_REGISTERS = (
+    "COMMU_ANGLE_VALUE",
+    "COMMU_ANGLE_REF_VALUE",
+    "CL_POS_FBK_VALUE",
+    "CL_VEL_FBK_VALUE",
+    "CL_CUR_Q_VALUE",
+)
 
 
 @pytest.fixture
@@ -116,6 +127,26 @@ def assert_returns_to_initial_value(
     assert len(differences) == 0, (
         f"Test did not return to initial value. Differences:\n{differences_str}"
     )
+
+
+@contextmanager
+def record_registers_on_timeline(
+    mc: "MotionController", alias: str, timeline: "Tracing", register_uids: Collection[str]
+) -> Generator[None, None, None]:
+    """Poll registers and post them to the timeline, also when the body raises."""
+    poller = mc.capture.create_poller(
+        [{"name": uid, "axis": 1} for uid in register_uids],
+        servo=alias,
+        sampling_time=0.05,
+        buffer_size=5000,
+    )
+    with timeline.extract_poller_data():
+        try:
+            yield
+        finally:
+            poller.stop()
+            # Reading the data is what posts the samples to the timeline.
+            _ = poller.data
 
 
 def _feedback_polarity_register(mc: "MotionController", alias: str, sensor: SensorType) -> str:
@@ -378,17 +409,35 @@ def test_commutation_error(
 @pytest.mark.ethernet
 @pytest.mark.soem
 @pytest.mark.canopen
-@pytest.mark.skip("Skip until is fixed INGM-352")
+@pytest.mark.flaky_for(
+    selector=SetupSelector(specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C"),
+    reason=(
+        "This test sometimes fails in Jenkins (EVE canopen). "
+        "See https://novantamotion.atlassian.net/browse/INGM-352."
+    ),
+)
 def test_phasing_check(
     mc,
     alias,
     servo: Servo,
+    connection_wrapper: ConnectionWrapper,
     registers_baseline: DriveRegistersValue,
     do_not_restore_registers: Collection[str],
+    timeline: "Tracing",
 ):
-    mc.tests.commutation(servo=alias)
-    results = mc.tests.phasing_check(servo=alias)
+    with record_registers_on_timeline(mc, alias, timeline, PHASING_TIMELINE_REGISTERS):
+        with timeline.mark("commutation"):
+            mc.tests.commutation(servo=alias)
+        with timeline.mark("phasing check"):
+            results = mc.tests.phasing_check(servo=alias)
     assert results["result_severity"] == SeverityLevel.SUCCESS
+    # Snapshot the session before reading the drive, as reads also feed the session.
+    tracked_values = connection_wrapper.current_registers_values()
+    for uid in PhasingCheck.ACCEPTED_CHANGED_REGISTERS:
+        register = servo.dictionary.get_register(uid, axis=1)
+        assert tracked_values.get(register) == servo.read(register), (
+            f"{uid} was reverted or not tracked after the phasing check"
+        )
     assert_returns_to_initial_value(
         servo,
         registers_baseline,

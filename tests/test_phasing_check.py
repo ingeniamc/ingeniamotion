@@ -1,24 +1,49 @@
-from unittest.mock import MagicMock
+from typing import TYPE_CHECKING
 
+import pytest
+from ingenialink.drive_context_manager import DriveContextManager
+from ingenialink.utils._utils import convert_dtype_to_bytes
 from pytest_mock import MockerFixture
 
 from ingeniamotion.wizard_tests.phasing_check import PhasingCheck
 
-COMMUTATION_ANGLE_REGISTERS = ("COMMU_ANGLE_OFFSET", "COMMU_ANGLE_REF_OFFSET")
+if TYPE_CHECKING:
+    from ingeniamotion import MotionController
+    from ingeniamotion.axis import Axis
 
 
+@pytest.mark.virtual
 def test_recovery_keeps_commutation_angle_latched_by_non_forced_phasing(
-    mocker: MockerFixture,
+    mc: "MotionController", alias: str, axis: "Axis", mocker: MockerFixture
 ) -> None:
-    """Test recovery must not revert the commutation angle the drive sets while phasing."""
-    context_manager = mocker.patch("ingeniamotion.wizard_tests.base_test.DriveContextManager")
-    phasing_check = PhasingCheck(MagicMock(), "alias", 1)
-    mocker.patch.object(phasing_check, "setup")
-    mocker.patch.object(phasing_check, "loop")
-    mocker.patch.object(phasing_check, "teardown")
-    mocker.patch.object(phasing_check, "generate_report")
+    """Angle registers latched by the drive during phasing must survive the context recovery."""
+    contexts: list[DriveContextManager] = []
 
-    phasing_check.run()
+    def build_context(*args: object, **kwargs: object) -> DriveContextManager:
+        contexts.append(DriveContextManager(*args, **kwargs))  # type: ignore[arg-type]
+        return contexts[-1]
 
-    do_not_restore = context_manager.call_args.kwargs["do_not_restore_registers"]
-    assert set(COMMUTATION_ANGLE_REGISTERS) <= set(do_not_restore)
+    mocker.patch("ingeniamotion.wizard_tests.base_test.DriveContextManager", build_context)
+    phasing_check = PhasingCheck(mc, alias, axis.axis_number)
+    for step in ("setup", "loop", "teardown", "generate_report"):
+        mocker.patch.object(phasing_check, step)
+    servo = mc._get_drive(alias)
+    registers = [
+        servo.dictionary.get_register(uid, axis.axis_number)
+        for uid in PhasingCheck.ACCEPTED_CHANGED_REGISTERS
+    ]
+    initial = dict.fromkeys(registers, 0.25)
+    for register, value in initial.items():
+        servo.write(register, value)
+    latched = {register: value + 0.5 for register, value in initial.items()}
+
+    with phasing_check.run_context():
+        # The drive latches the angle on its own: no write or read reaches the session.
+        for register, value in latched.items():
+            raw = convert_dtype_to_bytes(value, register.dtype, servo._REGISTER_BYTE_ORDER)
+            servo._write_raw(register, raw)
+        # Recovery re-reads the drive state to find changes that bypassed the session.
+        contexts[0].reconcile()
+        assert not set(registers) & set(contexts[0].changes)
+
+    assert {register: servo.read(register) for register in registers} == latched
