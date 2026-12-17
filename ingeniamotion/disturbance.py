@@ -190,7 +190,7 @@ class Disturbance:
     ) -> list[TYPE_MAPPED_REGISTERS_DATA_NO_KEY]:
         if isinstance(registers_data, ndarray):
             registers_data = registers_data.tolist()
-            return [registers_data]  # type: ignore [list-item]
+            return [registers_data]
         elif isinstance(registers_data, list) and all(
             isinstance(data, list) for data in registers_data
         ):
