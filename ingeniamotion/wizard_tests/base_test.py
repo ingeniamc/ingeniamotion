@@ -218,7 +218,6 @@ class BaseTest(ABC, Stoppable, Generic[T]):
                 track_objects=False,
             )
         ):
-            self.reset_stop()
             self._was_stopped = False
             try:
                 self.setup()
