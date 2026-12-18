@@ -1,6 +1,6 @@
 import time
 from enum import IntEnum
-from typing import TYPE_CHECKING, Final, Optional
+from typing import TYPE_CHECKING, ClassVar, Final, Optional
 
 import ingenialogger
 from typing_extensions import override
@@ -24,6 +24,12 @@ class PhasingCheck(BaseTest[ReportBase]):
     PHASING_ACCURACY_REGISTER = "COMMU_PHASING_ACCURACY"
     PHASING_TIMEOUT_REGISTER = "COMMU_PHASING_TIMEOUT"
     MAX_CURRENT_ON_PHASING_SEQUENCE_REGISTER = "COMMU_PHASING_MAX_CURRENT"
+
+    # Non-forced phasing latches the commutation angle in the drive; restoring would reset it.
+    ACCEPTED_CHANGED_REGISTERS: ClassVar[tuple[str, ...]] = (
+        "COMMU_ANGLE_OFFSET",
+        "COMMU_ANGLE_REF_OFFSET",
+    )
 
     class ResultType(IntEnum):
         """Test result."""
@@ -185,11 +191,19 @@ class PhasingCheck(BaseTest[ReportBase]):
             return result
         return self.__vary_current_and_check_position(-1, max_test_current)
 
+    @BaseTest.stoppable
+    def __suggest_latched_angles(self) -> None:
+        servo_dictionary = self._get_servo().dictionary
+        for uid in self.ACCEPTED_CHANGED_REGISTERS:
+            value = self.mc.communication.get_register(uid, servo=self.servo, axis=self.axis)
+            self.suggest_register(servo_dictionary.get_register(uid, axis=self.axis), value)
+
     @override
     @BaseTest.stoppable
     def loop(self) -> ResultType:
         self.mc.motion.motor_enable(servo=self.servo, axis=self.axis)
         self.__analyse_phasing_bit_and_force_to_high()
+        self.__suggest_latched_angles()
         return self.__check_motor_commutation()
 
     @override
