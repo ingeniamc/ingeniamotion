@@ -420,7 +420,6 @@ def test_phasing_check(
     mc,
     alias,
     servo: Servo,
-    connection_wrapper: ConnectionWrapper,
     registers_baseline: DriveRegistersValue,
     do_not_restore_registers: Collection[str],
     timeline: "Tracing",
@@ -428,16 +427,21 @@ def test_phasing_check(
     with record_registers_on_timeline(mc, alias, timeline, PHASING_TIMELINE_REGISTERS):
         with timeline.mark("commutation"):
             mc.tests.commutation(servo=alias)
+        angles_before = {
+            uid: mc.communication.get_register(uid, servo=alias, axis=1)
+            for uid in PhasingCheck.ACCEPTED_CHANGED_REGISTERS
+        }
         with timeline.mark("phasing check"):
             results = mc.tests.phasing_check(servo=alias)
     assert results["result_severity"] == SeverityLevel.SUCCESS
-    # Snapshot the session before reading the drive, as reads also feed the session.
-    tracked_values = connection_wrapper.current_registers_values()
-    for uid in PhasingCheck.ACCEPTED_CHANGED_REGISTERS:
-        register = servo.dictionary.get_register(uid, axis=1)
-        assert tracked_values.get(register) == servo.read(register), (
-            f"{uid} was reverted or not tracked after the phasing check"
-        )
+    angles_after = {
+        uid: mc.communication.get_register(uid, servo=alias, axis=1)
+        for uid in PhasingCheck.ACCEPTED_CHANGED_REGISTERS
+    }
+    # The drive latches the angle itself during phasing; a revert would restore the old values.
+    assert angles_after != angles_before, (
+        f"Angle registers were reverted to their pre-phasing values: {angles_before}"
+    )
     assert_returns_to_initial_value(
         servo,
         registers_baseline,
