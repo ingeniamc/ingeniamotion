@@ -16,7 +16,7 @@ from summit_testing_framework.configuration.feedback_constants import (
     FeedbackSelectorRegisters,
     FeedbackSensorType,
 )
-from summit_testing_framework.pytest_selection.selectors import SetupSelector
+from summit_testing_framework.pytest_selection.selectors import ProductSelector
 from summit_testing_framework.servo.connection import ConnectionWrapper
 from summit_testing_framework.setups.descriptors import DriveHwSetup
 
@@ -410,9 +410,9 @@ def test_commutation_error(
 @pytest.mark.soem
 @pytest.mark.canopen
 @pytest.mark.flaky_for(
-    selector=SetupSelector(specifier="tests.setups.rack_specifiers.CAN_SETUP@EVE-XCR-C"),
+    selector=ProductSelector(part_number="EVE-XCR-*"),
     reason=(
-        "This test sometimes fails in Jenkins (EVE canopen). "
+        "This test sometimes fails in Jenkins (EVE). "
         "See https://novantamotion.atlassian.net/browse/INGM-352."
     ),
 )
