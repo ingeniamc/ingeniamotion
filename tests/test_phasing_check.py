@@ -25,8 +25,6 @@ def test_recovery_keeps_commutation_angle_latched_by_non_forced_phasing(
 
     mocker.patch("ingeniamotion.wizard_tests.base_test.DriveContextManager", build_context)
     phasing_check = PhasingCheck(mc, alias, axis.axis_number)
-    for step in ("setup", "loop", "teardown", "generate_report"):
-        mocker.patch.object(phasing_check, step)
     servo = mc._get_drive(alias)
     registers = [
         servo.dictionary.get_register(uid, axis.axis_number)
@@ -37,13 +35,23 @@ def test_recovery_keeps_commutation_angle_latched_by_non_forced_phasing(
         servo.write(register, value)
     latched = {register: value + 0.5 for register, value in initial.items()}
 
-    with phasing_check.run_context():
+    def latch_angle() -> None:
         # The drive latches the angle on its own: no write or read reaches the session.
         for register, value in latched.items():
             raw = convert_dtype_to_bytes(value, register.dtype, servo._REGISTER_BYTE_ORDER)
             servo._write_raw(register, raw)
-        # Recovery re-reads the drive state to find changes that bypassed the session.
-        contexts[0].reconcile()
-        assert not set(registers) & set(contexts[0].changes)
 
+    mocker.patch.object(
+        phasing_check, "_PhasingCheck__analyse_phasing_bit_and_force_to_high", latch_angle
+    )
+    mocker.patch.object(
+        phasing_check,
+        "_PhasingCheck__check_motor_commutation",
+        return_value=PhasingCheck.ResultType.SUCCESS,
+    )
+
+    phasing_check.run()
+
+    assert not set(registers) & set(contexts[0].changes)
+    assert phasing_check.suggested_registers == latched
     assert {register: servo.read(register) for register in registers} == latched

@@ -1,8 +1,7 @@
 import logging
 import random
 import time
-from collections.abc import Collection, Generator
-from contextlib import contextmanager
+from collections.abc import Collection
 from enum import Enum
 from threading import Thread
 from typing import TYPE_CHECKING
@@ -19,6 +18,7 @@ from summit_testing_framework.configuration.feedback_constants import (
 from summit_testing_framework.pytest_selection.selectors import ProductSelector
 from summit_testing_framework.servo.connection import ConnectionWrapper
 from summit_testing_framework.setups.descriptors import DriveHwSetup
+from summit_testing_framework.timeline import record_registers_on_timeline
 
 from ingeniamotion.enums import PhasingMode, SensorType, SeverityLevel
 from ingeniamotion.wizard_tests.base_test import TestError
@@ -127,26 +127,6 @@ def assert_returns_to_initial_value(
     assert len(differences) == 0, (
         f"Test did not return to initial value. Differences:\n{differences_str}"
     )
-
-
-@contextmanager
-def record_registers_on_timeline(
-    mc: "MotionController", alias: str, timeline: "Tracing", register_uids: Collection[str]
-) -> Generator[None, None, None]:
-    """Poll registers and post them to the timeline, also when the body raises."""
-    poller = mc.capture.create_poller(
-        [{"name": uid, "axis": 1} for uid in register_uids],
-        servo=alias,
-        sampling_time=0.05,
-        buffer_size=5000,
-    )
-    with timeline.extract_poller_data():
-        try:
-            yield
-        finally:
-            poller.stop()
-            # Reading the data is what posts the samples to the timeline.
-            _ = poller.data
 
 
 def _feedback_polarity_register(mc: "MotionController", alias: str, sensor: SensorType) -> str:
@@ -431,8 +411,6 @@ def test_phasing_check(
         with timeline.mark("phasing check"):
             results = mc.tests.phasing_check(servo=alias)
     assert results["result_severity"] == SeverityLevel.SUCCESS
-    # The drive latches the angle itself, so the session only learns it by reconciling.
-    connection_wrapper.register_context.reconcile()
     tracked = {register.identifier for register in connection_wrapper.register_context.changes}
     assert set(PhasingCheck.ACCEPTED_CHANGED_REGISTERS) <= tracked
     assert_returns_to_initial_value(

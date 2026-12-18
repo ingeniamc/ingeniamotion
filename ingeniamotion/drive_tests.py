@@ -266,7 +266,7 @@ class DriveTests:
                 {
                     # (int) Result code
                     "result_severity": 0,
-                    # (dict) Suggested register values
+                    # (dict) Suggested register values: the commutation angle offsets
                     "suggested_registers": {},
                     # (str) Human readable result message
                     "result_message": "Phasing process finished successfully"
