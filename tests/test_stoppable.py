@@ -1,5 +1,3 @@
-from collections.abc import Generator
-
 import pytest
 
 from ingeniamotion.wizard_tests.stoppable import (
@@ -7,15 +5,6 @@ from ingeniamotion.wizard_tests.stoppable import (
     StopOpportunityTraceEvent,
     Stoppable,
 )
-
-
-@pytest.fixture(autouse=True)
-def clear_stop_queue() -> Generator[None, None, None]:
-    """Ensure the shared stop queue is empty before and after each test."""
-    stoppable = Stoppable()
-    stoppable.reset_stop()
-    yield
-    stoppable.reset_stop()
 
 
 class DummyStoppable(Stoppable):
@@ -41,6 +30,16 @@ def test_stop_raises_stop_exception_on_check_stop() -> None:
     stoppable.stop()
     with pytest.raises(StopExceptionError):
         stoppable.check_stop()
+
+
+def test_stop_only_affects_the_instance_it_was_requested_on() -> None:
+    """A stop requested on one instance must not be consumed by another."""
+    first = Stoppable()
+    second = Stoppable()
+    first.stop()
+    second.check_stop()
+    with pytest.raises(StopExceptionError):
+        first.check_stop()
 
 
 def test_reset_stop_clears_pending_stop_signal() -> None:
