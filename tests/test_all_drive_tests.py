@@ -18,7 +18,6 @@ from summit_testing_framework.configuration.feedback_constants import (
 from summit_testing_framework.pytest_selection.selectors import ProductSelector
 from summit_testing_framework.servo.connection import ConnectionWrapper
 from summit_testing_framework.setups.descriptors import DriveHwSetup
-from summit_testing_framework.timeline import record_registers_on_timeline
 
 from ingeniamotion.enums import PhasingMode, SensorType, SeverityLevel
 from ingeniamotion.wizard_tests.base_test import TestError
@@ -405,7 +404,7 @@ def test_phasing_check(
     do_not_restore_registers: Collection[str],
     timeline: "Tracing",
 ):
-    with record_registers_on_timeline(mc, alias, timeline, PHASING_TIMELINE_REGISTERS):
+    with timeline.poll_registers(mc, alias, PHASING_TIMELINE_REGISTERS):
         with timeline.mark("commutation"):
             mc.tests.commutation(servo=alias)
         with timeline.mark("phasing check"):
