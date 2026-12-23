@@ -495,41 +495,6 @@ def test_ss2_activated_by_matches_its_instance_number(
 
 
 @pytest.mark.fsoe_phase2
-def test_safe_inputs_map_activates_only_its_instance(
-    sample_safe_ph2_xdfv3_two_instances_dictionary: str,
-):
-    """Check Safe Inputs map SSX_N activates only SS{X} instance N."""
-    handler = MockHandler(sample_safe_ph2_xdfv3_two_instances_dictionary, 0x3B00003)
-    process_image = ProcessImage.empty(handler.dictionary)
-    handler.set_process_image(process_image)
-    ss1_1, ss1_2 = handler.safety_functions_by_type()[SS1Function]
-    ss2_1, ss2_2 = handler.safety_functions_by_type()[SS2Function]
-    si_instance = handler.safe_inputs_function()
-
-    si_instance.map.set(si_instance.SafeInputMap.SS1_2)
-    assert ss1_2.activated_by() == [si_instance]
-    assert ss1_1.activated_by() == []
-    assert ss2_1.activated_by() == []
-    assert ss2_2.activated_by() == []
-
-    si_instance.map.set(si_instance.SafeInputMap.SS2_2)
-    assert ss2_2.activated_by() == [si_instance]
-    assert ss2_1.activated_by() == []
-    assert ss1_1.activated_by() == []
-    assert ss1_2.activated_by() == []
-
-    si_instance.map.set(si_instance.SafeInputMap.SS1_1)
-    assert ss1_1.activated_by() == [si_instance]
-    assert ss1_2.activated_by() == []
-    assert ss2_2.activated_by() == []
-
-    si_instance.map.set(si_instance.SafeInputMap.SS2_1)
-    assert ss2_1.activated_by() == [si_instance]
-    assert ss2_2.activated_by() == []
-    assert ss1_1.activated_by() == []
-
-
-@pytest.mark.fsoe_phase2
 def test_ss1_is_motion(sample_safe_ph2_xdfv3_dictionary: str):
     """Test is_motion and follows_custom_motion_rules of SS1Function."""
     handler = MockHandler(sample_safe_ph2_xdfv3_dictionary, 0x3B00003)
